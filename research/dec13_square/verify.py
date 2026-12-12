@@ -10,7 +10,7 @@ import lzma
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-BASE = {10:1, 11:3, 12:6, 13:11, 14:17, 15:20}
+BASE = {10:1, 11:3, 12:6, 13:11, 14:17, 15:21}
 CUTOFF = {11:6, 12:9, 13:12, 14:17}
 # (inner order, outer coefficient, inner coefficient, guaranteed sum)
 RAYS = [(13,1,2,41), (12,1,1,25), (11,1,1,22), (11,2,3,49),
@@ -95,7 +95,7 @@ def threshold(n,m,d,x,y):
 def rays(m):
     x,y,h = geometry(m)
     out = []
-    for s,b,t,r in RAYS+([(14,1,8,162),(14,2,7,171),(14,1,2,60)] if m==15 else []):
+    for s,b,t,r in RAYS+([(14,1,8,162),(14,2,7,171),(14,1,2,60),(14,1,1,42)] if m==15 else []):
         vecs = []
         for i in range(m-s+1):
             for j in range(m-s-i+1):
@@ -237,6 +237,9 @@ def floor(m,r,w,level14=0):
     if ordered[0]!=ordered[-1]:
         if m==14:
             _,_,h = geometry(m)
+            if r>=21:
+                mult = 1+(h==1)
+                best = max(best,int(((22*w+mult-1)//mult).min()))
             for a,z,legs,value in ((1,1,(2,),20), (3,2,(2,4),60),
                                    (1,1,(2,4),21),(1,1,(2,4,6,10),22)):
                 mult = a+z*np.isin(h,legs)
@@ -251,13 +254,27 @@ def floor(m,r,w,level14=0):
                 best = max(best,int(((w*goal+z-1)//z).min()))
         if m==15:
             _,_,h = geometry(m)
-            for rate,legs,value in ((1,(2,4,6),25),(1,(2,4,6,10),25),(2,(2,4,6),27),(2,(2,4,6,10),28)):
+            for rate,legs,value in ((1,(2,4,6),25),(1,(2,4,6,10),26),(2,(2,4,6),27),(2,(2,4,6,10),28)):
                 cost = 1+rate*np.isin(h,legs)
                 best = max(best,int(((w*value+cost-1)//cost).min()))
         for vec,rhs in rays(m):
             # ceil(min_i w_i * rhs / vec_i)
             best = max(best,int(((w*rhs+vec-1)//vec).min()))
     return best
+
+
+def high_count(points,d):
+    """Minimum number reaching 21 for an order-14 line of span at most 8d."""
+    # Only the indicated differences can occur between two counts below 21.
+    def maximum(V):
+        result = 0
+        for i,x in enumerate(V):
+            if len(V)-i<=result:
+                break
+            right = [y for y in V[i+1:] if y-x in (d,4*d) or y-x>5*d]
+            result = max(result,1+maximum(right))
+        return result
+    return len(points)-maximum(sorted(points))
 
 
 def replay(n,rows,patterns,caps,groups=(),marks=None):
@@ -289,8 +306,11 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
     for m,d,origins,p,high,*tail in groups:
         assert tail in ([],[1],[2],[3],[4],[5],[6],[7],[8],[9])
         code = tail[0] if tail else 0
+        extra21 = (m,high,code)==(14,20,6)
+        if extra21:
+            code = 3
         if m==9:
-            assert high==1 and not code and len(origins)>3
+            assert high==1 and code in (0,1) and len(origins)>3
         elif code==4 and (m,high) in ((11,7),(14,23),(14,25),(14,26),(14,27)):
             pass
         elif code==3 and m!=11:
@@ -313,7 +333,8 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
         else:
             assert delta<d
         assert min(len(set(z)) for z in (a,b,[i-j for i,j in origins]))==1
-        # At order nine the total is (k-1)-2 = k-3.
+        if extra21:
+            lower += 2*p*high_count(a if len(set(a))>1 else b,d)
         least = -2 if m==9 else min(high,min(threshold(n,m,d,i,j) for i,j in origins))
         if m==13 and not code:
             least = min(least,high-1)
@@ -322,7 +343,9 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
         x,y,h = geometry(m)
         weight = 1
         scale = 1
-        if m==11 and high==7:
+        if m==9 and code==1:
+            weight = (h!=7)
+        elif m==11 and high==7:
             least = 4
             weight = orbit11()
         elif m==14 and high>=23:
@@ -387,4 +410,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side104.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side103.json.xz"))

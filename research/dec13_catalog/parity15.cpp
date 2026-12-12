@@ -320,6 +320,7 @@ long long weighted(){
  int budget=(bound-20)/rate;
  // With rate one, this mode addresses S>=22 only.
  if(tight)budget=rate==1?3:2;
+ if(zero)budget=4;
  assert(budget<=4);
  prepare(budget/2);
  printf("words %zu\n",words.size());fflush(stdout);
@@ -347,6 +348,10 @@ long long weighted(){
 }
 
 int main(int argc,char**argv){
+ if(argc==2&&!strcmp(argv[1],"--final")){
+  zero=true;mark=1108;rate=1;bound=25;
+  return weighted()!=0;
+ }
  if(argc==3&&!strcmp(argv[1],"--tight")){
   tight=true;mark=1108;rate=atoi(argv[2]);
   assert(rate==1||rate==2);
@@ -366,6 +371,6 @@ int main(int argc,char**argv){
   assert(bound<=23||((mark&84)==84&&bound-3*rate<=23));
   return weighted()!=0;
  }
- fprintf(stderr,"Use --zero B, --tight rate or --weight mask rate B\n");
+ fprintf(stderr,"Use --final, --zero B, --tight rate or --weight mask rate B\n");
  return 2;
 }

@@ -35,11 +35,13 @@ $$U_m=\binom m3-3\sum_{k=1}^{m-1} B(k)
 ## The lower bounds on one triangle
 
 Write $R_m$ for its rainbow count. At any step the basic guarantees
-for $m=10,11,12,13,14,15$ are $1,3,6,11,17,20$ respectively.
+for $m=10,11,12,13,14,15$ are $1,3,6,11,17,21$ respectively.
 For orders 10 to 13 use the [earlier finite inputs](SIDE135.md#local-results-used)
 and [small supports at order 10](../dec04_t10_profiles/HANDOFF.md).
 At order 14 use the [sharp minimum](../dec13_catalog/MINIMUM.md).
-At order 15 use the [three sharp extension costs](../dec13_catalog/NINETEEN.md).
+At order 15 use the [extension through twenty](../dec13_catalog/TWENTY.md).
+If a subtriangle has at most 20 rainbows, the whole triangle has at
+least 24. Otherwise every subtriangle already has at least 21.
 
 At order 14 write $N_h$ for the number of rainbow triples of local leg
 $h$. The [weighted order-14 tests](../dec13_catalog/WEIGHTS.md) prove
@@ -76,6 +78,8 @@ The following stronger counts apply separately at each origin.
 * Order 14 has at least 21 when $\max(i,j)+17d<n$, when
   $\min(i,j)\ge5d$, or when $i\ge5d$ and $j+17d<n$.
   These cases follow from the [anchored exclusions through 20](../dec13_catalog/TWENTY.md#extension-inside-a-square-of-side-18).
+  The same three corners satisfy $R_{14}+N_1\ge22$ by the
+  [unit-leg test](../dec13_catalog/UNIT19.md).
 
 For a vector of nonnegative integer weights $w$, a count of at least
 $r$ gives a weighted score at least the sum of the $r$ smallest entries.
@@ -118,8 +122,7 @@ valid price is $\lceil h_\lambda\min_e(w_e/v_e)\rceil$.
   $\max(i\bmod d,j\bmod d)+17d<n$ or $i\ge4d$ and $j+16d<n$,
   by the [placement tests](../dec13_catalog/PLACEMENTS.md).
 * In order 15 the [parity tests](../dec13_catalog/PARITY.md)
-  give $R+A\ge25$, $R+2A\ge27$, $R+2B\ge28$, and consequently
-  $R+B\ge25$.
+  give $R+A\ge25$, $R+2A\ge27$, $R+B\ge26$ and $R+2B\ge28$.
 
 The [extension table](SIDE124.md) gives further inequalities for
 $R=R_{14}$ and every translated unit-step subtriangle in local coordinates.
@@ -136,7 +139,11 @@ These remain valid with $R=R_{15}$, since any indicated subtriangle
 lies in an order-14 subtriangle. Indeed the nonnegative margins of the
 inner copy sum to $15-s>0$ for order $s<14$, so decrease a positive
 margin by one to enclose it. Additionally $R_{15}+8R_{14}\ge162$ and
-$2R_{15}+7R_{14}\ge171$, as well as $R_{15}+2R_{14}\ge60$, for each order-14 subtriangle. One can sum any such
+$2R_{15}+7R_{14}\ge171$, $R_{15}+2R_{14}\ge60$ and $R_{15}+R_{14}\ge42$,
+for each order-14 subtriangle. For these four inequalities check
+$(R_{14},R_{15})=(17,26),(18,24),(19,24),(20,24),(21,21)$.
+All other pairs dominate one of these by the extension result.
+One can sum any such
 inequality over all positions of the same inner order. If the
 result is $v\cdot r\ge k$, with $v$ positive, then
 $w\cdot r\ge\lceil k\min_e(w_e/v_e)\rceil$ by integrality.
@@ -149,6 +156,8 @@ less than $d$. The [compatibility graph](../dec13_rainbows/NINE.md)
 excludes four zero-count copies, so the score is at least $t-3$.
 Both readers encode this as a contribution of $t-1$ with a
 correction of $-2$. This is a bound for the group as a whole.
+With flag 1 the same argument [omits leg seven](../dec13_rainbows/OUTER9.md)
+from every order-nine score.
 
 For orders 11 through 14 use respective thresholds
 $q=6,10,16,19$. Require span less than $d$ for orders 11 through 13,
@@ -249,6 +258,23 @@ Flag 3 uses three additional pair bounds.
   $8d$. The individual floors in this proof are 17 and 20. If any
   floor is 17, use $20(t-1)+17$ by the wide pair bound. If all are
   at least 20, use $20t$ directly.
+
+At order 14 flag 6 adds a second estimate to the flag 3 bound.
+Use the identity
+$$
+ R=\min(R,20)+\mathbf1_{R\ge21}+(R-21)_+.
+$$
+The flag 3 argument, including the optional marks through level 19,
+still holds with each count clipped at 20. For the indicators,
+[the pair test through twenty](../dec13_rainbows/WIDE.md) shows
+that two counts below 21 must be at distance $d$, $4d$ or more
+than $5d$. Let $\alpha$ be the maximum number of selected origins
+with every pairwise distance allowed. The sum of the indicators
+is at least $t-\alpha$. One reader enumerates such subsets by
+adding the leftmost point. The other tests all subsets of size
+at most four. Indeed each interval of length $5d$ contains at most
+two selected points, since no three points have all distances in
+$\{d,4d\}$. Two such intervals cover the allowed span of $8d$.
 
 Flag 4 with $q=6$ at order 11 retains its earlier meaning.
 The additional flag 4 cases are as follows.

@@ -74,8 +74,8 @@ def extension_vectors(m):
            13:[(11,19),(12,17),(13,17),(14,17)]}
     for_size = {11:[(1,1),(2,3),(2,1)],12:[(1,1),(2,1)],13:[(1,2),(2,1)]}
     if m==15:
-        tab[14] = [(17,26),(18,24),(19,24),(20,20)]
-        for_size[14] = [(1,8),(2,7),(1,2)]
+        tab[14] = [(17,26),(18,24),(19,24),(20,24),(21,21)]
+        for_size[14] = [(1,8),(2,7),(1,2),(1,1)]
     pool = []
     for s in tab:
         for p,q in for_size[s]:
@@ -154,6 +154,8 @@ def implied(m,w,b,r,level=0):
                    for z,(a,c,t) in zip(w,triples(m)))
     if m==14:
         legs = [12-sum(key) for key in triples(14)]
+        if r>=21 and all(22*z>(b-1)*(2 if h==1 else 1) for h,z in zip(legs,w)):
+            return True
         for q,cost in ((20,{2:2}), (60,{2:5,4:5}),
                        (21,{2:2,4:2}), (22,{2:2,4:2,6:2,10:2})):
             other = 3 if q==60 else 1
@@ -175,7 +177,7 @@ def implied(m,w,b,r,level=0):
                for k,vec in extension_vectors(m)):
             return True
         if m==15:
-            for score,price in ((25,{2:2,4:2,6:2}), (25,{2:2,4:2,6:2,10:2}), (27,{2:3,4:3,6:3}), (28,{2:3,4:3,6:3,10:3})):
+            for score,price in ((25,{2:2,4:2,6:2}), (26,{2:2,4:2,6:2,10:2}), (27,{2:3,4:3,6:3}), (28,{2:3,4:3,6:3,10:3})):
                 if all(score*z>(b-1)*price.get(13-sum(key),1)
                        for key,z in zip(triples(15),w)):
                     return True
@@ -186,6 +188,19 @@ def implied(m,w,b,r,level=0):
     if sum(ascending[:cutoff+1])<b:
         return False
     return all(len(s)<r or sum(w[i] for i in s)>=b for s in supports(m))
+
+
+def unavoidable(origins,d):
+    # A subinterval of length 5d has at most two exceptional origins.
+    # Cover the whole interval of length 8d by two such intervals.
+    from itertools import combinations
+    point = max(zip(*origins),key=lambda p:max(p)-min(p))
+    assert len(set(point))==len(point) and max(point)-min(point)<=8*d
+    for length in range(min(4,len(point)),0,-1):
+        for s in combinations(point,length):
+            if all(abs(x-y) in (d,4*d) or abs(x-y)>5*d for x,y in combinations(s,2)):
+                return len(point)-length
+    raise AssertionError("missing singleton")
 
 
 def check(name):
@@ -199,7 +214,7 @@ def check(name):
     for m,d,x,y,b,p,j,r in rows:
         assert all(type(a) is int for a in (m,d,x,y,b,p,j,r))
         assert p>0 and d>0 and min(x,y)>=0 and max(x,y)+(m-2)*d<n
-        allowed = {10:1,11:3,12:6,13:11,14:17,15:20}[m]
+        allowed = {10:1,11:3,12:6,13:11,14:17,15:21}[m]
         if m==14 and (max(x,y)+17*d<n or min(x,y)>=5*d or (x>=5*d and y+17*d<n)):
             allowed = 21
         if m==12 and d%2==0:
@@ -238,8 +253,13 @@ def check(name):
     for m,d,origins,p,h,*opt in groups:
         minimum,normal = 0,1
         discount = {}
+        use_extra = m==14 and h==20 and opt==[6]
+        if use_extra:
+            opt = [3]
         if m==9:
-            assert h==1 and not opt and len(origins)>3
+            if opt==[1]:
+                discount = {7:1}
+            assert h==1 and opt in ([],[1]) and len(origins)>3
         elif m==11 and h==7 and opt==[4]:
             minimum = 4
         elif m==14 and opt==[4]:
@@ -315,8 +335,10 @@ def check(name):
                 u,v = x+d*(a+t),y+d*t
                 planes[z][v][u] += price
                 planes[z][n-1-u-z][n-1-v-z] += price
+        if use_extra:
+            lower += 2*p*unavoidable(origins,d)
         if m==9:
-            least = 1-3  # Charge one per copy, subtract three exceptions.
+            least = 1-3
         elif opt==[3] and m in (12,13):
             least = max(least,{12:7,13:14}[m])
         elif m in (12,13) and opt:
@@ -349,4 +371,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side104.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side103.json.xz")
