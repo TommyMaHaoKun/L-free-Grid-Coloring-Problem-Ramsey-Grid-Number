@@ -346,7 +346,11 @@ void screen(int begin,int end){
 
 int main(){
  const int width=7;
+#ifdef HOST18
+ side=18;
+#else
  side=19;
+#endif
  setup();
  solver=new Solver;
  string w;
