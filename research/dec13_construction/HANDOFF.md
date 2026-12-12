@@ -42,6 +42,12 @@ positive count is 52,665,812,136 over locally extendible order-eight
 triangles. The same recurrence counts all proper labeled squares
 through side eight.
 
+The [triangular frame](FRAMES.md) present in the proper 20 by 21
+rectangle is impossible anywhere in a 21-square. Its 81 sites force
+the adjacent order-13 triangle to split into nine independent binary
+problems for internal properness. The largest triangle containing
+this pattern has order 23.
+
 ## Two matrix families
 
 Use the centered matrix
