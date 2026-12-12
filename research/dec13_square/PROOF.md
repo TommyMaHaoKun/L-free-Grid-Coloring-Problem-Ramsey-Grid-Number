@@ -41,6 +41,19 @@ and [small supports at order 10](../dec04_t10_profiles/HANDOFF.md).
 At order 14 use the [sharp minimum](../dec13_catalog/MINIMUM.md).
 At order 15 use the [two sharp extension costs](../dec13_catalog/EIGHTEEN.md).
 
+At order 14 write $N_h$ for the number of rainbow triples of local leg
+$h$. The [weighted order-14 tests](../dec13_catalog/WEIGHTS.md) prove
+
+$
+R_{14}+N_2\ge20,\quad
+3R_{14}+2(N_2+N_4)\ge60,\quad
+R_{14}+N_2+N_4\ge21.
+$
+
+For the first two, count the marked legs in every coloring through
+19 rainbows. The third also needs the exclusion of $R_{14}=20$
+with no rainbow of either leg two or leg four.
+
 The following stronger counts apply separately at each origin.
 
 * At orders 11, 12 and 13 the lower bounds become 6, 10 and 15
@@ -112,8 +125,8 @@ $r_a$, a valid total floor is
 $q(t-1)+\min(q,\min_a r_a)$. The certificates may use a smaller
 threshold and cap the last term at $q-1$ at order 13 or at 18 at order 14.
 
-**Order 14 through 19 rainbows.** For $q=20$ we use span less
-than $7d$. By the [complete catalog](../dec13_catalog/WEIGHTS.md)
+**Order 14 through 19 rainbows.** For $q=20$ we use span at
+most $8d$. By the [complete catalog](../dec13_catalog/WEIGHTS.md)
 and [shift checks](../dec13_rainbows/WIDE.md), two copies with fewer
 than 20 must both have 19, and must be at distance exactly $d$.
 There are at most two such copies, since three distinct origins on
@@ -169,13 +182,14 @@ most seven rainbows, all the others have at least eleven. Otherwise
 the exceptional copy contributes at least eight.
 
 At order 12 flag 2 increases the split point to eight, so one uses
-$\max(b,\min(9,b+t-1))$ as the last term. At order 13 flag 1 uses
+$\max(b,\min(9,b+t-1))$ as the last term. At order 13 flag 2 uses
 $q=16$ and $b=\min(16,\min_a r_a)$, replacing the last term by
-$\max(b,\min(13,b+t-1))$. This uses the
+$\max(b,\min(14,b+t-1))$. This uses the
 [asymmetric tests](../dec13_rainbows/EXTENSIONS.md). If a copy has
-at most twelve, all others have at least seventeen. Otherwise the
-exceptional copy contributes at least thirteen. In either case the
-ordinary bound with last term $b$ remains valid.
+at most thirteen, all others have at least seventeen. Otherwise the
+exceptional copy contributes at least fourteen. In either case the
+ordinary bound with last term $b$ remains valid. The earlier flag 1
+uses the split at twelve and replaces fourteen by thirteen.
 
 ## Integer certificate
 

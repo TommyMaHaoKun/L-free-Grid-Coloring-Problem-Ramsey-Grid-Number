@@ -111,7 +111,7 @@ def floor(m,r,w):
                    sum(ordered[:3]))
     best = sum(ordered[:r])
     if m==13 and r>=16:
-        multiplier = 1+2*(geometry(13)[2]==1)
+        multiplier = 1+(geometry(13)[2]==1)
         return max(best,int(((18*w+multiplier-1)//multiplier).min()))
     if m<=14:
         cut = CUTOFF[m]
@@ -124,6 +124,12 @@ def floor(m,r,w):
         if m<14:
             return best
     if ordered[0]!=ordered[-1]:
+        if m==14:
+            _,_,h = geometry(m)
+            for a,z,legs,value in ((1,1,(2,),20), (3,2,(2,4),60),
+                                   (1,1,(2,4),21)):
+                mult = a+z*np.isin(h,legs)
+                best = max(best,int(((w*value+mult-1)//mult).min()))
         for vec,rhs in rays(m):
             # ceil(min_i w_i * rhs / vec_i)
             best = max(best,int(((w*rhs+vec-1)//vec).min()))
@@ -158,7 +164,7 @@ def replay(n,rows,patterns,caps,groups=()):
         assert tail in ([],[1],[2],[3],[4],[5],[6],[7],[8],[9])
         code = tail[0] if tail else 0
         if code:
-            assert (m==11 and high==6) or (m==12 and high==10 and code in (1,2)) or (m==13 and high==16 and code==1)
+            assert (m==11 and high==6) or (m==12 and high==10 and code in (1,2)) or (m==13 and high==16 and code in (1,2))
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
         assert BASE[m]<high<={11:6,12:10,13:16,14:20}[m]
         assert len(origins)==len(set(map(tuple,origins)))>=2
@@ -167,7 +173,7 @@ def replay(n,rows,patterns,caps,groups=()):
         a,b = zip(*origins)
         delta = max(max(a)-min(a),max(b)-min(b))
         if m==14 and high==20:
-            assert delta<7*d
+            assert delta<=8*d
         elif m==14:
             assert delta<=9*d if high==19 else delta<=10*d
         else:
@@ -193,7 +199,7 @@ def replay(n,rows,patterns,caps,groups=()):
         if m==12 and code:
             least = max(least,min(7+code,least+len(origins)-1))
         if m==13 and code:
-            least = max(least,min(13,least+len(origins)-1))
+            least = max(least,min(12+code,least+len(origins)-1))
         lower += 2*p*(scale*high*(len(origins)-1)+least)
         safety += 2*p*scale*len(origins)
         assert safety<2**62
@@ -225,4 +231,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side108.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side107.json.xz"))

@@ -92,8 +92,15 @@ def implied(m,w,b,r):
         return (sum(ascending[:3])>=b and all(w[i]>=b for i,j,k in one)
                 and all(w[i]+w[j]>=b for i,j,k in two))
     if m==13 and r==16:
-        return all(18*z>(b-1)*(3 if a+c+t==10 else 1)
+        return all(18*z>(b-1)*(2 if a+c+t==10 else 1)
                    for z,(a,c,t) in zip(w,triples(m)))
+    if m==14:
+        legs = [12-sum(key) for key in triples(14)]
+        for q,cost in ((20,{2:2}), (60,{2:5,4:5}),
+                       (21,{2:2,4:2})):
+            other = 3 if q==60 else 1
+            if all(q*z>(b-1)*cost.get(h,other) for h,z in zip(legs,w)):
+                return True
     if m>=14:
         if any(all(z*k>(b-1)*p for z,p in zip(w,vec))
                for k,vec in extension_vectors(m)):
@@ -163,7 +170,7 @@ def check(name):
                 minimum = min(5,2+len(origins))
         else:
             assert (not opt or (m==12 and opt in ([1],[2]) and h==10)
-                    or (m==13 and opt==[1] and h==16))
+                    or (m==13 and opt in ([1],[2]) and h==16))
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
         assert h in range(1,{11:6,12:10,13:16,14:20}[m]+1)
         assert len(origins)>=2
@@ -176,7 +183,7 @@ def check(name):
                 assert not a or not b or a==b
                 limit = d-1
                 if m==14:
-                    limit = {20:7*d-1,19:9*d}.get(h,10*d)
+                    limit = {20:8*d,19:9*d}.get(h,10*d)
                     if max(abs(a),abs(b))>=d:
                         least = min(least,18)
                 assert 0<max(abs(a),abs(b))<=limit
@@ -203,7 +210,7 @@ def check(name):
                 planes[z][v][u] += price
                 planes[z][n-1-u-z][n-1-v-z] += price
         if m in (12,13) and opt:
-            cutoff = (8 if opt==[1] else 9) if m==12 else 13
+            cutoff = (8 if opt==[1] else 9) if m==12 else (13 if opt==[1] else 14)
             least = max(least,min(cutoff,least+len(origins)-1))
         lower += 2*p*(normal*h*(len(origins)-1)+(minimum or least))
     for d,x,y,m,p in caps:
@@ -224,4 +231,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side108.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side107.json.xz")
