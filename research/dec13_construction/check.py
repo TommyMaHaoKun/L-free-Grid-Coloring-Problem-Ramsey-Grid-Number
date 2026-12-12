@@ -50,6 +50,13 @@ def centered(grid):
              for j, c in enumerate(row)] for row in grid]
 
 
+def orbits(words):
+    def normalize(word):
+        names = list(dict.fromkeys(word))
+        return tuple(names.index(x) for x in word)
+    return len(set(map(normalize, words)))
+
+
 def ordinary():
     u = list(map(int, "1257361257"))
     v = list(map(int, "1376265613"))
@@ -91,6 +98,7 @@ def host(tables):
     grid = load("host17.txt")
     patch = [row[2:] for row in grid[:15]]
     require(rank(centered(patch)) == 1)
+    require((orbits(patch), orbits(zip(*patch))) == (2, 3))
     require(bytes(x for row in reversed(patch) for x in row) in tables)
     print("host side 17:", check(grid, 17, 17), "corners, patch at x=0 y=2")
 
@@ -99,6 +107,8 @@ if __name__ == "__main__":
     ordinary()
     host(family())
     g = load("host18.txt")
-    require(rank(centered([row[2:14] for row in g[:12]])) == 1)
+    patch = [row[2:14] for row in g[:12]]
+    require(rank(centered(patch)) == 1)
+    require((orbits(patch), orbits(zip(*patch))) == (2, 3))
     print("host side 18:", check(g, 18, 18), "corners, patch at x=0 y=2")
     print("rectangle 20 by 21:", check(load("rectangle.txt"), 20, 21), "corners")

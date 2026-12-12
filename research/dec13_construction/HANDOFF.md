@@ -27,6 +27,14 @@ directed Ls. The rectangle has 20 rows indexed by $x$, and 21 columns
 indexed by $y$. The results concern restrictions and a rectangular
 construction. The unrestricted side-21 square remains open here.
 
+[Palette orbit restrictions](ORBITS.md) strengthen the local exclusion.
+Each contiguous 13-square of a proper side-18 or larger square needs
+at least three palette orbits on each axis and at least four on one.
+[A separate full-square search](PALETTE.md) bounds each row or
+column orbit in a proper 21-square by six members. This forces at
+least 12,400 choices of three rows and three columns with centered
+rank two.
+
 ## Two matrix families
 
 Use the centered matrix
@@ -195,6 +203,39 @@ $2\le y\le13$. The checker uses elimination over the field and tests
 all 1,785 corners in the host. This establishes the other sharp endpoint
 without a search assumption.
 
+## Counting hosts of a 15-square
+
+[A separate Python search](extensions.py) fixes a marked copy of
+one of the 512 formulas at every possible offset, then enumerates
+all completions by forced-color propagation and branching. At each
+completion it checks every possible offset for membership in the
+set of 6,144 tables. This gives the exact number of contiguous
+15-squares of centered rank one in the host.
+
+| Host side | Normalized markings in hosts with one copy | Normalized markings in hosts with two copies | Distinct labeled hosts with at least one copy |
+|---:|---:|---:|---:|
+| 15 | 512 | 0 | 6,144 |
+| 16 | 29,049 | 124 | 349,332 |
+| 17 | 237 | 0 | 2,844 |
+| 18 | 0 | 0 | 0 |
+
+There are no higher multiplicities. A marked host has a unique
+normalization under palette permutations and transposition since
+all $512\cdot12$ images of its possible marked patches are distinct.
+Thus each entry for multiplicity $k$ contributes $12/k$ times that
+entry to the labeled host count. This accounts for the 744 labeled
+hosts counted twice by markings on side 16.
+
+On side 17 the patch always starts at $(i,j)=(2,2)$, equivalently
+$(x,y)=(0,2)$ in physical coordinates. In the normalization above
+only $r=6$ survives. Encode $s_1,\ldots,s_5,t_3,t_4,t_5$ by eight
+bits, least significant first, with zero for $+1$ and one for $-1$.
+The surviving masks and their completion counts are
+
+| Mask | 84 | 86 | 90 | 92 | 165 | 169 | 172 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Completions | 34 | 72 | 4 | 27 | 2 | 96 | 2 |
+
 ## Replay
 
 Run in this directory with Python 3.9+ and a C11 GCC or Clang compiler.
@@ -202,6 +243,7 @@ The executable names below are for a POSIX shell.
 
 ~~~sh
 python -B check.py
+python -B extensions.py
 cc -O3 -std=c11 rank.c -o rank
 ./rank
 cc -O3 -std=c11 rank_direct.c -o rank_direct
@@ -210,7 +252,7 @@ cc -O3 -std=c11 patches.c -o patches
 ./patches 18 13
 ~~~
 
-The first two searches count proper prefixes. The patch search tests
+The first two C searches count proper prefixes. The patch search tests
 every legal patch even when different patch placements would prescribe
 different colors. An unrestricted construction search can discard an
 entire candidate as soon as one of its contiguous 13-squares has
