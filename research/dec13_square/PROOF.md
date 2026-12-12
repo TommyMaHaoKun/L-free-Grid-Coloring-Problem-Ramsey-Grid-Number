@@ -93,8 +93,10 @@ $w\cdot r\ge\lceil k\min_e(w_e/v_e)\rceil$ by integrality.
 
 Take $t\ge2$ distinct origins on a row, column or slope-one diagonal at
 one step $d$. For orders 11 through 14 use respective thresholds
-$q=6,10,15,18$. Require span less than $d$ for orders 11 through 13,
-and span at most $10d$ for order 14. The
+$q=6,10,15,19$. Require span less than $d$ for orders 11 through 13,
+and span at most $9d$ for order 14. At order 14 the weaker threshold
+of 18 also holds up to span $10d$. The [catalog through 18](../dec13_catalog/EIGHTEEN.md)
+and the
 [pair exclusions](../dec13_rainbows/README.md) prove that at most one
 of the copies can have fewer than $q$ rainbows. For individual floors
 $r_a$, a valid total floor is

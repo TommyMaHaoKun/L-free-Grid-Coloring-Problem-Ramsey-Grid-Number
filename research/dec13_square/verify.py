@@ -155,13 +155,16 @@ def replay(n,rows,patterns,caps,groups=()):
         if omit:
             assert m==11 and high==6
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
-        assert BASE[m]<high<={11:6,12:10,13:15,14:18}[m]
+        assert BASE[m]<high<={11:6,12:10,13:15,14:19}[m]
         assert len(origins)==len(set(map(tuple,origins)))>=2
         assert all(type(i) is int and type(j) is int and 0<=min(i,j)
                    and max(i,j)+d*(m-2)<n for i,j in origins)
         a,b = zip(*origins)
         delta = max(max(a)-min(a),max(b)-min(b))
-        assert delta<=10*d if m==14 else delta<d
+        if m==14:
+            assert delta<8*d if high==19 else delta<=10*d
+        else:
+            assert delta<d
         assert min(len(set(z)) for z in (a,b,[i-j for i,j in origins]))==1
         least = min(high-1 if m==13 else high,high,min(threshold(n,m,d,i,j) for i,j in origins))
         if omit:
@@ -201,4 +204,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side115.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side114.json.xz"))

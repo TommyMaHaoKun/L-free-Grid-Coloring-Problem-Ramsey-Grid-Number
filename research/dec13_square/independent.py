@@ -144,7 +144,7 @@ def check(name):
         keep = not opt
         assert keep or (opt==[1] and m==11 and h==6)
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
-        assert h in range(1,{11:6,12:10,13:15,14:18}[m]+1)
+        assert h in range(1,{11:6,12:10,13:15,14:19}[m]+1)
         assert len(origins)>=2
         least = h-1 if m==13 else h
         for ix,(x,y) in enumerate(origins):
@@ -153,7 +153,10 @@ def check(name):
             for X,Y in origins[:ix]:
                 a,b = X-x,Y-y
                 assert not a or not b or a==b
-                assert 0<max(abs(a),abs(b))<=(10*d if m==14 else d-1)
+                limit = d-1
+                if m==14:
+                    limit = 8*d-1 if h==19 else 10*d
+                assert 0<max(abs(a),abs(b))<=limit
             r = {11:3,12:6,13:11,14:17}[m]
             if d%2==0 and m==12:
                 r = 7
@@ -193,4 +196,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side115.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side114.json.xz")

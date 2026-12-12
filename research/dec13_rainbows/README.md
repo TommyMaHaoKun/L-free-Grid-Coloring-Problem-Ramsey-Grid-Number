@@ -20,8 +20,9 @@ $0<s<d$. **At least one has $q$ or more rainbows.** There is no clearance
 requirement beyond containment of the two copies. In particular, on a
 row, column or slope-one diagonal of $k$ distinct origins of span less
 than $d$, all but at most one copy reach $q$. The total count is at
-least $qk-(q-b)$. For order 14 the conclusion extends to every
-$0<s\le10d$, giving $18k-1$ for spans up to $10d$.
+least $qk-(q-b)$. At order 14 the threshold is **19** for spans
+up to $9d$, giving $19k-2$. The threshold of 18 holds for spans
+up to $10d$, giving $18k-1$.
 
 For order 11 the threshold and floor still hold after removing
 the outermost triple from the rainbow count. For order 13 the pair
@@ -229,6 +230,22 @@ of the three directions with span at most $10d$, the total count is
 at least $18k-1$.
 
 
+### Order 14 through 18 rainbows
+
+Using the [larger catalog](../dec13_catalog/t14_18.json.xz) raises the
+threshold to **19** whenever $0<s\le9d$. There are 59 classes at 17
+and 458 more at 18, giving 3,102 oriented words. For each of $a=0$
+through 8 the checker tests 57,734,424 ordered pairs with $s=ad+t$,
+$0<t<d$. The respective counts after the bitset filter are
+$618,1711,5902,14044,14425,88343,267204,1426700,4764682$.
+Only six reach the radius-two test, all for $a=8$. None survives.
+
+For $s=ad$, $a=1,\ldots,9$, the numbers of overlap-compatible pairs
+are $0,0,0,0,0,0,169,81,6135$. Ordinary propagation rejects them
+all. Thus in a line of span at most $9d$, all but at most one
+order-14 copy have at least 19 rainbows. Each has at least 17,
+so the total for $k$ copies is at least $19k-2$.
+
 ## Reproduction
 
 Use a C++17 compiler and Python 3 with python-sat. From this directory run
@@ -251,8 +268,10 @@ The order-11 cutoff of five includes the additional cases needed for the
 outermost-triple correction. Run just these with `python -B verify.py
 ./pair_check --outer`. The order-13 cutoff of 14 includes both ranges.
 For order 14, use `python -B verify.py ./pair_check 14 17` to run both
-the overlap checks and all ten ranges in the larger-displacement proof
-above.
+the overlap checks and all ten ranges through 17 rainbows. The stronger
+threshold through 18 has its own check.
+
+    python -B order14.py ./pair_check
 
 For comparison, `python -B verify.py ./pair_check --baseline` replays
 the earlier, shorter checks below. An order-13 run through 12 rainbows

@@ -1,11 +1,11 @@
-# Every three-coloring of a 115-square contains a directed L
+# Every three-coloring of a 114-square contains a directed L
 
-**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,114\}^2$
+**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,113\}^2$
 with at most three colors there exist $x,y$ and $h>0$ for which
 $(x,y),(x+h,y),(x+h,y+h)$ have the same color. With the existing
 proper 20-square this gives
 
-$$21\le R_3(\mathcal L)\le115.$$
+$$21\le R_3(\mathcal L)\le114.$$
 
 The proof applies to the full square. It does not assume a rank bound,
 a repeating pattern or any of the open hypotheses for strict sources.
@@ -22,32 +22,31 @@ $$
 
 Here $C$ is the total cost of upper bounds from equal-pair counts on
 lines, $A_e$ is the net price on each physical triple and $r_e$ its
-rainbow indicator. Two exact replays of the [integer witness](side115.json.xz)
+rainbow indicator. Two exact replays of the [integer witness](side114.json.xz)
 give the following values.
 
 | Quantity | Value |
 |---|---:|
-| Lower score $J$ | 98,234,469,925,709,438 |
-| Cap cost $C$ | 98,041,236,893,121,536 |
-| Sum of 107,342 positive residuals | 107,589,595,550,244 |
-| Upper score $V$ | 98,148,826,488,671,780 |
-| Contradiction $J-V$ | **85,643,437,037,658** |
+| Lower score $J$ | 97,359,369,364,184,152 |
+| Cap cost $C$ | 96,308,081,144,589,312 |
+| Sum of 106,742 positive residuals | 316,151,325,591,658 |
+| Upper score $V$ | 96,624,232,470,180,970 |
+| Contradiction $J-V$ | **735,136,894,003,182** |
 
-The certificate uses 19,548 single placements, each with its reflection,
-2,708 reflected groups and 133 upper caps. The decisive restrictions are
-that the order-14 minimum of 17 has only 59 classes, that an order-15
-triangle containing such a minimum has at least 26 rainbows, and that
-nearby copies cannot both have low counts. In 154 groups of order 11
-we can even omit the largest triple and still require all but one
-copy to have at least six remaining rainbows.
+The certificate uses 14,650 single placements, each with its reflection,
+6,184 reflected groups and 133 upper caps. In 4,669 of the groups,
+all copies have order 14. The [catalog through 18](../dec13_catalog/EIGHTEEN.md)
+has just 517 classes. The [pair check](../dec13_rainbows/README.md#order-14-through-18-rainbows)
+shows that at most one copy per group can belong to any of these
+classes. All the other copies contribute at least 19 rainbows.
 
 ## Reproduction
 
 From the repository root run either global computation with Python 3.11.
 The first uses NumPy. The second uses only the standard library.
 
-    python -B research/dec13_square/verify.py side115.json.xz
-    python -B research/dec13_square/independent.py side115.json.xz
+    python -B research/dec13_square/verify.py side114.json.xz
+    python -B research/dec13_square/independent.py side114.json.xz
 
 For a full local replay, use the following guides. These include the
 computational arguments establishing the input inequalities.
@@ -59,7 +58,10 @@ computational arguments establishing the input inequalities.
    [enclosing-square exclusions](../dec13_catalog/INSIDE.md).
 3. [Pair exclusions](../dec13_rainbows/README.md), including the larger
    displacements at order 14 and the omitted extreme at order 11.
+4. [Order 14 through 18 rainbows](../dec13_catalog/EIGHTEEN.md)
+   for the new pair threshold.
 
-Earlier certificates use subsets of these rules. The
+The [side-115 proof](SIDE115.md) uses only the order-14 list through 17.
+The
 [side-120 proof](SIDE120.md) only needs the order-13 pair exclusion
 through 14 and the earlier individual bounds.
