@@ -272,6 +272,69 @@ be added with nonnegative weights provided each indicator is charged
 within its own coefficient. This accounting is separate from that
 for the clipped score because their sum is at most $R_i$.
 
+## A weighted threshold of 24
+
+**PROVED, computer-assisted.** The varying-price theorem above holds
+with the stronger threshold
+$$
+ H'_t=23+t\qquad(1\le t\le4)
+$$
+in place of $H_t$, with the same individual floor $b_t$ and the
+same double-exception rule. In particular, on a line of span at most
+$8d$, at most one copy has $C_1<24$. This gives
+$$
+ \sum_i C_{1,i}\ge24k-2.
+$$
+For $1\le t\le2$ at a common price, $b_t=20+2t$ and
+$\sum_i C_{t,i}\ge(23+t)k-(3-t)$.
+
+To see this, enlarge the preceding union by the
+[classes at cost 23](../dec13_catalog/TWENTYTHREE.md). A copy
+outside the resulting list satisfies $C_1\ge24$ and $C_4\ge27$.
+By linear interpolation $C_t\ge23+t$. The new classes split as
+follows, with six orientations per class up to palette.
+
+| $R$ | $B$ | Classes at $C_1=23$ | Already in the union |
+|---:|---:|---:|---:|
+| 17 | 6 | 10 | 0 |
+| 18 | 5 | 7 | 0 |
+| 19 | 4 | 8 | 0 |
+| 20 | 3 | 111 | 0 |
+| 21 | 2 | 847 | 0 |
+| 22 | 1 | 40 | 40 |
+
+Starting from $p=4{,}956$ words, append 5,898 for a total of
+$n=10{,}854$. As in the proof at 21, test the
+$3(n(n+1)-p(p+1))=279{,}759{,}834$ additional representatives
+on each open interval for $a=0,\ldots,7$. The filter retains
+$198, 17036, 25409, 23002, 20963, 32065, 209645, 859003$ pairs
+respectively. All fail radius one.
+
+For integer displacements repeat the overlap check on the whole union.
+At shift one, exactly the previous 1,200 pairs match. At shifts two
+through seven none match. At shift eight one matches and propagation
+rejects it. Thus two exceptions require $s=d$, with $B=0$ and $R\ge25$
+on both sides, and both prices must exceed two.
+
+### Three localized bounds at 24
+
+For any nonnegative surcharge $P$ on individual rainbow triples,
+take the minimum $L$ of $C_1+P$ over the words at $C_1=22,23$.
+Every copy satisfies $C_1+P\ge\min(L,24)$. As before, these are the
+only words that could have score below the threshold.
+
+With $Q=N_{8,004}+N_{11,001}+N_{12,000}$, the checker verifies
+$C_1+P\ge24$ for each choice
+$$
+\begin{aligned}
+ P&=N_{1,146}+N_{1,227},\\
+ P&=Q+N_{7,005}+N_{11,001},\\
+ P&=Q+N_{2,226}+N_{2,235}.
+\end{aligned}
+$$
+The first uses just nine triples of step one. The other two have
+no surcharge at step one.
+
 ## Reproduction
 
 Use Python 3 and a C++17 compiler from this directory.
@@ -298,3 +361,9 @@ After checking the list at 20, verify the new pair threshold.
 Omit `--wide` to check only $0<s<d$.
 
     python -B twenty_pairs.py ./pair_check --wide
+
+After checking the [cost-23 catalog](../dec13_catalog/TWENTYTHREE.md)
+and the preceding cost-26 test, verify the strengthened weighted
+threshold and the three localized bounds at 24.
+
+    python -B twenty_pairs.py ./pair_check --weighted --wide
