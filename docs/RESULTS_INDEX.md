@@ -10,6 +10,7 @@ specifies the local inequalities used by the certificates.
 |---|---|
 | Sharp order-14 minimum and complete list through 18 rainbows | [Minimum](../research/dec13_catalog/MINIMUM.md) and [extensions](../research/dec13_catalog/EIGHTEEN.md) |
 | Order 14 through 19 rainbows and a new order-15 lower bound | [Costs by leg](../research/dec13_catalog/WEIGHTS.md) and [extensions](../research/dec13_catalog/NINETEEN.md) |
+| Weighted lower bounds at order 15 | [Decomposition by parity](../research/dec13_catalog/PARITY.md) |
 | At least 20 rainbows at three order-14 placements inside a square of side 18 | [Corner exclusions](../research/dec13_catalog/NINETEEN.md#inside-the-square-of-side-18) |
 | Order 13 at side 18 and all 643 lower triangles with 15 rainbows at the origin | [Square projections](../research/dec13_catalog/PROJECTIONS.md) |
 | Weighted order-13 counts in groups of nearby copies | [Two marked steps](../research/dec13_rainbows/WEIGHTED13.md) |
