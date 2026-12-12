@@ -110,6 +110,96 @@ $$
 The first two choices each add weight on three triples. The last
 choice adds weight on nine triples.
 
+## Varying the price of the four marked steps
+
+**PROVED, computer-assisted.** In each copy put
+$B=N_2+N_4+N_6+N_{10}$ and $C_t=R+tB$.
+For $1\le t\le4$ define
+$$
+ b_t=\min(20+2t,22+t,25), \qquad H_t=\min(21+2t,23+t).
+$$
+Here $b_t$ is the sharp individual floor on an isolated triangle.
+Take any line of origins as above and allow a separate $t_i$ in each copy.
+Call a copy exceptional if $C_{t_i}<H_{t_i}$.
+
+* For span less than $d$, there is at most one exceptional copy.
+* For span at most $8d$, there are at most two. In case of two, their
+  origins are exactly $d$ apart, both have $B=0$, and each has
+  $R\in\{25,26\}$. In particular the single-exception rule still holds
+  on the longer span if all $t_i\le2$.
+
+For constant $t$ the resulting bounds are
+
+| $t$ | $b_t$ | $H_t$ | Sum for span $<d$ | Sum for span $\le8d$ |
+|---:|---:|---:|---:|---:|
+| 1 | 22 | 23 | $23k-1$ | $23k-1$ |
+| 2 | 24 | 25 | $25k-1$ | $25k-1$ |
+| 3 | 25 | 26 | $26k-1$ | $26k-2$ |
+| 4 | 25 | 27 | $27k-2$ | $27k-4$ |
+
+With nonnegative coefficients $a_i$, the sum $\sum_i a_i C_{t_i}$ is
+at least $\sum_i a_i H_{t_i}$ minus the largest of the applicable losses
+$$
+ a_i(H_{t_i}-b_{t_i}),\qquad
+ a_i(H_{t_i}-25)+a_j(H_{t_j}-25)\quad(s_{ij}=d,\ t_i,t_j>2).
+$$
+
+### Finite reduction
+
+Use both [weighted enumerations](../dec13_catalog/WEIGHTS.md).
+If $B\ge2$ and $C_1\ge23$, then
+$C_t\ge23+2(t-1)\ge H_t$.
+If $B\le1$ and $C_4\ge27$, then
+$C_t\ge27-(4-t)\ge H_t$.
+Thus a single union suffices for every parameter. These are the counts
+in the [first list](../dec13_catalog/t14_cost22.json.xz) through
+$C_1=22$ and [second list](../dec13_catalog/t14_cost26.json.xz)
+through $C_4=26$.
+
+| $R$ | $B$ | Classes | Words modulo palette |
+|---:|---:|---:|---:|
+| 17 | 5 | 2 | 12 |
+| 20 | 2 | 39 | 234 |
+| 22 | 1 | 40 | 240 |
+| 25 | 0 | 72 | 432 |
+| 26 | 0 | 673 | 4,038 |
+
+Taking the minimum of the five affine costs on $[1,4]$ gives $b_t$.
+In the same clipped patches as for the unweighted claim, all
+$6\cdot4956^2=147{,}371{,}616$ ordered pairs including palettes are
+tested on each interval $ad<s<(a+1)d$ for $0\le a\le7$. The counts
+passing the bitset filter, in order, are
+$62{,}876$, $58{,}113$, $26{,}010$, $5{,}601$, $19{,}973$, $53{,}235$,
+$119{,}591$ and $568{,}878$. All fail radius one.
+No overlaps agree at integer shifts two through eight.
+At shift one the 1,200 matching pairs survive propagation.
+They all have $B=0$ on both sides. Their ordered $(R_i,R_j)$ counts
+are $72,48,48,1032$ for $(25,25),(25,26),(26,25),(26,26)$ respectively.
+This proves the pair restriction. Three distinct origins on one line
+cannot have all distances equal to $d$.
+
+### Position-dependent surcharges
+
+For any nonnegative additional weights on individual triples of one
+copy let $P$ be their total on the rainbow triples. If $L$ is the
+minimum of $C_t+P$ over the 4,956 words, then every copy satisfies
+$$
+ C_t+P\ge\min(H_t,L).
+$$
+Indeed words outside the union already have $C_t\ge H_t$.
+For example the following two bounds hold in every copy, with the
+same signature convention as above.
+$$
+\begin{aligned}
+ C_2+N_{1,128}+N_{12,000}&\ge25,\\
+ C_3+N_{1,029}+N_{3,018}+N_{3,135}&\ge26.
+\end{aligned}
+$$
+The function `profiles()` in [the checker](order14_high.py) gives eleven
+choices reaching $H_t$. A tuple $(h,a,b,c)$ adds one unit on all
+triples of step $h$ with sorted shape $(a,b,c)$. Repeated tuples add
+their contributions.
+
 ## Reproduction
 
 Use Python 3 and a C++17 compiler from this directory.
@@ -125,3 +215,9 @@ After checking the [weighted catalog](../dec13_catalog/WEIGHTS.md),
 run the cost-22 test independently.
 
     python -B order14_high.py ./pair_check --cost22
+
+Test the two weighted lists together, including the eleven additional
+weight vectors. Omitting `--wide` checks the individual floors and the
+short interval $0<s<d$.
+
+    python -B order14_high.py ./pair_check --cost26 --wide

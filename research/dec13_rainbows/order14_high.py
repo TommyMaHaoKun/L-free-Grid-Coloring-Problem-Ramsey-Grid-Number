@@ -1,4 +1,4 @@
-"""An order-14 line through nineteen rainbows, including integer shifts."""
+"""Check unweighted and weighted rainbow thresholds on order-14 lines."""
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from itertools import combinations, permutations, product
@@ -61,7 +61,69 @@ def cost22():
     return sorted(words)
 
 
-def integer_shifts(ordered,costs,steps):
+def cost26():
+    """Expand the union of low lists for R+B and R+4B."""
+    checksum="d2b46e88ae5312dae0b028db2a7392d6942e3e729c28c2a0d937418a330d14e5"
+    seeds=read(CATALOG/"t14_cost26.json.xz",checksum)
+    assert seeds==sorted(set(seeds))
+    source=cost22()
+    words=set(source)
+    for w,orb in zip(seeds,orbits(seeds,14)):
+        assert min(orb)==bytes(map(int,w))
+        for image in orb:
+            row="".join(map(str,image))
+            assert row not in words
+            words.add(row)
+    print("union",len(seeds)+41,"classes",len(words),"orientations",flush=True)
+    edges=triples(14)
+    labels=[(h,tuple(sorted((x-y,y,12-x-h)))) for x in range(13)
+            for y in range(x+1) for h in range(1,13-x)]
+    assert len(labels)==len(edges)==364
+    costs={}
+    checks=profiles()
+    old=set(source)
+    for row in sorted(words):
+        r=score(row,edges)
+        rain=Counter(a for a,(i,j,k) in zip(labels,edges)
+                     if len({row[i],row[j],row[k]})==3)
+        b=sum(v for (h,shape),v in rain.items() if h in (2,4,6,10))
+        assert r==sum(rain.values())
+        assert (r+b==22 if row in old else r+4*b<=26)
+        costs[row]=(r,b)
+        for t,p,q in checks:
+            assert r+t*b+sum(rain[j]*v for j,v in p.items())>=q
+    counts=Counter(costs.values())
+    print("counts",counts,flush=True)
+    assert counts=={(17,5):12,(20,2):234,(22,1):240,(25,0):432,(26,0):4038}
+    assert [min(r+t*b for r,b in costs.values()) for t in range(1,5)]==[22,24,25,25]
+    return costs
+
+
+def profiles():
+    """Orbits of additional marked triples for direct floors."""
+    # A signature is (step, a, b, c). Repeated entries add their weights.
+    rows=[
+        (1, [(5,0,2,5), (8,1,1,2)]),
+        (1, [(1,1,1,9), (1,1,2,8)]),
+        (2, [(4,0,2,6), (5,0,2,5), (12,0,0,0)]),
+        (2, [(1,1,2,8), (12,0,0,0)]),
+        (2, [(5,0,2,5), (5,1,1,5), (8,0,2,2)]),
+        (3, [(1,0,0,11), (3,0,1,8), (3,1,2,6), (4,0,2,6), (5,1,3,3),
+             (8,0,0,4), (8,1,1,2)]),
+        (3, [(1,0,2,9), (3,0,1,8), (3,1,3,5)]),
+        (3, [(5,0,1,6), (7,0,2,3), (7,1,1,3), (8,1,1,2), (11,0,0,1)]),
+        (4, [(1,0,0,11), (3,0,1,8), (3,0,1,8), (3,0,2,7), (3,1,2,6),
+             (4,0,2,6), (5,1,3,3), (5,1,3,3), (8,0,0,4), (8,1,1,2),
+             (8,1,1,2)]),
+        (4, [(1,0,2,9), (1,1,1,9), (3,0,1,8), (3,1,3,5), (7,1,1,3)]),
+        (4, [(1,1,5,5), (5,1,1,5), (5,1,3,3), (7,0,2,3), (8,0,0,4),
+             (8,1,1,2)]),
+    ]
+    return [(t,Counter((h,(a,b,c)) for h,a,b,c in marks),(23,25,26,27)[t-1])
+            for t,marks in rows]
+
+
+def integer_shifts(ordered,costs,steps,weighted=False):
     """On the common lattice, reject pairs by overlap and propagation."""
     k = 12
     sites = [(x,y) for x in range(k+1) for y in range(x+1)]
@@ -92,12 +154,23 @@ def integer_shifts(ordered,costs,steps):
                         continue
                     matched += 1
                     if not conflicts(links,sites,shift,left,actual):
-                        assert shift==1 and costs[left]==costs[right]==19
+                        assert shift==1
+                        if weighted:
+                            assert all(costs[w] in ((25,0),(26,0)) for w in (left,right))
+                        else:
+                            assert costs[left]==costs[right]==19
                         deferred += 1
                         pairs.append((left,actual))
         counts.append(matched)
         print("shift",shift,"matched",matched,"deferred",deferred,flush=True)
-    assert counts==[6,0,0,0,6,0,1914,13767] and len(pairs)==6
+    if weighted:
+        edges=triples(14)
+        remaining=Counter((costs[left][0], score(right,edges)) for left,right in pairs)
+        print("at one step",remaining,flush=True)
+        assert counts==[1200,0,0,0,0,0,0,0]
+        assert remaining=={(25,25):72,(25,26):48,(26,25):48,(26,26):1032}
+    else:
+        assert counts==[6,0,0,0,6,0,1914,13767] and len(pairs)==6
     return pairs
 
 
@@ -136,7 +209,19 @@ if __name__=="__main__":
     parser.add_argument("--wide",action="store_true")
     parser.add_argument("--witnesses",action="store_true")
     parser.add_argument("--cost22",action="store_true")
+    parser.add_argument("--cost26",action="store_true")
     args = parser.parse_args()
+    if args.cost26:
+        if args.witnesses or args.cost22:
+            parser.error("--cost26 is a separate test")
+        costs = cost26()
+        ordered = sorted(costs)
+        mixed(args.checker.resolve(),14,26,ordered,0)
+        if args.wide:
+            integer_shifts(ordered,costs,8,weighted=True)
+            for shift in range(1,8):
+                mixed(args.checker.resolve(),14,26,ordered,shift)
+        raise SystemExit(0)
     if args.cost22:
         if args.witnesses:
             parser.error("--witnesses applies to the unweighted test")

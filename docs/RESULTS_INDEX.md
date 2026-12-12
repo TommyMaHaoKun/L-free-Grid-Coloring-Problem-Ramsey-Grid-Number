@@ -25,6 +25,7 @@ specifies the local inequalities used by the certificates.
 | At least six of nine specified sets must contain two colors in a proper 21-square | [Independent color choices](../research/dec13_construction/MASKS.md) |
 | An exact count of 184,354,652,160 colorings with a prescribed phase support and one monochrome triple | [Support and connectivity](../research/dec13_construction/SUPPORT.md) |
 | Period-three frames with one exceptional site | [One-site classification](../research/dec13_construction/PUNCTURED.md) |
+| Six independent length-nine period-three strips force a common phase and have maximum square side 20 | [Strip alignment](../research/dec13_construction/STRIPS.md) |
 | Common phase on six period-three lines and sharp order 14 | [Period-three frames](../research/dec13_construction/PERIODIC.md) |
 | At least 20 of 26 residue classes must split in a proper 21-square | [Rigid fibers](../research/dec13_construction/RIGID.md) |
 | Exact deletion cost and full-square distance for a mod-26 projection | [Distances](../research/dec13_construction/FIBERS.md) |
