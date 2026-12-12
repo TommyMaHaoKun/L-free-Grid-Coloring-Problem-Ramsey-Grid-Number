@@ -209,6 +209,16 @@ def choices(h, table, active, budget):
             if fixed > budget:
                 continue
             w[j] = c
+            if not masks:
+                yield from visit(pos+1, live, fixed)
+                continue
+            if fixed == budget:
+                part = live
+                for mask in masks:
+                    part &= ~mask
+                if part:
+                    yield from visit(pos+1, part, fixed)
+                continue
             # For each mask, move its selected indices up one cost.
             # The update is descending so each new pair is counted once.
             parts = [live]
@@ -230,19 +240,51 @@ def assign(table, h, w):
         table[i, i+h] = c
 
 
-def reachable(table, h, active):
-    """Return the indices admitting completion without any new defect."""
+def reachable(table, h, active, budget=0, first=None):
+    """Indices admitting completion with bounds on the total and first step."""
     if h == 21:
         return active
     found = 0
-    for w, part, cost in choices(h, table, active, 0):
-        assert not cost
+    limit = budget if first is None else min(budget, first)
+    for w, part, cost in choices(h, table, active, limit):
         if part & ~found:
             assign(table, h, w)
-            found |= reachable(table, h+1, part & ~found)
+            found |= reachable(table, h+1, part & ~found, budget-cost)
             if found == active:
                 return found
     return found
+
+
+def spectrum(table, universe, full):
+    """Classify each input by its global and first-step optima."""
+    result = {}
+    pending = universe
+    for q in range(3, 7):
+        remaining = full if q == 3 else reachable(table, 5, pending, q-1)
+        pending ^= remaining
+        for k in range(1, q):
+            if not remaining:
+                break
+            cheap = 0
+            for w, part, cost in choices(5, table, remaining, k):
+                cheap |= part
+                if cheap == remaining:
+                    break
+            if not cheap:
+                continue
+            remaining ^= cheap
+            equal = reachable(table, 5, cheap, q-1, k)
+            worse = cheap ^ equal
+            if worse:
+                assert reachable(table, 5, worse, q, k) == worse
+            result[q, k] = equal.bit_count(), worse.bit_count()
+        assert not remaining
+    assert not pending
+    assert result == {(3, 1): (2448, 2160), (3, 2): (1680, 0),
+                      (4, 1): (7968, 216), (4, 2): (15360, 840), (4, 3): (264, 0),
+                      (5, 1): (792, 0), (5, 2): (7608, 504), (5, 3): (4164, 0),
+                      (6, 3): (252, 0)}
+    print("extension spectrum", result, flush=True)
 
 
 def projections(table, universe):
@@ -326,6 +368,7 @@ def first_two(d, universe, columns, check_completion):
               sum(extended.values()), "B6 inputs")
         print("inputs on which every minimum-cost first step fails",
               (low5 & full & ~by_first_cost[1]).bit_count())
+        spectrum(table, universe, full)
     return states
 
 

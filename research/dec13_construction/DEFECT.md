@@ -23,11 +23,17 @@ labeled colorings of the whole 21-square attain three under these
 conditions. The anti-diagonal reflection gives the same result for
 the permitted defect starting at $(17,18)$.
 
+For each of the possible $B_4$ inputs the optimum on the full square
+is between three and six defects. On exactly **3,720 of the 44,256**
+inputs per palette, every cheapest first move costs at least one
+extra defect overall. In each of these cases one extra defect suffices
+with the best choice among the ties.
+
 The six words have a common phase by the [strip theorem](STRIPS.md).
 Indeed, their enclosing square is $\{9,\ldots,20\}\times\{0,\ldots,11\}$,
 which lies in $B_4$ and misses $E$. Normalize the common phase to
 $F(x,y)=(x+y)\bmod3$ on the strips. All three colors occur there,
-so every count below is multiplied by six to restore all palette choices.
+so multiplying a normalized coloring count by six restores all palette choices.
 
 ## A direct counterexample to a greedy step
 
@@ -119,6 +125,35 @@ no three-defect full extension through such a $B_5$. This counts
 the failures of a cheapest first move even when ties may be broken
 in the best possible way.
 
+## How large can the loss be?
+
+For a fixed input let $q$ be the minimum total number of defects,
+including $E$, and $k$ the minimum number added on the first diagonal.
+Let $g$ be the minimum total among extensions adding just $k$ on
+that diagonal. The complete distribution of the normalized inputs is
+
+| $q$ | $k$ | $g=q$ | $g=q+1$ |
+|---:|---:|---:|---:|
+| 3 | 1 | 2,448 | 2,160 |
+| 3 | 2 | 1,680 | 0 |
+| 4 | 1 | 7,968 | 216 |
+| 4 | 2 | 15,360 | 840 |
+| 4 | 3 | 264 | 0 |
+| 5 | 1 | 792 | 0 |
+| 5 | 2 | 7,608 | 504 |
+| 5 | 3 | 4,164 | 0 |
+| 6 | 3 | 252 | 0 |
+
+Starting with the 6,288 inputs already classified at $q=3$, test the
+remaining inputs with total budgets four, five, then six. In a state
+with remaining budget $b$, a word adding $s\le b$ defects leads to
+the same reachability test with budget $b-s$. Union the successful
+indices over all such words. An index first accepted at a given
+total budget has that optimum $q$. Within each resulting group,
+increasing the budget for the first word alone determines $k$.
+Finally restrict the first word to cost at most $k$ and test total
+budgets $q$ and $q+1$. Every input succeeds by the latter budget.
+
 ## Counting full extensions
 
 After $B_6$, each admissible next word must have cost zero. At
@@ -185,7 +220,7 @@ Use Python 3.10 or later. The local run needs just the standard
 library. It checks the displayed boards, the direct greedy example,
 local alignment, the count inside the listed domains, and the first
 two diagonal steps. The default run adds the domain proof with
-`python-sat` and whole-square reachability. To include the final
+`python-sat` and the extension-cost distribution. To include the final
 weighted count, pass the executable built with GCC or Clang and
 unsigned 128-bit support. The Python checker sends the weighted
 tables directly to the executable through standard input.
