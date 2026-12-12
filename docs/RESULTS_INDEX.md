@@ -21,6 +21,7 @@ specifies the local inequalities used by the certificates.
 | Partial colorings that always extend, with exact square counts through side eight | [Corner theorem](../research/dec13_construction/CORNERS.md) |
 | Triangular pattern in a 20 by 21 rectangle excluded from every 21-square | [Frames](../research/dec13_construction/FRAMES.md) |
 | At least $3.85\times10^{23}$ labeled 20-squares and three patches excluding all counted colorings from side 21 | [Exact core counts](../research/dec13_construction/TRANSFER.md) |
+| An exact count of 184,354,652,160 colorings with a prescribed phase support and one monochrome triple | [Support and connectivity](../research/dec13_construction/SUPPORT.md) |
 | Period-three frames with one exceptional site | [One-site classification](../research/dec13_construction/PUNCTURED.md) |
 | Common phase on six period-three lines and sharp order 14 | [Period-three frames](../research/dec13_construction/PERIODIC.md) |
 | At least 20 of 26 residue classes must split in a proper 21-square | [Rigid fibers](../research/dec13_construction/RIGID.md) |

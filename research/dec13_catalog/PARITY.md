@@ -7,7 +7,7 @@ $A=N_2+N_4+N_6$ and $B=A+N_{10}$.
 **Theorem (computer-assisted).** The following inequalities hold.
 
 $$
- R+A\ge24,\qquad R+2A\ge26,\qquad R+2B\ge27.
+ R+A\ge24,\qquad R+B\ge25,\qquad R+2A\ge27.
 $$
 
 ## Side counts
@@ -108,6 +108,8 @@ g++ -O3 -std=c++17 -mpopcnt parity15.cpp -o parity15
 ./parity15 --weight 84 1 23
 ./parity15 --weight 84 2 25
 ./parity15 --weight 1108 2 26
+./parity15 --weight 1108 1 24
+./parity15 --weight 84 2 26
 ```
 
 | Mask | Surcharge | Budget | Pairs with palette | After bit tests | Search nodes | Completions |
@@ -115,3 +117,5 @@ g++ -O3 -std=c++17 -mpopcnt parity15.cpp -o parity15
 | 84 | 1 | 23 | 990812268 | 2604397 | 319277109 | 0 |
 | 84 | 2 | 25 | 907381308 | 8279755 | 124748797 | 0 |
 | 1108 | 2 | 26 | 1431580752 | 22815302 | 666403076 | 0 |
+| 1108 | 1 | 24 | 3814287630 | 16393780 | 1098684958 | 0 |
+| 84 | 2 | 26 | 3292585368 | 46890631 | 983289477 | 0 |
