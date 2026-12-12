@@ -91,6 +91,9 @@ def implied(m,w,b,r):
         one,two = json.loads((HERE.parent/"dec04_t10_profiles/supports.json").read_text())
         return (sum(ascending[:3])>=b and all(w[i]>=b for i,j,k in one)
                 and all(w[i]+w[j]>=b for i,j,k in two))
+    if m==13 and r==16:
+        return all(18*z>(b-1)*(3 if a+c+t==10 else 1)
+                   for z,(a,c,t) in zip(w,triples(m)))
     if m>=14:
         if any(all(z*k>(b-1)*p for z,p in zip(w,vec))
                for k,vec in extension_vectors(m)):
@@ -152,13 +155,19 @@ def check(name):
                 1:(3,1,{9:1}), 2:(16,6,{9:3,8:2,7:1}),
                 3:(10,4,{9:2,8:2,7:1}), 5:(8,3,{9:2,8:1,7:1}),
                 4:(5,2,{9:2,8:1,7:1}), 6:(5,2,{9:1,8:1}),
-                7:(4,1,{9:1})}[opt[0]]
+                7:(4,1,{9:1}), 8:(5,2,{9:2,8:1,7:1}),
+                9:(3,1,{9:1})}[opt[0]]
+            if opt[0]==8:
+                minimum = min(8,4+len(origins))
+            if opt[0]==9:
+                minimum = min(5,2+len(origins))
         else:
-            assert not opt or (m==12 and opt==[1] and h==10)
+            assert (not opt or (m==12 and opt in ([1],[2]) and h==10)
+                    or (m==13 and opt==[1] and h==16))
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
-        assert h in range(1,{11:6,12:10,13:16,14:19}[m]+1)
+        assert h in range(1,{11:6,12:10,13:16,14:20}[m]+1)
         assert len(origins)>=2
-        least = h-1 if m==13 else h
+        least = h-1 if m==13 and not opt else h
         for ix,(x,y) in enumerate(origins):
             assert type(x) is int and type(y) is int
             assert 0<=min(x,y) and max(x,y)+(m-2)*d<n
@@ -167,7 +176,9 @@ def check(name):
                 assert not a or not b or a==b
                 limit = d-1
                 if m==14:
-                    limit = 9*d if h==19 else 10*d
+                    limit = {20:7*d-1,19:9*d}.get(h,10*d)
+                    if max(abs(a),abs(b))>=d:
+                        least = min(least,18)
                 assert 0<max(abs(a),abs(b))<=limit
             r = {11:3,12:6,13:11,14:17}[m]
             if d%2==0 and m==12:
@@ -180,7 +191,9 @@ def check(name):
                 r = {11:6,12:10,13:15}[m]
             if m==14 and (min(x,y)>=5*d or (x+17*d<n and y+17*d<n)
                           or (y+17*d<n and x>=5*d)):
-                r = 18
+                r = 19 if h==20 else 18
+            if m==13 and opt and (max(x,y)+18*d<n or min(x,y)>=7*d or (x>=7*d and y+18*d<n)):
+                r = 16
             least = min(least,r)
             for a,t,c in triples(m):
                 leg = m-2-a-t-c
@@ -189,8 +202,9 @@ def check(name):
                 u,v = x+d*(a+t),y+d*t
                 planes[z][v][u] += price
                 planes[z][n-1-u-z][n-1-v-z] += price
-        if m==12 and opt and least<8:
-            least = min(8,least+len(origins)-1)
+        if m in (12,13) and opt:
+            cutoff = (8 if opt==[1] else 9) if m==12 else 13
+            least = max(least,min(cutoff,least+len(origins)-1))
         lower += 2*p*(normal*h*(len(origins)-1)+(minimum or least))
     for d,x,y,m,p in caps:
         assert all(type(t) is int for t in (m,d,x,y,p))
@@ -210,4 +224,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side110.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side108.json.xz")

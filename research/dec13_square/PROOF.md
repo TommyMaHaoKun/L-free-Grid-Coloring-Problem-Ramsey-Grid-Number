@@ -55,6 +55,11 @@ The following stronger counts apply separately at each origin.
 * Order 13 has at least 16 if $\max(i,j)+18d<n$ or
   $\min(i,j)\ge7d$ or both $i\ge7d$ and $j+18d<n$. See the
   [three-corner extension proof](../dec13_catalog/FORWARD.md).
+  There $R_{13}+N_1\ge18$, with $N_1$ counting rainbows of leg
+  one in local coordinates. The certificate also allows the weaker
+  $R_{13}+2N_1\ge18$ under the same hypotheses. In either case
+  multiply by $\min_e w_e/v_e$ and round up, where $v$ is the
+  vector of coefficients in the chosen inequality.
 * Order 14 has at least 19 when $\max(i,j)+17d<n$, when
   $\min(i,j)\ge5d$, or when $i\ge5d$ and $j+17d<n$.
   These cases follow from the [two anchored exclusions](../dec13_catalog/EIGHTEEN.md).
@@ -107,6 +112,15 @@ $r_a$, a valid total floor is
 $q(t-1)+\min(q,\min_a r_a)$. The certificates may use a smaller
 threshold and cap the last term at $q-1$ at order 13 or at 18 at order 14.
 
+**Order 14 through 19 rainbows.** For $q=20$ we use span less
+than $7d$. By the [complete catalog](../dec13_catalog/WEIGHTS.md)
+and [shift checks](../dec13_rainbows/WIDE.md), two copies with fewer
+than 20 must both have 19, and must be at distance exactly $d$.
+There are at most two such copies, since three distinct origins on
+one line cannot all be at pairwise distance $d$. Thus for span at
+least $d$ use $20(t-1)+\min(18,\min_a r_a)$. With a smaller span the
+ordinary bound $20(t-1)+\min(20,\min_a r_a)$ holds.
+
 For an order-11 group carrying the extra flag 1, omit the unique
 step-nine triple in each copy. The
 [outermost-triple exclusion](../dec13_rainbows/README.md#omitting-the-outermost-triple-at-order-11)
@@ -135,11 +149,33 @@ the discounts $(6,6,3)$ and $(8,4,4)$ respectively. Flag 4 uses
 the half-weight theorem and flag 6 only increases some weights. Flag 7 uses
 the stronger pair bound when a copy has reduced count three.
 
+With the same [discounted counts](../dec13_rainbows/EXTENSIONS.md)
+the following two flags improve the total by splitting on the smallest
+score in the group.
+
+* Flag 8 uses the weights of flag 4. If one score is at most seven
+  all others are at least thirteen. Otherwise every score is at least
+  eight, and all but at most one are at least twelve. This gives
+  $\min(12t-4,13t-8)$ using the individual floor of five.
+* Flag 9 uses the weights of flag 1. If one score is at most four
+  all others are at least seven. Otherwise all scores are at least
+  five and all but at most one are at least six. This gives
+  $\min(6t-1,7t-4)$ using the individual floor of three.
+
 At order 12 flag 1 uses the [two-threshold bound](../dec13_rainbows/EXTENSIONS.md#order-12)
 with $q=10$. Put $b=\min(10,\min_a r_a)$. The last term improves
 from $b$ to $\max(b,\min(8,b+t-1))$. Indeed, if any copy has at
 most seven rainbows, all the others have at least eleven. Otherwise
 the exceptional copy contributes at least eight.
+
+At order 12 flag 2 increases the split point to eight, so one uses
+$\max(b,\min(9,b+t-1))$ as the last term. At order 13 flag 1 uses
+$q=16$ and $b=\min(16,\min_a r_a)$, replacing the last term by
+$\max(b,\min(13,b+t-1))$. This uses the
+[asymmetric tests](../dec13_rainbows/EXTENSIONS.md). If a copy has
+at most twelve, all others have at least seventeen. Otherwise the
+exceptional copy contributes at least thirteen. In either case the
+ordinary bound with last term $b$ remains valid.
 
 ## Integer certificate
 

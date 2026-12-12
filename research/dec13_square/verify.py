@@ -110,6 +110,9 @@ def floor(m,r,w):
         return min(min(int(w[i]) for i,j,k in one),min(int(w[i]+w[j]) for i,j,k in two),
                    sum(ordered[:3]))
     best = sum(ordered[:r])
+    if m==13 and r>=16:
+        multiplier = 1+2*(geometry(13)[2]==1)
+        return max(best,int(((18*w+multiplier-1)//multiplier).min()))
     if m<=14:
         cut = CUTOFF[m]
         best = sum(ordered[:max(cut+1,r)])
@@ -152,34 +155,45 @@ def replay(n,rows,patterns,caps,groups=()):
         charged[H,X,Y] += p*w
         charged[H,n-1-Y-H,n-1-X-H] += p*w
     for m,d,origins,p,high,*tail in groups:
-        assert tail in ([],[1],[2],[3],[4],[5],[6],[7])
+        assert tail in ([],[1],[2],[3],[4],[5],[6],[7],[8],[9])
         code = tail[0] if tail else 0
         if code:
-            assert (m==11 and high==6) or (m==12 and high==10 and code==1)
+            assert (m==11 and high==6) or (m==12 and high==10 and code in (1,2)) or (m==13 and high==16 and code==1)
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
-        assert BASE[m]<high<={11:6,12:10,13:16,14:19}[m]
+        assert BASE[m]<high<={11:6,12:10,13:16,14:20}[m]
         assert len(origins)==len(set(map(tuple,origins)))>=2
         assert all(type(i) is int and type(j) is int and 0<=min(i,j)
                    and max(i,j)+d*(m-2)<n for i,j in origins)
         a,b = zip(*origins)
         delta = max(max(a)-min(a),max(b)-min(b))
-        if m==14:
+        if m==14 and high==20:
+            assert delta<7*d
+        elif m==14:
             assert delta<=9*d if high==19 else delta<=10*d
         else:
             assert delta<d
         assert min(len(set(z)) for z in (a,b,[i-j for i,j in origins]))==1
-        least = min(high-1 if m==13 else (18 if m==14 else high),high,min(threshold(n,m,d,i,j) for i,j in origins))
+        least = min(high,min(threshold(n,m,d,i,j) for i,j in origins))
+        if m==13 and not code:
+            least = min(least,high-1)
+        if m==14 and (high<20 or delta>=d):
+            least = min(least,18)
         x,y,h = geometry(m)
         weight = 1
         scale = 1
         if m==11 and code:
             # Weights of legs 9, 8, 7, then all shorter legs.
             outer,second,third,scale = {1:(0,1,1,1), 2:(3,4,5,6), 3:(2,2,3,4),
-                                        4:(0,1,1,2), 5:(1,2,2,3), 6:(1,1,2,2), 7:(0,1,1,1)}[code]
+                                        4:(0,1,1,2), 5:(1,2,2,3), 6:(1,1,2,2), 7:(0,1,1,1),
+                                        8:(0,1,1,2), 9:(0,1,1,1)}[code]
             least = 2*scale+second+int(code==7)
+            if code in (8,9):
+                least = min(8 if code==8 else 5,least+len(origins)-1)
             weight = np.select([h==9,h==8,h==7],[outer,second,third],default=scale)
         if m==12 and code:
-            least = max(least,min(8,least+len(origins)-1))
+            least = max(least,min(7+code,least+len(origins)-1))
+        if m==13 and code:
+            least = max(least,min(13,least+len(origins)-1))
         lower += 2*p*(scale*high*(len(origins)-1)+least)
         safety += 2*p*scale*len(origins)
         assert safety<2**62
@@ -211,4 +225,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side110.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side108.json.xz"))

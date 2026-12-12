@@ -1,5 +1,5 @@
 // Enumerate colorings of directed triangles by deleting a side with maximal
-// rainbow count when that count is at least two. C++17, optionally OpenMP.
+// rainbow cost when that cost is at least two. C++17, optionally OpenMP.
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -15,7 +15,7 @@ using Byte = unsigned char;
 constexpr int MAX=14, CELLS=91;
 constexpr int P[6][3]={{0,1,2},{1,0,2},{0,2,1},{1,2,0},{2,0,1},{2,1,0}};
 int target=13, saveFrom=13, bound=14;
-// Deleting the final column costs at least two rainbows at each stage.
+// Deleting the final column costs at least two units at each stage.
 int quota(int m){return bound-2*(target-m);}
 int idx(int x,int y){return (x*(x+1))/2+y;}
 int sizeOf(int n){return idx(n-1,0);}
@@ -23,17 +23,41 @@ int im[MAX+1][6][CELLS], maps[6][8];
 struct Edge {int a,b,c,f;};
 vector<Edge> edges[MAX+1];
 #ifdef FORBID_UNIT_RAINBOW
-// The optional filtered catalog omits rainbow triples of step one.
-// Every pair of sites belongs to at most one directed triple. Inside
-// the shell search the table records the step before any reordering.
-bool unitPair[CELLS][CELLS];
-bool unitRainbow(int m,const Byte *s){
- for(auto [a,b,c,f]:edges[m])
-  if(c-b==1&&s[a]!=s[b]&&s[b]!=s[c]&&s[a]!=s[c])return true;
- return false;
-}
+#ifdef FORBIDDEN_STEPS
+#error Use a single filter option.
 #endif
+#define FORBIDDEN_STEPS 2
+#endif
+// Bit h marks step h. A forbidden rainbow exceeds every allowed budget.
+// Supported costs are positive integers and all budgets are below 32.
+#if defined(WEIGHTED_STEPS) && defined(FORBIDDEN_STEPS)
+#error Use a single step mask.
+#endif
+#if defined(STEP_SURCHARGE) && !defined(WEIGHTED_STEPS)
+#error STEP_SURCHARGE requires WEIGHTED_STEPS.
+#endif
+#if defined(WEIGHTED_STEPS)
+#ifndef STEP_SURCHARGE
+#define STEP_SURCHARGE 1
+#endif
+constexpr int steps=WEIGHTED_STEPS,surcharge=STEP_SURCHARGE;
+static_assert(steps>0 && surcharge>0 && surcharge<32);
+#elif defined(FORBIDDEN_STEPS)
+constexpr int steps=FORBIDDEN_STEPS,surcharge=32;
+static_assert(steps>0);
+#else
+constexpr int steps=0,surcharge=0;
+#endif
+static_assert((steps&1)==0);
+constexpr bool marked(int h){return (steps>>h)&1;}
+constexpr int weight(int h){return 1+surcharge*marked(h);}
+// Every pair of sites belongs to at most one directed triple. Inside
+// the shell search the table records its step before any reordering.
+bool markedPair[CELLS][CELLS];
+U prior[MAX];
 void init(){
+ for(int j=1;j<MAX;j++)for(int i=0;i<j;i++)
+  if(marked(j-i))prior[j]|=U(7)<<(3*i);
  for(int g=0;g<6;g++)for(int f=0;f<8;f++)
   for(int j=0;j<3;j++)if((f>>P[g][j])&1) maps[g][f]|=1<<j;
  for(int n=3;n<=MAX;n++){
@@ -57,7 +81,7 @@ void orient(int n,int g,const Byte *s,Byte *out){
   out[i]=d[v];
  }
 }
-// Canonical among orientations whose final row carries a maximal number of rainbows.
+// Canonical among orientations whose final row has maximal rainbow cost.
 // A zero mask means take the minimum over all six.
 bool canonical(int n,const Byte *s,int faces){
  for(int g=1;g<6;g++){
@@ -83,19 +107,19 @@ struct Search{
  void entry(int n,const Byte *s,int total){
   array<int,3> f{};
   for(auto [i,j,k,t]:edges[n])if(t&&s[i]!=s[j]&&s[i]!=s[k]&&s[j]!=s[k])
-   for(int j=0;j<3;j++)if(t>>j&1)f[j]++;
+   for(int h=0;h<3;h++)if(t>>h&1)f[h]+=weight(k-j);
   visit(n,s,total,f);
  }
  void visit(int n,const Byte *s,int total,array<int,3> F){
   counts[n][total]++;
   if(n>=saveFrom){
-#ifdef FORBID_UNIT_RAINBOW
-   assert(!unitRainbow(n,s));
-#endif
    int ct=0,bs[3]={};
    for(auto [a,b,c,f]:edges[n]){
     assert(s[a]!=s[b] || s[a]!=s[c]);
-    if(s[a]!=s[b] && s[a]!=s[c] && s[b]!=s[c]){ct++;for(int j=0;j<3;j++)if(f>>j&1)bs[j]++;}
+    if(s[a]!=s[b] && s[a]!=s[c] && s[b]!=s[c]){
+     ct+=weight(c-b);
+     for(int j=0;j<3;j++)if(f>>j&1)bs[j]+=weight(c-b);
+    }
    }
    assert(ct==total && bs[0]==F[0] && bs[1]==F[1] && bs[2]==F[2]);
    char buf[CELLS+1];
@@ -119,6 +143,13 @@ struct Search{
    if(dup)continue;
    int a=F[P[g][0]],b=F[P[g][1]];
    if(max(a,b)>L.quota)continue;
+#ifdef PRUNE_SURVIVING_SIDES
+   // The two old sides only gain cost. Since the new side is maximal,
+   // the second-largest cost after insertion is at least max(a,b).
+   // Every subsequent insertion costs at least this amount.
+   int k=max(1,saveFrom-n);
+   if(k*max(a,b)>L.quota+2*(k-1))continue;
+#endif
    memcpy(L.w,t,sizeOf(n));
    L.active[n]=0;
    for(int i=n-1;i>=0;i--){
@@ -142,6 +173,10 @@ struct Search{
   auto &L=layers[n];
   int c=L.quota-rem;
   if(c<2||c<a||c<b)return;
+#ifdef PRUNE_SURVIVING_SIDES
+  int future=max(0,saveFrom-n-1);
+  if(future*max(a,b)>rem+2*future)return;
+#endif
   Byte ref[CELLS];orient(n+1,1,L.w,ref);
   const Byte *w=L.w;
   if(memcmp(ref,L.w,sizeOf(n+1))<0){
@@ -163,15 +198,16 @@ struct Search{
   while(avail){
    int c=__builtin_ctz(avail);avail&=avail-1;
    U loss=L.pairs[j][c]&chosen;
-#ifdef FORBID_UNIT_RAINBOW
-   // The three bits for the preceding site correspond to step one.
-   if(j&&(loss&(U(7)<<(3*(j-1)))))continue;
-#endif
-   int k=__builtin_popcountll(loss);
+   // A pair at column indices i < j closes a triple of step j-i.
+   int k=__builtin_popcountll(loss)+surcharge*__builtin_popcountll(loss&prior[j]);
    if(k>rem)continue;
    L.w[sizeOf(n)+j]=1+c;
-   int y=b+bool(loss&7);
+   int y=b+bool(loss&7)*weight(j);
    if(y>L.quota)continue;
+#ifdef PRUNE_SURVIVING_SIDES
+   int layersLeft=max(1,saveFrom-n);
+   if(layersLeft*y>L.quota+2*(layersLeft-1))continue;
+#endif
    append(n,j+1,rem-k,a+(j==n-1?k:0),y,chosen|(U(1)<<(3*j+c)),bad|L.ban[j][c],costly|L.cost[j][c]);
   }
  }
@@ -194,9 +230,7 @@ vector<Item> choices[7];
 vector<Mask> table[7][7];
 void setup(int m){
  zseed=m;K=m-2;G=K/2;n=ni=0;boundary.clear();
-#ifdef FORBID_UNIT_RAINBOW
- memset(unitPair,0,sizeof(unitPair));
-#endif
+ memset(markedPair,0,sizeof(markedPair));
  for(auto &a:groups)a.clear();
  for(auto &a:adjacent)a.clear();
  for(auto &t:rules)for(auto &r:t)r={};
@@ -214,13 +248,11 @@ void setup(int m){
  assert(n==sizeOf(m)&&ni==sizeOf(m-3));
  for(int x=0;x<K;x++)for(int y=0;y<=x;y++)for(int h=1;h<=K-x;h++){
   int i=id[x][y],j=id[x+h][y],k=id[x+h][y+h];
-#ifdef FORBID_UNIT_RAINBOW
-  if(h==1){
-   unitPair[i][j]=unitPair[j][i]=true;
-   unitPair[i][k]=unitPair[k][i]=true;
-   unitPair[j][k]=unitPair[k][j]=true;
+  if(marked(h)){
+   markedPair[i][j]=markedPair[j][i]=true;
+   markedPair[i][k]=markedPair[k][i]=true;
+   markedPair[j][k]=markedPair[k][j]=true;
   }
-#endif
   int f=(x==y)+2*(y==0)+4*(x+h==K);
   if(!f){
    for(int z=0;z<3;z++){
@@ -258,9 +290,7 @@ void generate(int g,int z,Word& w,int special){
   int a=w[i],b=w[j],c=w[t/8];
   if(a==b&&b==c)return;
   if(a!=b&&b!=c&&a!=c){
-#ifdef FORBID_UNIT_RAINBOW
-   if(unitPair[i][j])return;
-#endif
+   if(markedPair[i][j])return;
    if(spent||g!=special)return;
    spent=t%8;
   }
@@ -326,12 +356,8 @@ struct Worker:Search{
      if(color[a]==c)next.b[c]|=U(1)<<b;
     }else{
      if(color[a]==c&&color[b]==c){total=100;break;}
-#ifdef FORBID_UNIT_RAINBOW
-     if(unitPair[at[a]][at[b]]&&color[a]!=c&&color[b]!=c&&color[a]!=color[b]){
-      total=100;break;
-     }
-#endif
-     total+=(color[a]!=c&&color[b]!=c&&color[a]!=color[b]);
+     if(color[a]!=c&&color[b]!=c&&color[a]!=color[b])
+      total+=1+surcharge*markedPair[at[a]][at[b]];
     }
    }
    if(total>quota(zseed))continue;
@@ -348,10 +374,8 @@ struct Worker:Search{
   for(int f:{1,2,4})charge[f]=Mask{};
   for(int p=0;p<ni;p++)for(auto [i,j,f]:rules[p]){
    int a=w[i],b=w[j],c=(6-a-b)%3;
-#ifdef FORBID_UNIT_RAINBOW
-   // For step one the unique non-bichromatic choice is forbidden.
-   if(unitPair[i][j]){hard.b[c]|=U(1)<<p;continue;}
-#endif
+   // A marked rainbow touching a face would cost that face at least two.
+   if(markedPair[i][j]){hard.b[c]|=U(1)<<p;continue;}
    if(a==b||(used&f))hard.b[c]|=U(1)<<p;
    else {payment[p][c]|=f;charge[f].b[c]|=U(1)<<p;}
   }
@@ -363,9 +387,6 @@ struct Worker:Search{
  int order[6];
  void seed(int i,int used,int spent){
   if(i==sizeOf(6)){
-#ifdef FORBID_UNIT_RAINBOW
-   if(unitRainbow(6,w.data()))return;
-#endif
    if(canonical(6,w.data(),0))entry(6,w.data(),spent);
    return;
   }
@@ -374,7 +395,7 @@ struct Worker:Search{
    int k=spent;
    for(auto [a,b,d,t]:edges[6])if(d==i){
     if(w.data()[a]==c && w.data()[b]==c)k=100;
-    if(w.data()[a]!=c && w.data()[b]!=c && w.data()[a]!=w.data()[b])k++;
+    if(w.data()[a]!=c && w.data()[b]!=c && w.data()[a]!=w.data()[b])k+=weight(d-b);
    }
    if(k<=quota(6))seed(i+1,max(used,c),k);
   }
@@ -405,6 +426,9 @@ int main(int argc,char **argv){
  target=atoi(argv[1]);bound=atoi(argv[2]);saveFrom=atoi(argv[5]);
  int start=atoi(argv[3]),stop=atoi(argv[4]);
  assert(6<=start && start<=stop && stop<=target && target<=14 && bound<32 && quota(6)<=12);
+#ifdef PRUNE_SURVIVING_SIDES
+ assert(6<=saveFrom && saveFrom<=target);
+#endif
  init();
  long long hist[MAX+1][32]={};
  auto t=chrono::steady_clock::now();
@@ -423,7 +447,7 @@ int main(int argc,char **argv){
      for(auto [u,v,w,f]:edges[6])if(w<6){
       int x=W.w[u],y=W.w[v],b=W.w[w];
       if(x==y&&y==b)k=100;
-      if(x!=y&&x!=b&&y!=b)k++;
+      if(x!=y&&x!=b&&y!=b)k+=weight(w-v);
      }
      if(k<=quota(6))W.seed(6,used,k);
     }
@@ -436,6 +460,8 @@ int main(int argc,char **argv){
   setup(z);
   for(int spec=-1;spec<=G;spec++){
    if(spec!=0&&!quota(z))continue;
+   // Special -1 fixes a rainbow on the three extremes, of step K.
+   if(spec<0&&marked(K))continue;
    prepare(spec);
    long long tests=0,leaves=0,nodes=0;
    int seq[6]={};

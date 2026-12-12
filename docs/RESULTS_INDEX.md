@@ -9,6 +9,8 @@ specifies the local inequalities used by the certificates.
 | Result | Proof and replay |
 |---|---|
 | Sharp order-14 minimum and complete list through 18 rainbows | [Minimum](../research/dec13_catalog/MINIMUM.md) and [extensions](../research/dec13_catalog/EIGHTEEN.md) |
+| Order 14 through 19 rainbows and a new order-15 lower bound | [Costs by leg](../research/dec13_catalog/WEIGHTS.md) and [extensions](../research/dec13_catalog/NINETEEN.md) |
+| Groups of nearby order-14 triangles | [Shift tests and equality cases](../research/dec13_rainbows/WIDE.md) |
 | Nearby triangles and their weighted counts | [Pair tests](../research/dec13_rainbows/README.md) and [discounted counts](../research/dec13_rainbows/EXTENSIONS.md) |
 | Joint upper bound for three overlapping triangles | [Boundary equalities](../research/dec13_boundary/README.md) |
 | Partial colorings that always extend, with exact square counts through side eight | [Corner theorem](../research/dec13_construction/CORNERS.md) |
