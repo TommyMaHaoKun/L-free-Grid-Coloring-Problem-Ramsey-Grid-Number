@@ -81,6 +81,32 @@ the bitset filter and 90,922 reach radius two. The direct search
 leaves 71 for SAT. The clipped patch rejects all 71 by unit-propagation
 proofs, so reversal covers both orders.
 
+### Giving extra weight to steps three through six
+
+**PROVED, computer-assisted.** Write $N_h$ for the number of rainbow
+triples of leg $hd$ in an order-12 copy. Define
+$$
+A=N_3+N_4+N_5+N_6,\qquad W=R_{12}+A+uN_9+vN_{10}
+$$
+with $u,v\ge0$. At most one copy has $W<11$, even if $u,v$ vary
+from copy to copy. The individual minimum over proper triangle colorings
+is $6+\min(u,1)$. For $u\ge1$ in every copy we obtain
+$\sum_i W_i\ge 11k-4$.
+
+Indeed, the coordinatewise minimal tuples $(R_{12},A,N_9,N_{10})$
+through ten rainbows are $(6,0,1,0),(6,1,0,0),(7,0,0,0)$. The
+last tuple dominates all higher levels, proving the individual minimum.
+When $W<11$ we have $R_{12}+A<11$. Among the complete catalog
+through ten, the number of classes satisfying the latter inequality
+at $R_{12}=6,7,8,9,10$ is respectively $34,225,1078,4293,32242$.
+Expanding these 37,872 classes gives $n=227{,}232$ words up to palette.
+
+Use the clipped reflection above to test $3n(n+1)=154{,}903{,}827{,}168$
+pair representatives. The bitset filter keeps 1,402,739,694 and 4,339,238 reach the
+radius-two search. This leaves 253 for SAT. All fail on the clipped
+patch at radius two. The unit-propagation checker replays 26,227
+clause additions.
+
 ## Order 11 with the longest triple omitted
 
 **PROVED, computer-assisted.** Write $e$ for the indicator that the
@@ -389,6 +415,7 @@ The following commands check the additional cases.
     python -B compare_twelve.py ./catalog
     python -B extensions.py ./pair_check cross12
     python -B extensions.py ./pair_check cross12-8
+    python -B extensions.py ./pair_check weighted12
     python -B extensions.py ./pair_check cross11-3 ./maximum
     python -B extensions.py ./pair_check cross11-4 ./maximum
     g++ -O3 -std=c++17 fringe.cpp -o fringe

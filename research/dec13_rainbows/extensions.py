@@ -35,6 +35,43 @@ def cross12(cut=7):
     return left, tenth
 
 
+def weighted12():
+    """Add the rainbow counts from steps 3, 4, 5 and 6 a second time."""
+    seeds = read(CATALOG/"t12_10.json.xz",DIGEST)
+    edges = triples(12)
+    legs = [(i,j,k) for i,j,k in edges if k-j in (3,4,5,6,9,10)]
+    counts, low = Counter(), Counter()
+    profiles = set()
+    words = []
+    for w in seeds:
+        r = score(w,edges)
+        counts[r] += 1
+        a = b = c = 0
+        for i,j,k in legs:
+            if w[i]!=w[j] and w[j]!=w[k] and w[i]!=w[k]:
+                if k-j==9:
+                    b += 1
+                elif k-j==10:
+                    c += 1
+                else:
+                    a += 1
+        profiles.add((r,a,b,c))
+        assert r+a+b+c>=7
+        if r+a<11:
+            low[r] += 1
+            words.append(w)
+    assert counts==COUNTS
+    front = []
+    for row in sorted(profiles):
+        if not any(all(x<=y for x,y in zip(p,row)) for p in front):
+            front.append(row)
+    assert front==[(6,0,1,0),(6,1,0,0),(7,0,0,0)]
+    assert low=={6:34,7:225,8:1078,9:4293,10:32242}
+    ordered = expand(words,12)
+    assert len(ordered)==227232
+    return ordered,0
+
+
 def outer(w):
     return len({w[0],w[45],w[54]}) == 3
 
@@ -392,7 +429,17 @@ def run(exe,m,words,right):
         assert (passed,pending) == {342:(809325,2825),12:(47112,29)}[n]
     if m==13:
         assert (passed,refined,pending) == (1830101796,13,0)
-    if m==12:
+    if m==12 and reflected:
+        assert n==227232 and b==0
+        rows.sort(key=lambda x:(x[1]//256,x[0],x[1]))
+        digest = sha256()
+        for i,j in rows:
+            digest.update(f"{i} {j}\n".encode())
+        assert (passed,refined,pending)==(1402739694,4339238,253)
+        assert digest.hexdigest()==(
+            "9c3f6f3de2be691b0c1a42f7cfc6855253cb18bc12d7f4bb1b5ab17fea7985a9")
+
+    if m==12 and not reflected:
         assert (passed,refined,pending) == {
             1578:(31463315,10842,0), 9450:(218060437,90922,71)}[n]
     if m==11 and reflected:
@@ -428,6 +475,8 @@ if __name__ == "__main__":
             run(exe, 12, *cross12())
         elif kind == "cross12-8":
             run(exe, 12, *cross12(8))
+        elif kind == "weighted12":
+            run(exe, 12, *weighted12())
         elif kind in ("cross11-3","cross11-4"):
             run(exe, 11, *cross11(sys.argv[3], int(kind[-1])))
         elif kind == "asym11":

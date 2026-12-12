@@ -74,6 +74,12 @@ from every such projection in at least 56 cells. Independently, at
 least [20 of the 26 fibers](RIGID.md) must be nonconstant, and at
 most five fibers can be constant in any given pair of colors.
 
+On the [nine step-three residue squares](SPARSE.md) of a proper
+21-square, every color occurs at least three times in each square.
+At least six of the squares contain every color at least four times.
+If three squares attain the minimum of three, their pairs of residue
+indices have the same sum modulo three.
+
 ## Two matrix families
 
 Use the centered matrix
