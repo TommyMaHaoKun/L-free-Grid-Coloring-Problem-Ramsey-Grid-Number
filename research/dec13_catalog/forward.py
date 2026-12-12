@@ -174,7 +174,11 @@ def main():
     parser.add_argument("forward",type=Path)
     parser.add_argument("--maximum",type=Path)
     parser.add_argument("--unit",type=Path)
+    parser.add_argument("--few",action="store_true",
+                        help="with --maximum, check only the classes with at most one unit rainbow at cost 16")
     args = parser.parse_args()
+    if args.few and not args.maximum:
+        parser.error("--few requires --maximum")
     exe = args.forward.resolve()
     old = lower()
     check(exe,old,other=True)
@@ -195,8 +199,13 @@ def main():
             part = data[start:start+CHUNK].view(np.uint8).reshape(-1,78)
             a,b,c = (part[:,i] for i in kernel)
             few[start:start+CHUNK] = ((a!=b)&(a!=c)&(b!=c)).sum(axis=1)<=1
-        check(exe,data,new&few)
+        assert (new&few).sum()==127010
+        assert sha256(data[new&few].view(np.uint8)).hexdigest()==(
+            "b72b89b152740bbc9716e9adba39fe056ee238b7b465da48bed15f80084fb458")
+        check(exe,data,new&few,other=True)
         print("PASS sixteen with zero or one unit rainbow",flush=True)
+        if args.few:
+            return
         check(exe,data,new&~few)
         print("PASS through sixteen",flush=True)
 

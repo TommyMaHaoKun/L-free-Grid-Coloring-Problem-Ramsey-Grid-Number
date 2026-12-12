@@ -16,7 +16,7 @@ def expand(words, m):
     return sorted({"".join(map(str,u)) for orb in orbits(words,m) for u in orb})
 
 
-def cross12():
+def cross12(cut=7):
     seeds = read(CATALOG / "t12_10.json.xz", DIGEST)
     counts = Counter()
     edges = triples(12)
@@ -25,13 +25,13 @@ def cross12():
         assert len(w) == 66 and set(w) <= set("012")
         value = score(w, edges)
         counts[value] += 1
-        if value <= 7:
+        if value == cut or cut == 7 and value < 7:
             low.append(w)
         elif value == 10:
             tenth.append(w)
     assert counts == COUNTS
     left = expand(low, 12)
-    assert (len(left), len(tenth)) == (1578, 280499)
+    assert len(left) == {7:1578, 8:9450}[cut] and len(tenth)==280499
     return left, tenth
 
 
@@ -308,7 +308,8 @@ def run(exe,m,words,right):
     if m==13:
         assert (passed,refined,pending) == (1830101796,13,0)
     if m==12:
-        assert (passed,refined,pending) == (31463315,10842,0)
+        assert (passed,refined,pending) == {
+            1578:(31463315,10842,0), 9450:(218060437,90922,71)}[n]
     if m==11 and reflected:
         rows.sort(key=lambda x:(x[1]//256,x[0],x[1]))
         audit = {
@@ -336,6 +337,8 @@ if __name__ == "__main__":
         exe,kind = Path(sys.argv[1]).resolve(),sys.argv[2]
         if kind == "cross12":
             run(exe, 12, *cross12())
+        elif kind == "cross12-8":
+            run(exe, 12, *cross12(8))
         elif kind in ("cross11-3","cross11-4"):
             run(exe, 11, *cross11(sys.argv[3], int(kind[-1])))
         elif kind == "asym11":

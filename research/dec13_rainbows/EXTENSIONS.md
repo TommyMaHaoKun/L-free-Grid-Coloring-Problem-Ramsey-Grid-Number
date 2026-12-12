@@ -64,6 +64,23 @@ second, reflect the coloring restricted to that region before applying
 the exclusion. The vertical reflection and diagonal coordinate swap
 in the nearby-pair proof give the other two directions.
 
+### Allowing the first count to be eight
+
+**PROVED, computer-assisted.** If one copy has $R_{12}\le8$,
+then every other copy has $R_{12}\ge11$. Thus
+$$
+\sum_i R_i \ge \min(10k-1,11k-5).
+$$
+This follows as before with the new split at nine. For conditional
+scores use $\min(B(9,10),B(6,11))$.
+
+To extend the earlier test, use the 9,450 left orientations at
+exactly eight rainbows against all 280,499 right classes at ten.
+The checker tests 95,425,759,800 pairs, of which 218,060,437 pass
+the bitset filter and 90,922 reach radius two. The direct search
+leaves 71 for SAT. The clipped patch rejects all 71 by unit-propagation
+proofs, so reversal covers both orders.
+
 ## Order 11 with the longest triple omitted
 
 **PROVED, computer-assisted.** Write $e$ for the indicator that the
@@ -100,9 +117,9 @@ stage uses independently checked unit-propagation proofs as in the
 
 **PROVED, computer-assisted.** If one copy has $S\le4$, all other
 copies have $S\ge7$. Therefore
-$
+$$
 \sum_i S_i \ge \min(6k-1,7k-4)
-$
+$$
 by the same reasoning. For conditional scores use
 $\min(B(5,6),B(3,7))$.
 
@@ -116,15 +133,15 @@ which 179,283 reach the SAT stage. All are excluded.
 **PROVED, computer-assisted.** Write $e,a,b$ for the numbers of
 rainbows at lengths $9,8,7$, respectively. For each copy use any
 one of the scores
-$
+$$
 W=12R_{11}-te-ua-vb,\qquad
 (t,u,v)\in\{(12,0,0),(6,0,6),(8,4,4),(6,6,3)\}.
-$
+$$
 The choice can differ among copies. Every copy has $W\ge36-u$,
 and **all but at most one** have $W\ge72$. In particular
-$
+$$
 \sum_i W_i \ge 72(k-1)+36-\max_i u_i.
-$
+$$
 This remains true for convex combinations of the four vectors,
 and one may decrease $t$ or $v$ to any nonnegative value. The same
 exceptional copy works for the whole family.
@@ -205,9 +222,9 @@ preserves both inequalities.
 
 **PROVED, computer-assisted.** If one copy has $H\le7$, then
 every other copy has $H\ge13$. Hence
-$
+$$
 \sum_i H_i\ \ge\ \min(12k-4,13k-8).
-$
+$$
 If the minimum is at least eight, the previous exclusion gives
 $12(k-1)+8$. Otherwise the stronger exclusion gives $13(k-1)+5$.
 
@@ -251,6 +268,46 @@ The radius-two search rejects all of them.
 This order-13 threshold of 16 uses the shorter range $0<s<d$.
 For $d<s<2d$ the [earlier threshold](README.md) of 15 applies.
 
+### An order-13 score through twelve
+
+**PROVED, computer-assisted.** If one copy has $R_{13}\le12$, every
+other copy has $R_{13}\ge17$. Thus
+$$
+\sum_i R_i\ \ge\ \min(16k-3,17k-6).
+$$
+In the first case all counts are at least 13 and at most one is below
+16. In the second case the exceptional copy has at least 11.
+For conditional scores the corresponding bound is
+$\min(B(13,16), B(11,17))$.
+
+The only extra pairs to exclude have the second word at exactly 16.
+Use the [complete order-13 enumeration](../dec13_catalog/FORWARD.md)
+through 16 with its digest on the concatenated sorted words. Delete
+the 277,741 representatives through 15 while checking sorted inclusion.
+This leaves 3,912,167 classes for the right side. Use all 36 right
+images, including repetitions in symmetric classes.
+
+The left side has 2,928 orientations. Of the resulting
+412,373,699,136 tests, 80,658,438 pass the bitset filter.
+The radius-one patch rejects them all.
+
+### Allowing thirteen on the first copy
+
+**PROVED, computer-assisted.** If one copy has $R_{13}\le13$, every
+other copy has $R_{13}\ge17$. Hence
+$$
+\sum_i R_i\ \ge\ \min(16k-2,17k-6).
+$$
+If all counts are at least 14, the threshold of 16 gives the first
+term. Otherwise the individual floor is 11 and the new test gives
+the second term. For conditional scores use
+$\min(B(14,16), B(11,17))$.
+
+Repeat the preceding comparison with all 25,416 left orientations
+through thirteen. The right-hand list is unchanged. Of the 3,579,538,912,992
+tests, 756,767,388 pass the bitset filter. The radius-one search
+rejects them all.
+
 ## Reproduction
 
 From this directory, with GCC, Python 3.11 and python-sat, first
@@ -263,6 +320,7 @@ The following commands check the additional cases.
     g++ -O3 -std=c++17 -fopenmp ../dec13_catalog/maximum.cpp -o maximum
     python -B compare_twelve.py ./catalog
     python -B extensions.py ./pair_check cross12
+    python -B extensions.py ./pair_check cross12-8
     python -B extensions.py ./pair_check cross11-3 ./maximum
     python -B extensions.py ./pair_check cross11-4 ./maximum
     g++ -O3 -std=c++17 fringe.cpp -o fringe
@@ -272,11 +330,14 @@ The following commands check the additional cases.
     python -B extensions.py ./pair_check weighted11-full ./maximum ./fringe
     python -B extensions.py ./pair_check asym11 ./maximum ./fringe
     python -B extensions.py ./pair_check deep13
+    python -B cross13.py ./pair_check --maximum ./maximum
+    python -B cross13.py ./pair_check --maximum ./maximum --cut 13
 
 The order-12 comparison regenerates every class and compares it up to
 symmetry with the supplied catalog. The order-11 test streams the
 extra words directly from the enumerator. For order 13, use the
 [catalog comparison](../dec13_catalog/ATTAINMENT.md#replay) and the
-last command. The checker stores one normalized word per orientation
+last three commands. The checker stores one normalized word per orientation
 and processes left-hand batches of at most 32,768 and right-hand
-batches of at most 256. It writes no intermediate pair lists to disk.
+batches of at most 256. The asymmetric check uses NumPy for the
+catalog enumeration. Both checks keep the pair lists off disk.

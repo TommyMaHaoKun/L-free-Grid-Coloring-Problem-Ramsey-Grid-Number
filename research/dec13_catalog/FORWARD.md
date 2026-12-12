@@ -136,3 +136,34 @@ from above and compile the filtered enumerator.
     python -B forward.py ./forward --unit ./unit
 
 The executable streams the catalog through a pipe. OpenMP is optional.
+
+## Weight two on unit triples
+
+The same three placements satisfy
+
+$$R+U\ge18.$$
+
+The preceding tests cover $R\le15$ and every case with $U=0$ and
+$R\le17$. It remains to rule out $R=16$ and $U=1$.
+
+Run the unrestricted maximum-side enumeration through sixteen
+rainbows. There are **3,912,167** additional classes at cost sixteen,
+of which 42 have two images under the geometric permutations up to
+palette and the rest have six. The sorted list through sixteen
+has 4,189,908 entries. The checker compares the earlier catalog with
+its corresponding subset and verifies the SHA-256 of the sorted
+concatenation of normalized words.
+
+At cost sixteen, retain the 127,010 classes with $U\le1$.
+The triangle test covers 381,030 cyclic images in 75,866 group tests
+and defers 179 images. The square check excludes 358 words at $(0,0)$
+and 1,074 at $(7,0)$, with 330,891 and 458,383 checked clause
+additions respectively. Thus $R=16$ implies $U\ge2$, and the bound
+follows by cases on $R$.
+
+To replay, add an unrestricted executable to the previous command.
+The flag `--few` restricts the extension search at cost sixteen
+to the classes with $U\le1$.
+
+    g++ -std=c++17 -O3 -fopenmp maximum.cpp -o maximum
+    python -B forward.py ./forward --unit ./unit --maximum ./maximum --few
