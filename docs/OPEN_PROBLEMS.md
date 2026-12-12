@@ -1,6 +1,6 @@
 # Open issues and failed routes
 
-The [three-color proof](../research/dec13_square/README.md) gives 21 through 123. A proper side-21 construction and a universal contradiction on side 122 remain open.
+The [three-color proof](../research/dec13_square/README.md) gives 21 through 120. A proper side-21 construction and a universal contradiction on side 119 remain open.
 
 The exact four-color number remains open between 39 and 21,927,256. The [interval-cap proof](../research/dec04_layer_caps/HANDOFF.md) uses twenty-four Golomb classes at two sampled lags. A stronger joint bound on parent-color occupancy at the two endpoints remains open.
 

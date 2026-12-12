@@ -1,40 +1,45 @@
-# A three-color upper bound of 123
+# A three-color upper bound of 120
 
-**PROVED, computer-assisted.** Every coloring of
-$\{0,\ldots,122\}^2$ with at most three colors has a monochromatic
-triple $(x,y),(x+h,y),(x+h,y+h)$ with $h>0$. Thus
+**PROVED, computer-assisted.** Every coloring of the full
+$120\times120$ square in at most three colors contains a monochromatic
+directed equal-leg L. This gives $21\le R_3(\mathcal L)\le120$.
 
-$$21\le R_3(\mathcal L)\le123.$$
+The [side-123 argument](SIDE123.md) uses lower bounds on individual
+triangles and on groups of nearby translates. Keep those rules with
+reflection $(x,y)\mapsto(119-y,119-x)$ and strengthen the grouping
+rule for order 13 as follows.
 
-This is a bound for the entire square. It uses the [exact minimum
-of 17 rainbows on every proper order-14 triangle](../dec13_catalog/MINIMUM.md).
-Each such triangle contributes at least the sum of its 17 cheapest
-weights. The [other local bounds](SIDE124.md), the [translation
-groups](SIDE128.md) and the [physical upper bound](SIDE135.md) apply
-with the reflection $(x,y)\mapsto(122-y,122-x)$.
+On a row, column or slope-one diagonal of distinct origins with span
+less than the common step $d$, at most one order-13 triangle contains
+fewer than 15 rainbow triples. This is the new
+[pair exclusion](../dec13_rainbows/README.md) through 14 rainbows,
+using the [complete catalog](../dec13_catalog/MINIMUM.md) of 195,312
+oriented words. The check covers all 228,880,664,064 ordered pairs up
+to a common palette permutation. For $k$ such translates with individual
+floors $r_i$, credit a total of at least
 
-Suppose a proper coloring exists. Let $r_e$ indicate that physical
-triple $e$ is rainbow. The [integer witness](side123.json.xz) assigns
-prices to 24,830 pairs of individual placements, 2,314 pairs of groups
-and 133 upper caps. Let $A_e$ be the total lower price on $e$ less the
-price of the upper caps containing it. Let $J$ and $C$ be the sum of
-the priced lower guarantees and upper allowances respectively. Then
+$$ 15(k-1)+\min(14,\min_i r_i). $$
 
-$$J\le C+\sum_e A_e r_e\le C+\sum_e\max(A_e,0)=V.$$
+In fact, all except possibly one have count at least 15. The weakest
+floor suffices for the remaining one. The earlier thresholds of 5 and 9
+suffice for orders 11 and 12 here.
 
-The two integer computations give
+The [witness](side120.json.xz) uses 11,935 pairs of individual triangles,
+9,269 groups paired with their reflections and 133 upper caps. The two
+integer replays contradict the [physical incidence bound](SIDE135.md)
+$J\le V$.
 
 | Quantity | Value |
 |---|---:|
-| Lower score $J$ | 113,577,164,523,386,820 |
-| Cap cost $C$ | 112,489,446,346,407,936 |
-| Sum of 131,915 positive residuals | 703,592,771,820,224 |
-| Upper score $V$ | 113,193,039,118,228,160 |
-| Contradiction $J-V$ | **384,125,405,158,660** |
+| Lower score $J$ | 107,716,718,541,538,016 |
+| Cap cost $C$ | 106,955,466,559,915,008 |
+| Sum of 120,707 positive residuals | 667,610,016,957,314 |
+| Upper score $V$ | 107,623,076,576,872,322 |
+| $J-V$ | **93,641,964,665,694** |
 
-For the finite local proofs follow the linked replays. From the root
-run either global checker with Python 3.11. The second uses only the
-standard library.
+The new pair test can be replayed in isolation using the command with
+arguments 13 and 14 in the linked exclusion proof. From the repository
+root run either global verifier.
 
-    python -B research/dec13_square/verify.py side123.json.xz
-    python -B research/dec13_square/independent.py side123.json.xz
+    python -B research/dec13_square/verify.py side120.json.xz
+    python -B research/dec13_square/independent.py side120.json.xz

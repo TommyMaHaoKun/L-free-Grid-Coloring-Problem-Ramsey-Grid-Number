@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <stdexcept>
@@ -12,7 +13,7 @@
 using namespace std;
 using Byte = unsigned char;
 using U64 = uint64_t;
-using Word = array<Byte,78>;
+using Word = array<Byte,91>;
 
 static int idx(int i,int j) { return i*(i+1)/2+j; }
 static bool fixed(Byte x) { return x==1 || x==2 || x==4; }
@@ -25,13 +26,38 @@ class Patch {
     vector<int> base[2];
     vector<Byte> domains;
     vector<pair<int,Byte>> trail;
-    vector<int> queue;
-    int left = 0;
+    int left=0;
+    vector<int> queue,frontier;
+    bool fast;
+    struct Completion {int i,j,plus,minus;};
+    vector<Completion> targets;
+    unsigned priority[8][8][8]{};
+
+    // A heuristic used only to choose an unassigned variable. Store
+    // separate pressures for the three colors in consecutive ten-bit fields.
+    int select_cell() const {
+        int best=-1, peak=-1, seen=0;
+        for (int i:frontier) {
+            int m=domains[i];
+            if (fixed(m)) continue;
+            unsigned z=0;
+            for (auto [a,b]:links[i]) z+=priority[m][domains[a]][domains[b]];
+            int score=(1+(z&1023))*(1+((z>>10)&1023))*(1+(z>>20));
+            if (score>peak) {peak=score; best=i;}
+            if (++seen==32) break;
+        }
+        if (best<0) {
+            for (int i=0;i<int(domains.size());i++)
+                if (!fixed(domains[i])) return i;
+        }
+        return best;
+    }
 
     void assign(int x,Byte mask) {
         trail.emplace_back(x,domains[x]);
         domains[x]=mask;
         if (fixed(mask)) queue.push_back(x);
+        else if (fast) frontier.push_back(x);
     }
 
     bool propagate(size_t head) {
@@ -55,8 +81,8 @@ class Patch {
         if (left--<=0) return true;
         ++nodes;
         if (!propagate(head)) return false;
-        int best=-1, peak=-1;
-        for (int i=0;i<int(domains.size());i++) {
+        int best=fast ? select_cell() : -1, peak=-1;
+        if (!fast) for (int i=0;i<int(domains.size());i++) {
             int m=domains[i];
             if (fixed(m)) continue;
             int score=(m==7 ? 0 : 400);
@@ -69,7 +95,7 @@ class Patch {
             if (score>peak) { peak=score; best=i; }
         }
         if (best<0) return true;
-        size_t old=trail.size(), q=queue.size();
+        size_t old=trail.size(), q=queue.size(), f=frontier.size();
         for (int c=1;c<=4;c*=2) if (domains[best]&c) {
             assign(best,c);
             if (survives(q)) return true;
@@ -79,6 +105,7 @@ class Patch {
                 domains[x]=mask;
             }
             queue.resize(q);
+            frontier.resize(f);
         }
         return false;
     }
@@ -86,7 +113,7 @@ class Patch {
 public:
     long long nodes=0;
     int edges=0;
-    Patch(int k,int radius) {
+    Patch(int k,int radius,bool compact):fast(compact) {
         vector<pair<int,int>> xs,ys;
         for (int i=0;i<=k;i++) for (int u=0;u<=k+1;u++) if (abs(i-u)<=radius) {
             xs.emplace_back(i,u);
@@ -103,12 +130,31 @@ public:
         trail.reserve(3*ids.size());
         for (int i=0;i<=k;i++) for (int j=0;j<=i;j++)
             for (int t=0;t<2;t++) base[t].push_back(ids.at({i,i+t,j,j}));
+        vector<Byte> prescribed(ids.size());
+        if (fast) {
+            for (int t=0;t<2;t++) for (int x:base[t]) prescribed[x]=1;
+            for (int j=k;j>=0;j--) for (int i=j;i<=k;i++) {
+                int plus=j==k ? -1 : ids.at({i,i+1,j,j+1});
+                int minus=j==0 ? -1 : ids.at({i,i,j,j-1});
+                targets.push_back({i,j,plus,minus});
+            }
+            for (int m=1;m<8;m++) for (int u=1;u<8;u++) for (int v=1;v<8;v++) {
+                int r=m&u&v;
+                if (r && (fixed(u)||fixed(v))) {
+                    unsigned unit=(r==1 ? 1 : r==2 ? 1024 : 1048576);
+                    priority[m][u][v]=unit*((u==7||v==7) ? 1 : 5);
+                }
+            }
+        }
         for (auto [site,x]:ids) {
             auto [i,u,j,v]=site;
             for (auto [I,U]:xs) if (I>=i && U>=u && (I>i || U>u)) {
                 auto it=ids.find({I,U,j+I-i,v+U-u});
                 if (it==ids.end()) continue;
                 int b=ids.at({I,U,j,v}), c=it->second;
+                // In the compact search we only need the direct tests and
+                // exclusions on the two possible completion layers for these edges.
+                if (prescribed[x]+prescribed[b]+prescribed[c]>=2) continue;
                 links[x].emplace_back(b,c);
                 links[b].emplace_back(x,c);
                 links[c].emplace_back(x,b);
@@ -121,6 +167,30 @@ public:
         fill(domains.begin(),domains.end(),7);
         trail.clear();
         queue.clear();
+        if (fast) {
+            frontier.clear();
+            for (size_t p=0;p<base[0].size();p++) {
+                domains[base[0][p]]=a[p];
+                domains[base[1][p]]=b[p];
+            }
+            for (auto [i,j,plus,minus]:targets) {
+                Byte x=a[idx(i,j)]&b[idx(i,j)], y=0;
+                for (int h=1;h<=j;h++) {
+                    int u=idx(i-h,j-h),v=idx(i,j-h);
+                    x|=a[u]&b[v];
+                    y|=b[u]&a[v];
+                }
+                if (plus>=0 && x) {
+                    if (x==7) return false;
+                    assign(plus,7^x);
+                }
+                if (minus>=0 && y) {
+                    if (y==7) return false;
+                    assign(minus,7^y);
+                }
+            }
+            return survives(0);
+        }
         for (size_t i=0;i<base[0].size();i++) {
             assign(base[0][i],a[i]);
             assign(base[1][i],b[i]);
@@ -132,45 +202,104 @@ public:
     }
 };
 
-// Faster direct contradictions at the two completion cells of a pair
-// of horizontal source rows. A color occupies one bit of each 3-bit block.
-struct Lines { U64 diagonal=0, vertical=0; };
-static bool three(U64 w) {
-    constexpr U64 first=0x9249249249249249ULL;
-    return (w&first) && (w&(first<<1)) && (w&(first<<2));
-}
-static bool compatible(const Lines *a,const Lines *b,int n) {
-    for (int i=0;i<n;i++) {
-        if (three(a[i].diagonal & b[i].vertical)) return false;
-        if (three((b[i].diagonal & a[i].vertical) & ~U64(7))) return false;
+// Keep 256 candidates in parallel. A query asks whether the right word
+// agrees with the left in any one position of the specified color.
+// Up to twelve positions are represented by two six-bit subset indices.
+using Batch = array<U64,4>;
+struct Gate {
+    vector<pair<int,int>> positions;
+};
+struct Query {
+    Byte index[3][2]{};
+};
+struct Table {
+    Batch by[3][2][64];
+};
+using Colors = array<Batch,3>;
+static vector<Gate> tests(int k, bool top) {
+    vector<Gate> result;
+    for (int j=top ? k : k-1;j>=2;j--) for (int i=j;i<=k;i++) {
+        Gate plus, minus;
+        for (int h=0;h<=j;h++) {
+            int a=idx(i-h,j-h), b=idx(i,j-h);
+            if (j<k) plus.positions.emplace_back(a,b);
+            if (h) minus.positions.emplace_back(b,a);
+        }
+        if (plus.positions.size()>=3) result.push_back(plus);
+        if (minus.positions.size()>=3) result.push_back(minus);
     }
-    return true;
+    for (const auto &g:result)
+        if (g.positions.size()>12) throw runtime_error("too many positions");
+    return result;
+}
+static void prepare(const Word &left, const vector<Gate> &gates, Query *q) {
+    // For each color, store the positions bearing it in the left word.
+    for (const Gate &gate:gates) {
+        int h=0;
+        for (auto [i,j]:gate.positions) {
+            int c=left[i]==1 ? 0 : left[i]==2 ? 1 : 2;
+            q->index[c][h/6] |= 1<<(h%6);
+            ++h;
+        }
+        ++q;
+    }
+}
+static Batch build(const Word *right, int n, int cells,
+                   const vector<Gate> &gates, Table *t) {
+    Colors occupied[91]{};
+    Batch available{};
+    for (int b=0;b<n;b++) {
+        U64 bit=U64(1)<<(b%64);
+        available[b/64]|=bit;
+        for (int j=0;j<cells;j++) {
+            int c=right[b][j]==1 ? 0 : right[b][j]==2 ? 1 : 2;
+            occupied[j][c][b/64]|=bit;
+        }
+    }
+    // For each subset of up to six positions, store the right words
+    // having the indicated color on at least one of those positions.
+    for (const Gate &gate:gates) {
+        for (int c=0;c<3;c++) for (int side=0;side<2;side++) {
+            Batch *out=t->by[c][side];
+            out[0]={};
+            for (int p=0;p<6 && side*6+p<int(gate.positions.size());p++) {
+                const auto &set=occupied[gate.positions[side*6+p].second][c];
+                for (int j=0;j<(1<<p);j++) for (int z=0;z<4;z++)
+                    out[j+(1<<p)][z]=out[j][z]|set[z];
+            }
+        }
+        ++t;
+    }
+    return available;
+}
+static Batch compatible(Batch mask, const Query *q, const Table *t, int n) {
+    for (int i=0;i<n;i++, q++, t++) {
+        auto &a=t->by[0][0][q->index[0][0]];
+        auto &b=t->by[0][1][q->index[0][1]];
+        auto &c=t->by[1][0][q->index[1][0]];
+        auto &d=t->by[1][1][q->index[1][1]];
+        auto &e=t->by[2][0][q->index[2][0]];
+        auto &f=t->by[2][1][q->index[2][1]];
+        // The OR combines both halves. An intersection over colors
+        // is exactly a three-color conflict at this completion cell.
+        for (int z=0;z<4;z++)
+            mask[z]&=~((a[z]|b[z]) & (c[z]|d[z]) & (e[z]|f[z]));
+        if (!(mask[0]|mask[1]|mask[2]|mask[3])) break;
+    }
+    return mask;
 }
 
-int main() {
+int main(int argc, char **argv) {
+    bool classic=argc==2 && string(argv[1])=="--classic";
+    if (argc!=1 && !classic) return 2;
     int m,n;
-    if (!(cin>>m>>n) || m<11 || m>13 || n<1) return 2;
+    if (!(cin>>m>>n) || m<11 || m>14 || n<1 || n>1000000) return 2;
     const int k=m-2, cells=m*(m-1)/2;
     vector<string> raw(n);
     for (string &s:raw)
         if (!(cin>>s) || int(s.size())!=cells || s.find_first_not_of("012")!=string::npos)
             return 2;
 
-    vector<pair<int,int>> tests;
-    for (int j=k-1;j>=2;j--) for (int i=j;i<=k;i++) tests.emplace_back(i,j);
-    int t=int(tests.size());
-    const int block=512;
-    vector<Lines> first(size_t(n)*t), second(block*t);
-    auto prepare=[&](const Word& w,Lines *out) {
-        for (auto [i,j]:tests) {
-            Lines z;
-            for (int h=0;h<=j;h++) {
-                z.diagonal|=U64(w[idx(i-h,j-h)])<<(3*h);
-                z.vertical|=U64(w[idx(i,j-h)])<<(3*h);
-            }
-            *out++=z;
-        }
-    };
     vector<Word> words;
     array<int,3> p={1,2,4};
     do {
@@ -181,19 +310,25 @@ int main() {
         }
     } while (next_permutation(p.begin(),p.end()));
     if (words.size()!=6ULL*n) return 2;
-    for (int i=0;i<n;i++) prepare(words[i],first.data()+size_t(i)*t);
-    Patch small(k,1),large(k,2);
+    // The earlier runs leave the top minus constraint to the patch.
+    const auto gates=tests(k,!classic && m!=11);
+    const int num=int(gates.size());
+    vector<Query> queries(size_t(n)*num);
+    vector<Table> tables(num);
+    for (int i=0;i<n;i++) prepare(words[i],gates,queries.data()+size_t(i)*num);
+    Patch small(k,1,!classic), large(k,2,!classic);
     long long passed=0,refined=0,left=0;
-    for (int off=0;off<6*n;off+=block) {
-        int len=min(block,6*n-off);
-        for (int j=0;j<len;j++) prepare(words[off+j],second.data()+j*t);
+    for (int off=0;off<6*n;off+=256) {
+        int len=min(256,6*n-off);
+        Batch available=build(words.data()+off,len,cells,gates,tables.data());
         for (int i=0;i<n;i++) {
-            const Lines *a=first.data()+size_t(i)*t;
-            for (int j=0;j<len;j++) {
-                if (!compatible(a,second.data()+j*t,t)) continue;
+            auto survive=compatible(available,queries.data()+size_t(i)*num,tables.data(),num);
+            for (int z=0;z<4;z++) for (int bit=0;survive[z];bit++,survive[z]>>=1) {
+                if (!(survive[z]&1)) continue;
+                int j=z*64+bit;
                 ++passed;
                 const Word &b=words[off+j];
-                if (m!=11 && !small.keep(words[i],b,m==13 ? 10000 : 400)) continue;
+                if (m!=11 && !small.keep(words[i],b,classic && m==13 ? 10000 : 400)) continue;
                 ++refined;
                 if (!large.keep(words[i],b,m==11 ? 1000 : 10000)) continue;
                 ++left;

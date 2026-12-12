@@ -131,9 +131,9 @@ def check(name):
             planes[h][n-1-u-h][n-1-v-h] += z*p
     for m,d,origins,p,h in groups:
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
-        assert h in range(1,{11:5,12:9,13:14}[m]+1)
+        assert h in range(1,{11:5,12:9,13:15}[m]+1)
         assert len(origins)>=2
-        least = min(13,h) if m==13 else h
+        least = h-1 if m==13 else h
         for ix,(x,y) in enumerate(origins):
             assert type(x) is int and type(y) is int
             assert 0<=min(x,y) and max(x,y)+(m-2)*d<n
@@ -174,4 +174,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side123.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side120.json.xz")

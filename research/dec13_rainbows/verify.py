@@ -11,7 +11,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 BASIC = "60af8c7b79d362a35eaeb3b0494e34bd2820ebc7d3fc23fd5ec8bcd5f72b48d6"
 DEEP = "363b86898e3d834e2743faa148d3469aee2a13a80fbbb9b30f2e1626737162f2"
-COUNT = {(11, 4): 798, (12, 8): 11028, (13, 12): 2928, (13, 13): 25416}
+DEEPER = "8ee4d4428420e41caaf4ee77c90b8701d0dcd734291888b286ada2f9e1bc3c04"
+COUNT = {
+    (11, 4): 798, (11, 5): 16452, (12, 8): 11028, (12, 9): 96360,
+    (13, 12): 2928, (13, 13): 25416, (13, 14): 195312,
+}
 
 
 def read(path, digest):
@@ -21,7 +25,10 @@ def read(path, digest):
 
 
 def words(m, cutoff):
-    if (m, cutoff) == (13, 13):
+    assert (m, cutoff) in COUNT
+    if (m, cutoff) == (13, 14):
+        raw = read(ROOT / "dec13_catalog/t13_14.json.xz", DEEPER)
+    elif (m, cutoff) == (13, 13):
         raw = read(ROOT / "dec13_catalog/t13.json.xz", DEEP)
     else:
         old = read(ROOT / "dec13_square/catalogs.json.xz", BASIC)
@@ -55,13 +62,18 @@ def words(m, cutoff):
     return sorted(result)
 
 
-def patch(m, radius, triangle):
-    """Complete coordinatewise triangle or full product rectangle."""
+def patch(m, radius, triangle=False, shape=None):
+    """Construct the binary-product patch and its no-monochrome clauses."""
+    if shape is None:
+        shape = "triangle" if triangle else "horizontal"
+    assert shape in ("clipped", "triangle", "horizontal", "diagonal")
+    clipped = shape in ("clipped", "triangle")
+    full = shape in ("triangle", "diagonal")
     k = m - 2
     xs = [(i,u) for i in range(k+1) for u in range(k+2) if abs(i-u) <= radius]
-    ys = [(j,v) for j,v in xs if triangle or v <= k]
+    ys = [(j,v) for j,v in xs if full or v <= k]
     sites = [(i,u,j,v) for (i,u),(j,v) in product(xs,ys)
-             if not triangle or (i>=j and u>=v)]
+             if not clipped or (i>=j and u>=v)]
     var = {p: [3*n+c for c in (1,2,3)] for n,p in enumerate(sites)}
     cnf = []
     for row in var.values():
@@ -78,38 +90,72 @@ def patch(m, radius, triangle):
     return var, cnf
 
 
-def finish(m, radius, triangle, pairs):
-    """Produce and independently verify each RUP consequence with unit propagation."""
+def screen(m, shape, radius, pairs):
+    """Pass any survivors to a larger patch and verify all rejections by RUP."""
     from pysat.solvers import Glucose4, Minisat22
-    var, cnf = patch(m, radius, triangle)
-    sites = [(i,j) for i in range(m-1) for j in range(i+1)]
-    assumptions = [[var[i,i+t,j,j][int(c)] for t,w in enumerate(pair)
-                    for (i,j),c in zip(sites,w)] for pair in pairs]
-    with Glucose4(bootstrap_with=cnf, with_proof=True) as s:
-        for row in assumptions:
-            assert s.solve(assumptions=row) is False
-        proof = s.get_proof()
+    var, cnf = patch(m, radius, shape=shape)
+    layers = []
+    for t in range(2):
+        layer = []
+        for i in range(m-1):
+            for j in range(i+1):
+                # The diagonal case undoes the swap of x-y and y.
+                h = i-j if shape == "diagonal" else j
+                v = h+t if shape == "diagonal" else h
+                layer.append(var[i,i+t,h,v])
+        layers.append(layer)
+    remaining = []
     added = 0
-    with Minisat22(bootstrap_with=cnf) as r:
-        for line in proof:
-            if line.startswith("d ") or line == "0":
-                continue
-            clause = list(map(int,line.split()))
-            assert clause[-1] == 0
-            clause.pop()
-            assert all(0 < abs(z) <= 3*len(var) for z in clause)
-            assert r.propagate(assumptions=[-z for z in clause])[0] is False
-            r.add_clause(clause)
-            added += 1
-        for row in assumptions:
-            assert r.propagate(assumptions=row)[0] is False
-    print(f"triangle={triangle} radius={radius} pairs={len(pairs)} RUP={added}", flush=True)
+    for a in range(0, len(pairs), 128):
+        failed = []
+        with Glucose4(bootstrap_with=cnf, with_proof=True) as s:
+            for pair in pairs[a:a+128]:
+                row = [site[int(c)] for layer,w in zip(layers,pair)
+                       for site,c in zip(layer,w)]
+                assert len(row) == m*(m-1)
+                if s.solve(assumptions=row) is False:
+                    failed.append(row)
+                else:
+                    remaining.append(pair)
+            proof = s.get_proof()
+        with Minisat22(bootstrap_with=cnf) as r:
+            for line in proof:
+                if line.startswith("d ") or line == "0":
+                    continue
+                clause = list(map(int, line.split()))
+                assert clause.pop() == 0 and clause
+                assert all(0 < abs(z) <= 3*len(var) for z in clause)
+                assert r.propagate(assumptions=[-z for z in clause])[0] is False
+                r.add_clause(clause)
+                added += 1
+            for row in failed:
+                assert r.propagate(assumptions=row)[0] is False
+    return remaining, added
+
+
+def certify(m, pairs, baseline):
+    """One clipped exclusion or two independent host exclusions per pair."""
+    summary = []
+    if not baseline:
+        pairs, added = screen(m, "clipped", 2, pairs)
+        summary.append(("clipped", 2, len(pairs), added))
+    for shape in ("horizontal", "triangle" if baseline else "diagonal"):
+        todo = pairs
+        for radius in ((3,) if shape == "triangle" else (2,3)):
+            if not todo:
+                break
+            todo, added = screen(m, shape, radius, todo)
+            summary.append((shape, radius, len(todo), added))
+        assert not todo, (shape, len(todo), todo[0])
+    print(json.dumps(summary), flush=True)
 
 
 def check(exe, m, cutoff):
     ordered = words(m, cutoff)
     data = [f"{m} {len(ordered)}"] + ordered
-    run = subprocess.run([exe], input="\n".join(data)+"\n", text=True,
+    classic = (m, cutoff) in {(11,4), (12,8), (13,12), (13,13)}
+    command = [exe, "--classic"] if classic else [exe]
+    run = subprocess.run(command, input="\n".join(data)+"\n", text=True,
                          capture_output=True, check=True)
     stats = re.fullmatch(
         r"T(\d+) words=(\d+) pairs=(\d+) passed=(\d+) refined=(\d+) residual=(\d+)"
@@ -122,27 +168,46 @@ def check(exe, m, cutoff):
     print(run.stderr.strip(), flush=True)
     residual = []
     palette = list(permutations("012"))
-    for row in run.stdout.splitlines():
-        i,j = map(int,row.split())
+    assert left == {(11,4): 197, (11,5): 300089, (12,9): 2}.get((m,cutoff), 0)
+    ids = [tuple(map(int,row.split())) for row in run.stdout.splitlines()]
+    # Keep proof batches in a fixed order, independent of the bitset width.
+    ids.sort(key=lambda x: (x[1]//512, x[0], x[1]))
+    if (m, cutoff) == (11,5):
+        payload = "".join(f"{i} {j}\n" for i,j in ids).encode()
+        assert sha256(payload).hexdigest() == (
+            "aa2cc2360e293fd3d41a370e13d3d8e8e52ff07d1ccd777c4a08af798c826a44")
+    for i,j in ids:
         p,k = divmod(j,len(ordered))
         assert 0 <= i < len(ordered) and 0 <= p < 6
         w = "".join(palette[p][int(c)] for c in ordered[k])
         residual.append((ordered[i],w))
-    assert left == (197 if m==11 else 0)
     if residual:
-        # A clipped triangle suffices for all directions. These cases
-        # instead use the two host shapes needed for horizontal and diagonal.
-        assert m==11
-        for triangle in (True,False):
-            for start in range(0,len(residual),100):
-                finish(m,3 if triangle else 2,triangle,residual[start:start+100])
-    print(f"T{m} through {cutoff}: excluded {6*len(ordered)**2} ordered pairs", flush=True)
+        assert m in (11,12)
+        # Bound proof memory and the number of proof files opened per process.
+        for start in range(0, len(residual), 4096):
+            part = residual[start:start+4096]
+            data = json.dumps([m, part, cutoff == 4]).encode()
+            print(f"SAT {start+len(part)}/{left} (shape, radius, survivors, RUP)",
+                  flush=True)
+            subprocess.run([sys.executable, "-B", __file__, "--worker"],
+                           input=data, check=True)
+    print(f"T{m} through {cutoff}: excluded {total} ordered pairs", flush=True)
 
 
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O")
-    exe = Path(sys.argv[1]).resolve()
-    for m,cutoff in ([(int(sys.argv[2]),int(sys.argv[3]))] if len(sys.argv)==4
-                     else [(11,4),(12,8),(13,13)]):
-        check(exe,m,cutoff)
+    if sys.argv[1:] == ["--worker"]:
+        certify(*json.load(sys.stdin))
+    else:
+        exe = Path(sys.argv[1]).resolve()
+        if len(sys.argv) == 4:
+            tests = [(int(sys.argv[2]), int(sys.argv[3]))]
+        elif sys.argv[2:] == ["--baseline"]:
+            tests = [(11,4), (12,8), (13,13)]
+        elif len(sys.argv) == 2:
+            tests = [(11,5), (12,9), (13,14)]
+        else:
+            raise ValueError("Expected pair_check executable and optional order cutoff")
+        for m, cutoff in tests:
+            check(exe, m, cutoff)

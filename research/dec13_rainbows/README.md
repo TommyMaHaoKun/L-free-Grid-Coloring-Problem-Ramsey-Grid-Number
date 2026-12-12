@@ -9,9 +9,9 @@ are as follows.
 
 | Order $m$ | Individual floor $b$ | Threshold $q$ |
 |---|---:|---:|
-| 11 | 3 | 5 |
-| 12 | 6 | 9 |
-| 13 | 11 | 14 |
+| 11 | 3 | 6 |
+| 12 | 6 | 10 |
+| 13 | 11 | 15 |
 
 For two contained copies with the same $m,d$, suppose their origins
 differ, in either order, by $(s,0),(0,s)$ or $(s,s)$, with
@@ -57,7 +57,9 @@ Imposing $i\ge j,u\ge v$ gives the clipped triangle patch. A third
 patch, the full triangle, keeps those two inequalities and allows
 $v\le K+1$. The rectangle projects into the required rectangle. The full
 triangle projects into $0\le y\le x\le Kd+s$. The clipped triangle
-projects into both regions.
+projects into both regions. A fourth patch uses $0\le i,j\le K$ and
+$0\le u,v\le K+1$ with the same radius constraints and no coordinate
+ordering. This square patch projects into $[0,Kd+s]^2$.
 
 For the diagonal case, the two copies are contained in the full
 triangle $0\le y\le x\le Kd+s$, itself in the host after restoring
@@ -73,13 +75,21 @@ whole square. This proves that exclusion on the clipped triangle suffices
 for every direction. Alternatively, separate exclusions on the full
 triangle and rectangle suffice.
 
+The diagonal case can also be checked on its own square patch, since the
+host contains $[0,Kd+s]^2$ after translation. Undo $(x,y)\mapsto(x,x-y)$
+on the two horizontal words obtained by the swap. For word number
+$t\in\{0,1\}$, its entry indexed by $(i,j)$ now prescribes
+$(i,i+t,i-j,i-j+t)$. This maps to $(id+ts,(i-j)d+ts)$, the corresponding
+cell of the original diagonal configuration.
+
 ## Finite proof
 
 Use the complete low-count word catalogs through $q-1$. The order-11
 and order-12 inputs are filtered from the
 [side 138 catalogs](../dec13_square/catalogs.json.xz) at
 [the archived checkpoint](https://github.com/Zetttt-8848/L-free-Grid-Coloring-Problem-Ramsey-Grid-Number/tree/3679a030cb3858168945efd9d5b4569ebe37cb35/research/r3_side138_20261126).
-The order-13 input is the [extended catalog](../dec13_catalog/).
+For order 13 use the [extended catalog](../dec13_catalog/MINIMUM.md)
+through 14 rainbows.
 Completeness of these enumerations is the input to the pair proof.
 The verifier checks the file digests and the literal colors, expands all
 six coordinate permutations and normalizes palette names by first
@@ -87,31 +97,49 @@ appearance. Normalize the first word of a pair, and use all six relative
 palettes for the second.
 
 For the first rejection test write $A,B$ for the two prescribed words.
-For $2\le j<K$ and $j\le i\le K$, every equality
+For $0\le j<K$ and $j\le i\le K$, every equality
 $A_{i-h,j-h}=B_{i,j-h}$ with $0\le h\le j$ forbids that color at
 $(id+s,jd+s)$ via step $hd+s$. Likewise
 $B_{i-h,j-h}=A_{i,j-h}$ with $1\le h\le j$ forbids its color at
-$(id,jd-s)$ via step $hd-s$. Both completion sites are in the clipped
-triangle patch of radius one. Three different forbidden colors at either
-site reject the pair. The C++ test uses one three-bit block per $h$
-and a bit for each color.
+$(id,jd-s)$ via step $hd-s$. Each such completion lies in the
+clipped triangle patch of radius one. Three different forbidden colors at either
+site reject the pair. The minus test also applies at $i=j=K$.
+
+The first C++ filter checks these exclusions in batches of 256 right
+words. For each completion site, list the pairs of word entries
+$(a_h,b_h)$ whose equality would exclude their color. For each of the
+three colors $c$, form the union of the right-word bitsets
+$\{B:B_{b_h}=c\}$ over those $h$ with $A_{a_h}=c$. The intersection of
+the three unions gives exactly the rejections at this site. There are at
+most twelve positions, so each union can be made from two subset lookups
+on at most six bits each. The filter skips sites with fewer than three
+positions. At order 11 and in the earlier tests it leaves $i=j=K$ for
+the next stage.
 
 For the other pairs the checker fixes both words on the formal patch.
-Two fixed equal colors remove that color at the third site of any
-triple. An empty domain rejects the branch. Branching on every remaining
-color of a site is exhaustive. A search limit passes the pair to the
-next test. The direct searches use clipped triangles of radii one and
+The compact search directly applies the plus and minus exclusions
+above and propagates the triples with at most one site in the original
+two words. The earlier tests propagate all triples. Either way, two
+fixed equal colors remove that color at the third site of a triple.
+An empty domain rejects the branch. Branching on every remaining color of
+a site is exhaustive. A search limit passes the pair to the next test.
+The direct searches use clipped triangles of radii one and
 two, starting at two for order 11.
 
-The residual order-11 pairs are checked on the full triangle of radius
-three and independently on the rectangle of radius two. Encode exactly
+Test each residual order-11 or order-12 pair on the clipped triangle of radius two.
+For pairs still open, require both a rectangle exclusion and a diagonal
+square exclusion, first at radius two and then at radius three if
+needed. The earlier order-11 run uses a full triangle of radius three
+and a rectangle of radius two. Encode exactly
 one label per site and forbid each constant label on every formal
 triple. Glucose produces clause traces with the two words fixed by
 assumptions. A separate MiniSat instance checks each retained clause by
 unit propagation under its negation before adding it, starting from the
 original formula. The verifier then requires a unit conflict on each
-pair of words on both shapes. Trace deletions and empty proof markers
-are ignored.
+rejected pair of words on the corresponding shape. Trace deletions and
+empty proof markers are ignored. Each child process handles at most
+4,096 pairs. It regenerates the traces in batches of at most 128 and
+checks them in memory.
 
 ## Reproduction
 
@@ -121,8 +149,19 @@ Use a C++17 compiler and Python 3 with python-sat. From this directory run
     python -B verify.py ./pair_check
 
 Pass the order and cutoff as two additional arguments for a single
-test, for example `python -B verify.py ./pair_check 12 8`. The order-13 cutoff 12 is also
-supported for comparison. The full run checks these ordered pair counts.
+test, for example `python -B verify.py ./pair_check 13 14`. The run
+covers all ordered pairs including relative palettes. The word counts
+are modulo palette only.
+
+| Order | Cutoff | Words | Ordered pairs | Passed first filter | Passed to SAT |
+|---|---:|---:|---:|---:|---:|
+| 11 | 5 | 16,452 | 1,624,009,824 | 43,675,628 | 300,089 |
+| 12 | 9 | 96,360 | 55,711,497,600 | 173,149,242 | 2 |
+| 13 | 14 | 195,312 | 228,880,664,064 | 70,690,911 | 0 |
+
+For comparison, `python -B verify.py ./pair_check --baseline` replays
+the earlier, shorter checks below. An order-13 run through 12 rainbows
+is supported as well.
 
 | Order | Words up to palette | Ordered pairs including relative palettes | Passed the first rejection test | Passed to SAT |
 |---|---:|---:|---:|---:|
