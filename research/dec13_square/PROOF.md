@@ -1,0 +1,141 @@
+# The rainbow inequalities on the full square
+
+Let $S_n=\{0,\ldots,n-1\}^2$. A directed triple is
+$e=((x,y),(x+h,y),(x+h,y+h))$ with $h>0$ and all three sites in $S_n$.
+Assume a coloring with at most three colors avoids every monochromatic
+directed triple. Write $r_e=1$ when all three colors are different and
+$r_e=0$ when exactly two occur.
+
+A placement of order $m$, step $d>0$, and origin $(i,j)$ sends the cells
+$0\le y\le x\le m-2$ to $(i+dx,j+dy)$. It has $\binom m3$ local triples
+in lexicographic order of $(x,y,h)$ with $h>0$ and $x+h\le m-2$. The
+map $(X,Y)\mapsto(n-1-Y,n-1-X)$ reverses the endpoints of each triple
+and preserves the middle vertex's role. Each lower term is used twice,
+once as given and once under this reflection. This uses no symmetry
+assumption on the coloring.
+
+## The upper bound on a triangle
+
+In one triangle, each unordered pair on a line of constant $x$, $y$ or
+$x-y$ determines a unique triple. For a diagonal pair the missing point
+is its horizontal-vertical elbow. For a horizontal or vertical pair the
+third site is the equal-step completion. All three completions stay in
+the triangle. A bichromatic triple contributes one equal pair, and a
+rainbow contributes none.
+
+A line of length $k=3a+b$, $0\le b<3$, has at least
+$B(k)=3\binom a2+ab$ equal pairs, since moving one site from a color
+class to a class at least two smaller reduces the equal-pair count.
+Each family has one line of each length $1,\ldots,m-1$. Hence the number
+of rainbows on the triangle is at most
+
+$$U_m=\binom m3-3\sum_{k=1}^{m-1} B(k)
+     =\binom m2-(m-1)+\lfloor(m-1)/3\rfloor.$$
+
+## The lower bounds on one triangle
+
+Write $R_m$ for its rainbow count. At any step the basic guarantees
+for $m=10,11,12,13,14,15$ are $1,3,6,11,17,18$ respectively.
+For orders 10 to 13 use the [earlier finite inputs](SIDE135.md#local-results-used)
+and [small supports at order 10](../dec04_t10_profiles/HANDOFF.md).
+At order 14 use the [sharp minimum](../dec13_catalog/MINIMUM.md).
+At order 15 use the [extension bound](../dec13_catalog/ATTAINMENT.md).
+
+The following stronger counts apply separately at each origin.
+
+* At orders 11, 12 and 13 the lower bounds become 6, 10 and 15
+  when $\max(i,j)+17d<n$ or $\min(i,j)\ge(19-m)d$.
+  This uses [square patches](SIDE135.md#local-results-used) for the
+  first two orders and the [new enclosing-square proof](../dec13_catalog/INSIDE.md)
+  for order 13.
+* Order 12 has at least 7 at even step, and at least 8 when
+  $i\ge7d$ and $j+17d<n$. Order 13 has at least 13 at even step, or
+  when $n\ge19d$, or when $i\ge6d$ and $j+17d<n$. The reasons are
+  given in the [local inputs](SIDE135.md#local-results-used).
+* Order 14 has at least 18 when $\max(i,j)+17d<n$, when
+  $\min(i,j)\ge5d$, or when $i\ge5d$ and $j+17d<n$.
+  These cases follow from the [two anchored exclusions](../dec13_catalog/INSIDE.md).
+
+For a vector of nonnegative integer weights $w$, a count of at least
+$r$ gives a weighted score at least the sum of the $r$ smallest entries.
+For extra precision evaluate all possible sets of rainbow positions up
+to a given size. Use the [order-10 lists](../dec04_t10_profiles/supports.json)
+through size two, complete [catalogs](catalogs.json.xz) through sizes
+6, 9 and 12 for orders 11, 12 and 13, and the
+[order-14 catalog](../dec13_catalog/t14_17.json.xz) through 17. Ignore
+sets smaller than $r$. Take the minimum of the surviving weight sums
+and the cheapest $\max(r,1+\text{cutoff})$ entries. Every directed
+triple in barycentric coordinates consists of a common base with one
+positive step added to each coordinate in turn, so all six coordinate
+permutations of every representative are tested.
+
+The [extension table](SIDE124.md) gives further inequalities for
+$R=R_{14}$ and every translated unit-step subtriangle in local coordinates.
+
+$$
+\begin{aligned}
+R+2R_{13}&\ge41,& R+R_{12}&\ge25,& R+R_{11}&\ge22,\\
+2R+3R_{11}&\ge49,& 2R+R_{13}&\ge46,& 2R+R_{12}&\ge42,\\
+2R+R_{11}&\ge39.
+\end{aligned}
+$$
+
+These remain valid with $R=R_{15}$, since any indicated subtriangle
+lies in an order-14 subtriangle. Indeed the nonnegative margins of the
+inner copy sum to $15-s>0$ for order $s<14$, so decrease a positive
+margin by one to enclose it. Additionally $R_{15}+8R_{14}\ge162$
+for each of the three order-14 subtriangles. One can sum any such
+inequality over all positions of the same inner order. If the
+result is $v\cdot r\ge k$, with $v$ positive, then
+$w\cdot r\ge\lceil k\min_e(w_e/v_e)\rceil$ by integrality.
+
+## Groups of placements
+
+Take $t\ge2$ distinct origins on a row, column or slope-one diagonal at
+one step $d$. For orders 11 through 14 use respective thresholds
+$q=6,10,15,18$. Require span less than $d$ for orders 11 through 13,
+and span at most $10d$ for order 14. The
+[pair exclusions](../dec13_rainbows/README.md) prove that at most one
+of the copies can have fewer than $q$ rainbows. For individual floors
+$r_a$, a valid total floor is
+$q(t-1)+\min(q,\min_a r_a)$. The certificates may use a smaller
+threshold and cap the last term at $q-1$ at order 13.
+
+For an order-11 group carrying the extra flag 1, omit the unique
+step-nine triple in each copy. The
+[outermost-triple exclusion](../dec13_rainbows/README.md#omitting-the-outermost-triple-at-order-11)
+gives a total of at least $6(t-1)+3$ on the remaining triples. This
+allows lower prices to avoid overcounting rare long steps.
+
+## Integer certificate
+
+The compressed JSON stores the side $n$, single terms, weight vectors,
+upper placements, and groups. Earlier files without a final array have
+no groups. Initialize $J=C=0$ and $A_e=0$ for every physical triple.
+
+1. A single term $[m,d,i,j,b,p,u,r]$ uses weight vector $u$ (zero-based
+   index) with certified lower score $b$ and valid count floor $r$.
+   Increase $J$ by $2pb$ and add $p$ times each local weight to $A_e$
+   on the placement and its reflection.
+2. A group $[m,d,\text{origins},p,q]$, optionally with one final flag,
+   contributes twice $p$ times its certified total floor to $J$. Add
+   $p$ for every included triple of every placement and its reflection.
+3. Each upper placement $[d,i,j,m,p]$ contributes $pU_m$ to $C$ and
+   subtracts $p$ on every triple of this placement. There is no
+   implicit reflection on upper placements.
+
+All multiplicities are added, including overlaps and fixed points.
+The lower terms are bounded above by their actual price sums and
+the upper terms bound those same sums after subtracting the residual.
+Consequently
+
+$$ J\le C+\sum_e A_e r_e
+       \le C+\sum_e\max(A_e,0)=V. $$
+
+A witness with $J>V$ excludes every proper coloring. No optimality
+assertion on the prices is needed. The [first verifier](verify.py)
+accumulates the physical tensor in signed 64-bit integers after checking
+a bound on total magnitude. The [second](independent.py) works with
+unbounded Python integers, generates triples from their three base
+gaps, checks each group displacement separately, and uses the closed
+form of $U_m$.

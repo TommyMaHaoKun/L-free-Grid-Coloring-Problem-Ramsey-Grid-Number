@@ -18,8 +18,33 @@ using Word = array<Byte,91>;
 static int idx(int i,int j) { return i*(i+1)/2+j; }
 static bool fixed(Byte x) { return x==1 || x==2 || x==4; }
 
+// Shift the second copy by q*d+t with 0<t<d.
+struct Gate {
+    array<int,4> target;
+    vector<pair<int,int>> positions;
+};
+static vector<Gate> completions(int k,int q) {
+    vector<Gate> result;
+    for (int j=k;j>=0;j--) for (int i=0;i<=k;i++) {
+        Gate plus{{i+q,i+q+1,j,j+1},{}};
+        Gate minus{{i,i,j,j-1},{}};
+        for (int h=0;h<=j;h++) {
+            // Equal colors at these two word entries exclude the
+            // common color at the indicated third site.
+            int ai=i+q-h, bi=i-q-h;
+            if (j<k && ai>=j-h && ai<=k && i>=j-h)
+                plus.positions.emplace_back(idx(ai,j-h),idx(i,j-h));
+            if (h && bi>=j-h && i>=j-h)
+                minus.positions.emplace_back(idx(i,j-h),idx(bi,j-h));
+        }
+        if (!plus.positions.empty()) result.push_back(plus);
+        if (!minus.positions.empty()) result.push_back(minus);
+    }
+    return result;
+}
+
 class Patch {
-    // The cell (i,u,j,v) maps to (i*(d-s)+u*s, j*(d-s)+v*s).
+    // The cell (i,u,j,v) maps to (i*(d-t)+u*t, j*(d-t)+v*t).
     // All steps (a,b) >= (0,0) except (0,0) map to positive legs.
     using Cell = array<int,4>;
     vector<vector<pair<int,int>>> links;
@@ -29,7 +54,7 @@ class Patch {
     int left=0;
     vector<int> queue,frontier;
     bool fast;
-    struct Completion {int i,j,plus,minus;};
+    struct Completion {int cell; vector<pair<int,int>> pairs;};
     vector<Completion> targets;
     unsigned priority[8][8][8]{};
 
@@ -113,11 +138,11 @@ class Patch {
 public:
     long long nodes=0;
     int edges=0;
-    Patch(int k,int radius,bool compact):fast(compact) {
+    Patch(int k,int radius,bool compact,int q):fast(compact) {
         vector<pair<int,int>> xs,ys;
-        for (int i=0;i<=k;i++) for (int u=0;u<=k+1;u++) if (abs(i-u)<=radius) {
+        for (int i=0;i<=k+q;i++) for (int u=0;u<=k+q+1;u++) if (abs(i-u)<=radius) {
             xs.emplace_back(i,u);
-            if (u<=k) ys.emplace_back(i,u);
+            if (i<=k && u<=k) ys.emplace_back(i,u);
         }
         map<Cell,int> ids;
         for (auto [i,u]:xs) for (auto [j,v]:ys) if (i>=j && u>=v) {
@@ -129,15 +154,13 @@ public:
         queue.reserve(ids.size());
         trail.reserve(3*ids.size());
         for (int i=0;i<=k;i++) for (int j=0;j<=i;j++)
-            for (int t=0;t<2;t++) base[t].push_back(ids.at({i,i+t,j,j}));
+            for (int t=0;t<2;t++)
+                base[t].push_back(ids.at({i+t*q,i+t*(q+1),j,j}));
         vector<Byte> prescribed(ids.size());
         if (fast) {
             for (int t=0;t<2;t++) for (int x:base[t]) prescribed[x]=1;
-            for (int j=k;j>=0;j--) for (int i=j;i<=k;i++) {
-                int plus=j==k ? -1 : ids.at({i,i+1,j,j+1});
-                int minus=j==0 ? -1 : ids.at({i,i,j,j-1});
-                targets.push_back({i,j,plus,minus});
-            }
+            for (const auto &g:completions(k,q))
+                targets.push_back({ids.at(g.target),g.positions});
             for (int m=1;m<8;m++) for (int u=1;u<8;u++) for (int v=1;v<8;v++) {
                 int r=m&u&v;
                 if (r && (fixed(u)||fixed(v))) {
@@ -173,21 +196,11 @@ public:
                 domains[base[0][p]]=a[p];
                 domains[base[1][p]]=b[p];
             }
-            for (auto [i,j,plus,minus]:targets) {
-                Byte x=a[idx(i,j)]&b[idx(i,j)], y=0;
-                for (int h=1;h<=j;h++) {
-                    int u=idx(i-h,j-h),v=idx(i,j-h);
-                    x|=a[u]&b[v];
-                    y|=b[u]&a[v];
-                }
-                if (plus>=0 && x) {
-                    if (x==7) return false;
-                    assign(plus,7^x);
-                }
-                if (minus>=0 && y) {
-                    if (y==7) return false;
-                    assign(minus,7^y);
-                }
+            for (const auto &g:targets) {
+                Byte mask=0;
+                for (auto [x,y]:g.pairs) mask|=a[x]&b[y];
+                if (mask==7) return false;
+                if (mask) assign(g.cell,7^mask);
             }
             return survives(0);
         }
@@ -206,9 +219,6 @@ public:
 // agrees with the left in any one position of the specified color.
 // Up to twelve positions are represented by two six-bit subset indices.
 using Batch = array<U64,4>;
-struct Gate {
-    vector<pair<int,int>> positions;
-};
 struct Query {
     Byte index[3][2]{};
 };
@@ -216,18 +226,10 @@ struct Table {
     Batch by[3][2][64];
 };
 using Colors = array<Batch,3>;
-static vector<Gate> tests(int k, bool top) {
+static vector<Gate> tests(int k, bool top, int q) {
     vector<Gate> result;
-    for (int j=top ? k : k-1;j>=2;j--) for (int i=j;i<=k;i++) {
-        Gate plus, minus;
-        for (int h=0;h<=j;h++) {
-            int a=idx(i-h,j-h), b=idx(i,j-h);
-            if (j<k) plus.positions.emplace_back(a,b);
-            if (h) minus.positions.emplace_back(b,a);
-        }
-        if (plus.positions.size()>=3) result.push_back(plus);
-        if (minus.positions.size()>=3) result.push_back(minus);
-    }
+    for (const auto &g:completions(k,q))
+        if (g.positions.size()>=3 && (top || g.target[2]!=k)) result.push_back(g);
     for (const auto &g:result)
         if (g.positions.size()>12) throw runtime_error("too many positions");
     return result;
@@ -291,9 +293,14 @@ static Batch compatible(Batch mask, const Query *q, const Table *t, int n) {
 
 int main(int argc, char **argv) {
     bool classic=argc==2 && string(argv[1])=="--classic";
-    if (argc!=1 && !classic) return 2;
+    bool outer=argc==3 && string(argv[1])=="--outer";
+    if (argc>2 && !outer) return 2;
+    int before=outer ? stoi(argv[2]) : 0;
+    int q=argc==2 && !classic ? stoi(argv[1]) : 0;
+    if (q<0 || q>10) return 2;
     int m,n;
     if (!(cin>>m>>n) || m<11 || m>14 || n<1 || n>1000000) return 2;
+    if (before<0 || before>=n) return 2;
     const int k=m-2, cells=m*(m-1)/2;
     vector<string> raw(n);
     for (string &s:raw)
@@ -311,12 +318,12 @@ int main(int argc, char **argv) {
     } while (next_permutation(p.begin(),p.end()));
     if (words.size()!=6ULL*n) return 2;
     // The earlier runs leave the top minus constraint to the patch.
-    const auto gates=tests(k,!classic && m!=11);
+    const auto gates=tests(k,!classic && (q || m!=11),q);
     const int num=int(gates.size());
     vector<Query> queries(size_t(n)*num);
     vector<Table> tables(num);
     for (int i=0;i<n;i++) prepare(words[i],gates,queries.data()+size_t(i)*num);
-    Patch small(k,1,!classic), large(k,2,!classic);
+    Patch small(k,1,!classic,q), large(k,2,!classic,q);
     long long passed=0,refined=0,left=0;
     for (int off=0;off<6*n;off+=256) {
         int len=min(256,6*n-off);
@@ -326,6 +333,8 @@ int main(int argc, char **argv) {
             for (int z=0;z<4;z++) for (int bit=0;survive[z];bit++,survive[z]>>=1) {
                 if (!(survive[z]&1)) continue;
                 int j=z*64+bit;
+                // The first block against itself was checked separately.
+                if (i<before && (off+j)%n<before) continue;
                 ++passed;
                 const Word &b=words[off+j];
                 if (m!=11 && !small.keep(words[i],b,classic && m==13 ? 10000 : 400)) continue;
@@ -336,7 +345,8 @@ int main(int argc, char **argv) {
             }
         }
     }
-    cerr<<"T"<<m<<" words="<<n<<" pairs="<<6LL*n*n
+    if (q) cerr<<"shift="<<q<<" ";
+    cerr<<"T"<<m<<" words="<<n<<" pairs="<<6LL*(1LL*n*n-1LL*before*before)
         <<" passed="<<passed<<" refined="<<refined<<" residual="<<left;
     small.report();
     large.report();

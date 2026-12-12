@@ -12,6 +12,7 @@ are as follows.
 | 11 | 3 | 6 |
 | 12 | 6 | 10 |
 | 13 | 11 | 15 |
+| 14 | 17 | 18 |
 
 For two contained copies with the same $m,d$, suppose their origins
 differ, in either order, by $(s,0),(0,s)$ or $(s,s)$, with
@@ -19,7 +20,14 @@ $0<s<d$. **At least one has $q$ or more rainbows.** There is no clearance
 requirement beyond containment of the two copies. In particular, on a
 row, column or slope-one diagonal of $k$ distinct origins of span less
 than $d$, all but at most one copy reach $q$. The total count is at
-least $qk-(q-b)$.
+least $qk-(q-b)$. For order 14 the conclusion extends to every
+$0<s\le10d$, giving $18k-1$ for spans up to $10d$.
+
+For order 11 the threshold and floor still hold after removing
+the outermost triple from the rainbow count. For order 13 the pair
+exclusion also holds for $d<s<2d$. Thus in a set of origins of span
+less than $2d$ the order-13 clique bound holds if no two differ by
+exactly $d$ along the line.
 
 For separate local weight vectors let $L_i$ be a lower bound for copy
 $i$ and $H_i\ge L_i$ a lower bound when it has at least $q$ rainbows.
@@ -89,7 +97,8 @@ and order-12 inputs are filtered from the
 [side 138 catalogs](../dec13_square/catalogs.json.xz) at
 [the archived checkpoint](https://github.com/Zetttt-8848/L-free-Grid-Coloring-Problem-Ramsey-Grid-Number/tree/3679a030cb3858168945efd9d5b4569ebe37cb35/research/r3_side138_20261126).
 For order 13 use the [extended catalog](../dec13_catalog/MINIMUM.md)
-through 14 rainbows.
+through 14 rainbows. Order 14 uses the
+[catalog comparison](../dec13_catalog/more.py) described below.
 Completeness of these enumerations is the input to the pair proof.
 The verifier checks the file digests and the literal colors, expands all
 six coordinate permutations and normalizes palette names by first
@@ -141,6 +150,85 @@ empty proof markers are ignored. Each child process handles at most
 4,096 pairs. It regenerates the traces in batches of at most 128 and
 checks them in memory.
 
+## Omitting the outermost triple at order 11
+
+Let $e$ be the rainbow indicator of the triple through $(0,0),(9,0)$
+and $(9,9)$ in copy coordinates. The verifier checks from the complete
+catalog through six rainbows that $R_{11}-e\ge3$. To have
+$R_{11}-e<6$, the word must either belong to the previous list
+through five or have exactly six rainbows with $e=1$. The latter test
+is invariant under all three-coordinate permutations.
+
+This adds 1,146 oriented words. Test the pairs having at least one new
+word, since all old-old pairs were already excluded. Of the additional
+234,127,800 ordered pairs, 1,557,106 pass the bitset filter and 938
+reach SAT. The clipped patch rejects 934. The remaining four are all
+excluded on both the rectangle and diagonal square. Thus at most one
+word on a line of span less than $d$ can have $R_{11}-e<6$. The sum of
+these reduced counts over $k$ such origins is at least $6k-3$.
+
+## Larger displacements
+
+Write $s=ad+t$ with $0<t<d$ and $a\ge0$. The previous argument is
+the case $a=0$. Keep the same two positive generators, now $d-t,t$.
+Use
+$$
+\pi(i,u)=i(d-t)+ut,\quad 0\le i\le K+a,\quad 0\le u\le K+a+1.
+$$
+The vertical coordinate still has $0\le j,v\le K$. Keep both radius
+constraints and $i\ge j,u\ge v$. This clipped patch projects into
+$0\le y\le Kd,\ y\le x\le Kd+s$. The two words prescribe
+$(i,i,j,j)$ and $(i+a,i+a+1,j,j)$ for $0\le j\le i\le K$. Hence the
+same reflection and coordinate swap as above apply.
+
+The direct exclusions in this chart use all valid word indices. For
+$0\le i,j\le K$ they are
+
+* If $0\le h\le j<K$ and $A_{i+a-h,j-h}=B_{i,j-h}$, exclude that color
+  at $(id+s,jd+t)$ by the leg $hd+t$.
+* If $1\le h\le j$ and $B_{i-a-h,j-h}=A_{i,j-h}$, exclude that color
+  at $(id,jd-t)$ by the leg $hd-t$.
+
+Each indicated completion belongs to the clipped patch of radius one.
+The C++ checker uses these two formulas both for the bitset filter
+and for assigning the initial exclusions in the compact search.
+
+### Order 13
+
+At $a=1$ the checker goes through the same 228,880,664,064 ordered
+pairs as at $a=0$. The bitset filter retains 71,456,583. Exactly one
+reaches radius two and is rejected there. Together the two runs
+exclude $0<s<2d$ with $s\ne d$.
+
+### Order 14
+
+The [order-14 minimum](../dec13_catalog/MINIMUM.md) is 17.
+Use the [catalog through 17](../dec13_catalog/t14_17.json.xz), consisting
+of 59 classes up to geometric and color permutations. This gives 354
+oriented words and 751,896 ordered pairs for each $a$. For $a=0$ through
+9, respectively, the first filter retains
+$0,20,132,192,160,2068,4969,24421,81943,154409$ pairs. The radius-one
+search rejects all but four, all for $a=9$. Radius two rejects these as
+well.
+
+It remains to treat $s=ad$ for $a=1,\ldots,10$. Divide by $d$ on the
+common sublattice. The common cells require
+$A_{i+a,j}=B_{i,j}$ for $0\le j\le i\le K-a$. Index the right words by
+this prefix, normalize the corresponding cells of the left word by
+first appearance, and test every matching prefix in all six palettes.
+Discard inconsistent overlaps. The respective numbers of remaining
+pairs are $0,0,0,0,0,0,4,1,9,3036$. On
+$0\le y\le K,\ y\le x\le K+a$, assign both words and repeatedly
+exclude a color at the third site of any triple with two sites fixed to
+that color. Every case reaches an empty domain. This region lies in
+both needed host shapes, giving all three directions.
+
+Consequently the order-14 conclusion includes $0<s\le10d$.
+It applies even at $d=1$. For $k$ distinct collinear origins in any
+of the three directions with span at most $10d$, the total count is
+at least $18k-1$.
+
+
 ## Reproduction
 
 Use a C++17 compiler and Python 3 with python-sat. From this directory run
@@ -149,8 +237,8 @@ Use a C++17 compiler and Python 3 with python-sat. From this directory run
     python -B verify.py ./pair_check
 
 Pass the order and cutoff as two additional arguments for a single
-test, for example `python -B verify.py ./pair_check 13 14`. The run
-covers all ordered pairs including relative palettes. The word counts
+test, for example `python -B verify.py ./pair_check 13 14`. The table
+covers the $0<s<d$ runs before the outermost-triple correction. The word counts
 are modulo palette only.
 
 | Order | Cutoff | Words | Ordered pairs | Passed first filter | Passed to SAT |
@@ -158,6 +246,13 @@ are modulo palette only.
 | 11 | 5 | 16,452 | 1,624,009,824 | 43,675,628 | 300,089 |
 | 12 | 9 | 96,360 | 55,711,497,600 | 173,149,242 | 2 |
 | 13 | 14 | 195,312 | 228,880,664,064 | 70,690,911 | 0 |
+
+The order-11 cutoff of five includes the additional cases needed for the
+outermost-triple correction. Run just these with `python -B verify.py
+./pair_check --outer`. The order-13 cutoff of 14 includes both ranges.
+For order 14, use `python -B verify.py ./pair_check 14 17` to run both
+the overlap checks and all ten ranges in the larger-displacement proof
+above.
 
 For comparison, `python -B verify.py ./pair_check --baseline` replays
 the earlier, shorter checks below. An order-13 run through 12 rainbows

@@ -13,6 +13,8 @@ HERE = Path(__file__).resolve().parent
 
 def read(name):
     raw = (HERE/name).read_bytes()
+    if name=="../dec13_catalog/t14_17.json.xz":
+        assert sha256(raw).hexdigest()=="e5f5153b42860baca9fde17aaca269db9c90183a4eb9c11d6935841fab273e18"
     if name=="catalogs.json.xz":
         assert sha256(raw).hexdigest()=="60af8c7b79d362a35eaeb3b0494e34bd2820ebc7d3fc23fd5ec8bcd5f72b48d6"
     return json.loads(lzma.decompress(raw))
@@ -31,7 +33,7 @@ def triples(m):
 
 @lru_cache(None)
 def supports(m):
-    cut = {11:6,12:9,13:12}[m]
+    cut = {11:6,12:9,13:12,14:17}[m]
     coords = sorted([(a,b,m-2-a-b) for a in range(m-1)
                      for b in range(m-1-a)],key=lambda t:(-t[2],t[1]))
     index = {pos:i for i,pos in enumerate(coords)}
@@ -43,7 +45,8 @@ def supports(m):
     perms = [[lookup[tuple(v[j] for j in p)] for v in triples(m)]
              for p in permutations(range(3))]
     seen = set()
-    for word in read("catalogs.json.xz")[f"{m}/{cut}"]:
+    words = read("../dec13_catalog/t14_17.json.xz") if m==14 else read("catalogs.json.xz")[f"{m}/{cut}"]
+    for word in words:
         rainbow = []
         for z,(i,j,k) in enumerate(edges):
             a,b,c = word[i],word[j],word[k]
@@ -62,6 +65,9 @@ def extension_vectors(m):
            12:[(6,19),(7,18),(8,17),(9,17),(10,17)],
            13:[(11,19),(12,17),(13,17),(14,17)]}
     for_size = {11:[(1,1),(2,3),(2,1)],12:[(1,1),(2,1)],13:[(1,2),(2,1)]}
+    if m==15:
+        tab[14] = [(17,26),(18,18)]
+        for_size[14] = [(1,8)]
     pool = []
     for s in tab:
         for p,q in for_size[s]:
@@ -85,10 +91,13 @@ def implied(m,w,b,r):
         one,two = json.loads((HERE.parent/"dec04_t10_profiles/supports.json").read_text())
         return (sum(ascending[:3])>=b and all(w[i]>=b for i,j,k in one)
                 and all(w[i]+w[j]>=b for i,j,k in two))
-    if m==14:
-        return any(all(z*k>(b-1)*p for z,p in zip(w,vec))
-                   for k,vec in extension_vectors(m))
-    cutoff = {11:6,12:9,13:12}[m]
+    if m>=14:
+        if any(all(z*k>(b-1)*p for z,p in zip(w,vec))
+               for k,vec in extension_vectors(m)):
+            return True
+        if m==15:
+            return False
+    cutoff = {11:6,12:9,13:12,14:17}[m]
     if sum(ascending[:cutoff+1])<b:
         return False
     return all(len(s)<r or sum(w[i] for i in s)>=b for s in supports(m))
@@ -105,7 +114,9 @@ def check(name):
     for m,d,x,y,b,p,j,r in rows:
         assert all(type(a) is int for a in (m,d,x,y,b,p,j,r))
         assert p>0 and d>0 and min(x,y)>=0 and max(x,y)+(m-2)*d<n
-        allowed = {10:1,11:3,12:6,13:11,14:17}[m]
+        allowed = {10:1,11:3,12:6,13:11,14:17,15:18}[m]
+        if m==14 and (max(x,y)+17*d<n or min(x,y)>=5*d or (x>=5*d and y+17*d<n)):
+            allowed = 18
         if m==12 and d%2==0:
             allowed = 7
         if m==12 and x-7*d>=0 and y+17*d<n:
@@ -116,7 +127,7 @@ def check(name):
             allowed = 13
         if m in (11,12,13) and ((x+17*d<n and y+17*d<n)
                               or (x>=(19-m)*d and y>=(19-m)*d)):
-            allowed = {11:6,12:10,13:14}[m]
+            allowed = {11:6,12:10,13:15}[m]
         assert 0<r<=allowed
         w = patterns[j]
         if (j,m,r,b) not in proved:
@@ -129,9 +140,11 @@ def check(name):
             u,v = x+(a+t)*d,y+t*d
             planes[h][v][u] += z*p
             planes[h][n-1-u-h][n-1-v-h] += z*p
-    for m,d,origins,p,h in groups:
+    for m,d,origins,p,h,*opt in groups:
+        keep = not opt
+        assert keep or (opt==[1] and m==11 and h==6)
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
-        assert h in range(1,{11:5,12:9,13:15}[m]+1)
+        assert h in range(1,{11:6,12:10,13:15,14:18}[m]+1)
         assert len(origins)>=2
         least = h-1 if m==13 else h
         for ix,(x,y) in enumerate(origins):
@@ -139,18 +152,24 @@ def check(name):
             assert 0<=min(x,y) and max(x,y)+(m-2)*d<n
             for X,Y in origins[:ix]:
                 a,b = X-x,Y-y
-                assert (not a or not b or a==b) and 0<max(abs(a),abs(b))<d
-            r = {11:3,12:6,13:11}[m]
+                assert not a or not b or a==b
+                assert 0<max(abs(a),abs(b))<=(10*d if m==14 else d-1)
+            r = {11:3,12:6,13:11,14:17}[m]
             if d%2==0 and m==12:
                 r = 7
             if m==12 and x>=7*d and y+17*d<n:
                 r = 8
             if m==13 and (not d%2 or n>=19*d or (x>=6*d and y+17*d<n)):
                 r = 13
-            if max(x,y)+17*d<n or min(x,y)>=(19-m)*d:
-                r = {11:6,12:10,13:14}[m]
-            least = min(least,r)
+            if m!=14 and (max(x,y)+17*d<n or min(x,y)>=(19-m)*d):
+                r = {11:6,12:10,13:15}[m]
+            if m==14 and (min(x,y)>=5*d or (x+17*d<n and y+17*d<n)
+                          or (y+17*d<n and x>=5*d)):
+                r = 18
+            least = min(least,r) if keep else 3
             for a,t,c in triples(m):
+                if not keep and (a,t,c)==(0,0,0):
+                    continue
                 z = d*(m-2-a-t-c)
                 u,v = x+d*(a+t),y+d*t
                 planes[z][v][u] += p
@@ -174,4 +193,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side120.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side115.json.xz")

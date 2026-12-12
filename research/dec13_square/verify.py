@@ -10,8 +10,8 @@ import lzma
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-BASE = {10:1, 11:3, 12:6, 13:11, 14:17}
-CUTOFF = {11:6, 12:9, 13:12}
+BASE = {10:1, 11:3, 12:6, 13:11, 14:17, 15:18}
+CUTOFF = {11:6, 12:9, 13:12, 14:17}
 # (inner order, outer coefficient, inner coefficient, guaranteed sum)
 RAYS = [(13,1,2,41), (12,1,1,25), (11,1,1,22), (11,2,3,49),
         (13,2,1,46), (12,2,1,42), (11,2,1,39)]
@@ -19,6 +19,8 @@ RAYS = [(13,1,2,41), (12,1,1,25), (11,1,1,22), (11,2,3,49),
 
 def read(name):
     raw = (HERE/name).read_bytes()
+    if name=="../dec13_catalog/t14_17.json.xz":
+        assert sha256(raw).hexdigest()=="e5f5153b42860baca9fde17aaca269db9c90183a4eb9c11d6935841fab273e18"
     if name=="catalogs.json.xz":
         assert sha256(raw).hexdigest()=="60af8c7b79d362a35eaeb3b0494e34bd2820ebc7d3fc23fd5ec8bcd5f72b48d6"
     return json.loads(lzma.decompress(raw))
@@ -37,8 +39,9 @@ def geometry(m):
 def profiles(m):
     """Expand geometric orbits. Keep distinct supports, grouped by cardinality."""
     cut = CUTOFF[m]
-    words = read("catalogs.json.xz")[f"{m}/{cut}"]
-    assert len(words) == {11:59401,12:16060,13:488}[m]
+    words = (read("../dec13_catalog/t14_17.json.xz") if m==14 else
+             read("catalogs.json.xz")[f"{m}/{cut}"])
+    assert len(words) == {11:59401,12:16060,13:488,14:59}[m]
     x,y,h = geometry(m)
     labels = np.frombuffer("".join(words).encode("ascii"), np.uint8).reshape(len(words),comb(m,2))
     assert all(len(s)==comb(m,2) for s in words) and labels.min()>=48 and labels.max()<=50
@@ -59,7 +62,7 @@ def profiles(m):
             ids = np.nonzero(rain[counts==k])[1].reshape(-1,k)
             for row in np.sort(rotations[:,ids].reshape(-1,k),axis=1):
                 result[k].add(tuple(row))
-    assert sum(map(len,result.values())) == {11:51028,12:39448,13:2112}[m]
+    assert sum(map(len,result.values())) == {11:51028,12:39448,13:2112,14:270}[m]
     return {k:np.asarray(sorted(v),dtype=np.int32) for k,v in result.items()}
 
 
@@ -76,7 +79,9 @@ def threshold(n,m,d,x,y):
         if m==13 and (d%2==0 or n>=19*d or (x>=6*d and y+17*d<n)):
             r = 13
         if m==13 and max(min(x,y),edge-max(x,y))>=6*d:
-            r = 14
+            r = 15
+    if m==14 and (max(min(x,y),edge-max(x,y))>=5*d or (x>=5*d and y+17*d<n)):
+        r = 18
     return r
 
 
@@ -84,7 +89,7 @@ def threshold(n,m,d,x,y):
 def rays(m):
     x,y,h = geometry(m)
     out = []
-    for s,b,t,r in RAYS:
+    for s,b,t,r in RAYS+([(14,1,8,162)] if m==15 else []):
         vecs = []
         for i in range(m-s+1):
             for j in range(m-s-i+1):
@@ -102,16 +107,17 @@ def floor(m,r,w):
         one,two = json.loads((HERE.parent/"dec04_t10_profiles/supports.json").read_text())
         return min(min(int(w[i]) for i,j,k in one),min(int(w[i]+w[j]) for i,j,k in two),
                    sum(ordered[:3]))
-    if m<=13:
+    best = sum(ordered[:r])
+    if m<=14:
         cut = CUTOFF[m]
         best = sum(ordered[:max(cut+1,r)])
-        if best == sum(ordered[:r]):
+        if m<14 and best == sum(ordered[:r]):
             return best
         for k,ids in profiles(m).items():
             if k>=r and sum(ordered[:k])<best:
                 best = min(best,int(w[ids].sum(axis=1).min()))
-        return best
-    best = sum(ordered[:r])
+        if m<14:
+            return best
     if ordered[0]!=ordered[-1]:
         for vec,rhs in rays(m):
             # ceil(min_i w_i * rhs / vec_i)
@@ -143,20 +149,30 @@ def replay(n,rows,patterns,caps,groups=()):
         X,Y,H = i+d*x,j+d*y,d*h
         charged[H,X,Y] += p*w
         charged[H,n-1-Y-H,n-1-X-H] += p*w
-    for m,d,origins,p,high in groups:
+    for m,d,origins,p,high,*tail in groups:
+        assert tail in ([],[1])
+        omit = bool(tail)
+        if omit:
+            assert m==11 and high==6
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
-        assert BASE[m]<high<={11:5,12:9,13:15}[m]
+        assert BASE[m]<high<={11:6,12:10,13:15,14:18}[m]
         assert len(origins)==len(set(map(tuple,origins)))>=2
         assert all(type(i) is int and type(j) is int and 0<=min(i,j)
                    and max(i,j)+d*(m-2)<n for i,j in origins)
         a,b = zip(*origins)
-        assert max(max(a)-min(a),max(b)-min(b))<d
+        delta = max(max(a)-min(a),max(b)-min(b))
+        assert delta<=10*d if m==14 else delta<d
         assert min(len(set(z)) for z in (a,b,[i-j for i,j in origins]))==1
         least = min(high-1 if m==13 else high,high,min(threshold(n,m,d,i,j) for i,j in origins))
+        if omit:
+            least = 3
         lower += 2*p*(high*(len(origins)-1)+least)
         safety += 2*p*len(origins)
         assert safety<2**62
         x,y,h = geometry(m)
+        if omit:
+            x,y,h = geometry(m)[:,h!=9]
+            assert len(x)==164
         for i,j in origins:
             X,Y,H = i+d*x,j+d*y,d*h
             charged[H,X,Y] += p
@@ -185,4 +201,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side120.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side115.json.xz"))
