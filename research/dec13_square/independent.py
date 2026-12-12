@@ -93,7 +93,9 @@ def implied(m,w,b,r):
 
 
 def check(name):
-    n,rows,patterns,caps = read(name)
+    n,rows,patterns,caps,*tail = read(name)
+    assert len(tail)<=1
+    groups = tail[0] if tail else []
     # planes are stored by step, then y, then x.
     planes = {h:[[0]*(n-h) for _ in range(n-h)] for h in range(1,n)}
     lower = cost = 0
@@ -125,6 +127,33 @@ def check(name):
             u,v = x+(a+t)*d,y+t*d
             planes[h][v][u] += z*p
             planes[h][n-1-u-h][n-1-v-h] += z*p
+    for m,d,origins,p,h in groups:
+        assert all(type(v) is int for v in (m,d,p,h)) and p>0
+        assert h in range(1,{11:5,12:9,13:14}[m]+1)
+        assert len(origins)>=2
+        least = h
+        for ix,(x,y) in enumerate(origins):
+            assert type(x) is int and type(y) is int
+            assert 0<=min(x,y) and max(x,y)+(m-2)*d<n
+            for X,Y in origins[:ix]:
+                a,b = X-x,Y-y
+                assert (not a or not b or a==b) and 0<max(abs(a),abs(b))<d
+            r = {11:3,12:6,13:11}[m]
+            if d%2==0 and m==12:
+                r = 7
+            if m==12 and x>=7*d and y+17*d<n:
+                r = 8
+            if m==13 and (not d%2 or n>=19*d or (x>=6*d and y+17*d<n)):
+                r = 13
+            if max(x,y)+17*d<n or min(x,y)>=(19-m)*d:
+                r = {11:6,12:10,13:13}[m]
+            least = min(least,r)
+            for a,t,c in triples(m):
+                z = d*(m-2-a-t-c)
+                u,v = x+d*(a+t),y+d*t
+                planes[z][v][u] += p
+                planes[z][n-1-u-z][n-1-v-z] += p
+        lower += 2*p*(h*(len(origins)-1)+least)
     for d,x,y,m,p in caps:
         assert all(type(t) is int for t in (m,d,x,y,p))
         assert min(d,p)>0 and min(x,y)>=0 and max(x,y)+(m-2)*d<n
@@ -143,4 +172,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side135.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side128.json.xz")

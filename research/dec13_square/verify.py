@@ -114,7 +114,7 @@ def floor(m,r,w):
     return best
 
 
-def replay(n,rows,patterns,caps):
+def replay(n,rows,patterns,caps,groups=()):
     assert 20<=n<=150
     cache = {}
     charged = np.zeros((n,n,n),np.int64)
@@ -138,6 +138,24 @@ def replay(n,rows,patterns,caps):
         X,Y,H = i+d*x,j+d*y,d*h
         charged[H,X,Y] += p*w
         charged[H,n-1-Y-H,n-1-X-H] += p*w
+    for m,d,origins,p,high in groups:
+        assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
+        assert BASE[m]<high<={11:5,12:9,13:14}[m]
+        assert len(origins)==len(set(map(tuple,origins)))>=2
+        assert all(type(i) is int and type(j) is int and 0<=min(i,j)
+                   and max(i,j)+d*(m-2)<n for i,j in origins)
+        a,b = zip(*origins)
+        assert max(max(a)-min(a),max(b)-min(b))<d
+        assert min(len(set(z)) for z in (a,b,[i-j for i,j in origins]))==1
+        least = min(high,min(threshold(n,m,d,i,j) for i,j in origins))
+        lower += 2*p*(high*(len(origins)-1)+least)
+        safety += 2*p*len(origins)
+        assert safety<2**62
+        x,y,h = geometry(m)
+        for i,j in origins:
+            X,Y,H = i+d*x,j+d*y,d*h
+            charged[H,X,Y] += p
+            charged[H,n-1-Y-H,n-1-X-H] += p
     for d,i,j,m,p in caps:
         assert all(type(z) is int for z in (d,i,j,m,p))
         assert m>=3 and d>=1 and p>0 and min(i,j)>=0 and max(i,j)+d*(m-2)<n
@@ -152,7 +170,7 @@ def replay(n,rows,patterns,caps):
     positive = charged[charged>0]
     residue = sum(map(int,positive))
     upper = cap_cost+residue
-    print(f"n={n} pairs={len(rows)} caps={len(caps)} positive={positive.size}")
+    print(f"n={n} pairs={len(rows)} groups={len(groups)} caps={len(caps)} positive={positive.size}")
     print(f"J={lower} cap={cap_cost} excess={residue} V={upper} margin={lower-upper}")
     assert lower>upper
     return lower,upper
@@ -161,4 +179,5 @@ def replay(n,rows,patterns,caps):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    replay(*read("side135.json.xz"))
+    import sys
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side128.json.xz"))
