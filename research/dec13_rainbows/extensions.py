@@ -67,6 +67,44 @@ def cross11(maximum, bound):
     return a, b
 
 
+def marked11(x,y,h):
+    """The permuted base coordinates determine the surcharge at short legs."""
+    shape = tuple(sorted((x-y,y,9-x-h)))
+    if h==1:
+        return shape in ((1,1,6),(1,2,5),(2,2,4))
+    if h==2:
+        return shape in ((1,2,4),(1,3,3))
+    if h==4:
+        return shape in ((0,2,3),(1,1,3),(1,2,2))
+    return True
+
+
+def orbit11():
+    raw = read(ROOT/"dec13_square/catalogs.json.xz",BASIC)["11/6"]
+    edges = triples(11)
+    coords = [(x,y,h) for x in range(10) for y in range(x+1)
+              for h in range(1,10-x)]
+    assert len(coords)==len(edges)==165
+    for (x,y,h),(i,j,k) in zip(coords,edges):
+        assert i==x*(x+1)//2+y and j==(x+h)*(x+h+1)//2+y and k-j==h
+    extra = [z for z,p in zip(edges,coords) if marked11(*p)]
+    assert len(extra)==96
+    low = []
+    counts = Counter()
+    for s in raw:
+        r = score(s,edges)
+        w = r+sum(s[i]!=s[j] and s[j]!=s[k] and s[i]!=s[k] for i,j,k in extra)
+        assert w>=4
+        if w<7:
+            counts[r,w] += 1
+            low.append(s)
+    assert counts=={(3,4):2,(3,5):9,(4,4):2,(4,5):4,(4,6):63,
+                    (5,5):4,(5,6):92,(6,6):35}
+    words = expand(low,11)
+    assert (len(low),len(words))==(211,1266)
+    return words,0
+
+
 def long_legs():
     words = read(ROOT / "dec13_square/catalogs.json.xz", BASIC)["11/6"]
     edges = triples(11)
@@ -313,6 +351,8 @@ def run(exe,m,words,right):
     if m==11 and reflected:
         rows.sort(key=lambda x:(x[1]//256,x[0],x[1]))
         audit = {
+            1266: (71725, 932,
+                   "bec2d4199a6f81964b5fb6e61eb80a766eda97bde3fda4b744977a057baf40f3"),
             44196: (61259601, 410787,
                     "1a80047aa54f4cc55a13613ff4721afea2ebb1d80c226491fa6eb50a8d93d800"),
             45606: (2955490, 3249,
@@ -348,6 +388,8 @@ if __name__ == "__main__":
             run(exe, 11, *weighted11(sys.argv[3], sys.argv[4]))
         elif kind == "weighted11":
             run(exe, 11, *weighted11(sys.argv[3]))
+        elif kind == "orbit11":
+            run(exe, 11, *orbit11())
         elif kind == "deep13":
             run(exe, 13, *deep13())
         elif kind == "legs11":

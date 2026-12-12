@@ -122,6 +122,67 @@ Combining this with the table and the trivial cases $R\ge22$ gives
 
 $$R+N_{\{2,4\}}\ge21,\qquad 3R+6N_{\{2,4\}}+N_6\ge66.$$
 
+## Even steps in order fourteen
+
+Write $B=N_{\{2,4,6,10\}}$. The [parity check](parity14.cpp) rules
+out $R\le20$ together with $B\le1$. Here $0\le y\le x\le12$.
+
+The entries of $(x-y,y,12-x)$ have even sum. The all-even parity
+class is a copy of $T_8$ of step two. The three classes with two
+odd entries are copies of $T_7$ of step two. Each marked triple
+lies within one class. If $B\le1$, at least two of these three
+copies of $T_7$ have no marked rainbow. Permute the coordinates
+so that these are the two classes with $x$ odd.
+
+Generate all proper words on $T_7$ without rainbows at local steps
+$1,2,3,5$, normalizing the palette by first occurrence. There are
+2,985 words. Place two words at
+
+$$
+(u,v)\longmapsto(2u+1,2v),\quad
+(u,v)\longmapsto(2u+1,2(u-v)+1),
+\qquad 0\le v\le u\le5.
+$$
+
+The reflection $(x,y)\mapsto(x,x-y)$ exchanges these placements.
+Thus it suffices to take the first index at most the second,
+allowing all six permutations of the second palette. This gives
+$3\cdot2985\cdot2986$ initial pairs, including equal indices.
+
+For each pair charge all rainbows of even step ending in odd
+columns. These are exactly the rainbows in the two placed words.
+For a triple of odd step ending in an odd column, the two colors
+$a,b$ in that column are fixed. At its remaining site, with even
+$x$, the color $-a-b\bmod3$ gives a monochromatic triple if $a=b$
+and a rainbow otherwise. Charge that color 128 or one accordingly,
+so a monochromatic choice always exceeds the budget. Sum the
+charges at each remaining site. Subtract the cheapest choice
+there from all three charges and from the budget.
+
+Assign the even columns in order, increasing $y$ within each
+column. Every remaining triple ends at $(x,j)$ and is completed
+by $(x,i),(x-j+i,i)$ for a unique $i<j$. Both earlier colors are
+known. Reject a monochromatic completion, and deduct the charges
+for any new rainbows of step $j-i$ from the two budgets. Three
+16-bit lanes give the earlier indices of each color on each of
+the two lines. Their intersection detects monochromatic triples.
+Intersecting the two cyclic shifts in opposite directions detects
+rainbows.
+
+The search exhausts the pairs without a completion. Consequently
+$R=20$ implies $B\ge2$. For $R\le19$ use the table above.
+For $R=21$ the filtered check gives $B\ge1$. Hence
+
+$$R+N_{\{2,4,6,10\}}\ge22.$$
+
+The first row of the table proves sharpness.
+
+The search tested 26,739,630 seed pairs. It reached the first even
+column for 15,386,815 of them. The numbers of assignment nodes in
+columns 0 through 12, taking every second column, were
+
+    15386815 139343890 1428943459 10201057399 12687128319 1368532541 88042966
+
 ## Replay
 
 From this directory with GCC and Python 3.11, keep assertions enabled.
@@ -129,8 +190,10 @@ From this directory with GCC and Python 3.11, keep assertions enabled.
     g++ -O3 -std=c++17 -fopenmp -DPRUNE_SURVIVING_SIDES maximum.cpp -o maximum
     g++ -O3 -std=c++17 -fopenmp -DFORBIDDEN_STEPS=20 maximum.cpp -o filtered
     python -B weighted.py --maximum ./maximum --filtered ./filtered
+    g++ -O3 -std=c++17 parity14.cpp -o parity14
+    ./parity14
 
-Each executable is optional. Without arguments the Python script
+Both executable arguments to Python are optional. Without them it
 checks the archived classes, digests, counts and minima. The full
 command regenerates both enumerations, reading the outputs through
-pipes. OpenMP is optional.
+pipes. The final command checks the even-step inequality. OpenMP is optional.

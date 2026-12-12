@@ -250,6 +250,46 @@ palette permutations. The two tests are as follows, including all
 All remaining pairs are excluded by the same clipped and two-order
 SAT checks used earlier.
 
+## A position-dependent score at order 11
+
+**PROVED, computer-assisted.** For a local triple
+$(x,y),(x+h,y),(x+h,y+h)$ let $\sigma$ be the three integers
+$x-y,y,9-x-h$ sorted in nondecreasing order. Mark the triples in
+the following table. A string such as $125$ denotes $(1,2,5)$.
+
+| $h$ | Values of $\sigma$ to mark |
+|---|---|
+| 1 | $116,125,224$ |
+| 2 | $124,133$ |
+| 4 | $023,113,122$ |
+| $3,5,6,7,8,9$ | All |
+
+Let $W$ be the rainbow count plus the number of marked rainbows.
+Every copy has $W\ge4$, and at most one on the line has $W<7$.
+Consequently
+$$
+\sum_i W_i \ge 7k-3.
+$$
+
+The mark is invariant under all coordinate permutations since $\sigma$
+is the sorted barycentric base of the triple. A total of 96 of the
+165 triples are marked. A score below seven requires at most six
+rainbows. Testing every class through six gives the minimum of four
+and the following numbers of classes at scores below seven.
+
+| Rainbows | $W=4$ | $W=5$ | $W=6$ |
+|---:|---:|---:|---:|
+| 3 | 2 | 9 | 0 |
+| 4 | 2 | 4 | 63 |
+| 5 | 0 | 4 | 92 |
+| 6 | 0 | 0 | 35 |
+
+The 211 classes give 1,266 orientations up to palette. The test up
+to reversal checks 4,812,066 representatives. The bitset filter leaves
+71,725 for the radius-two search. All 932 remaining cases fail on the
+clipped patch, with 114,269 clause additions in the unit-propagation
+replay.
+
 ## Order 13 through fifteen rainbows
 
 **PROVED, computer-assisted.** If two order-13 copies are in the same
@@ -329,6 +369,7 @@ The following commands check the additional cases.
     python -B extensions.py ./pair_check weighted11 ./maximum
     python -B extensions.py ./pair_check weighted11-full ./maximum ./fringe
     python -B extensions.py ./pair_check asym11 ./maximum ./fringe
+    python -B extensions.py ./pair_check orbit11
     python -B extensions.py ./pair_check deep13
     python -B cross13.py ./pair_check --maximum ./maximum
     python -B cross13.py ./pair_check --maximum ./maximum --cut 13
