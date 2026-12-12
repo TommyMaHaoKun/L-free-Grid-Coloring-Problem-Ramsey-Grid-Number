@@ -48,6 +48,12 @@ the adjacent order-13 triangle to split into nine independent binary
 problems for internal properness. The largest triangle containing
 this pattern has order 23.
 
+For the [mod-26 projection](FIBERS.md), deleting 45 cells from
+a word in $x+3y$ is necessary and sufficient to attain a proper
+partial coloring for a suitable word. There are four optimal words
+up to color permutations. Every proper full 21-square differs
+from every such projection in at least 56 cells.
+
 ## Two matrix families
 
 Use the centered matrix
