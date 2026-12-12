@@ -10,11 +10,15 @@ specifies the local inequalities used by the certificates.
 |---|---|
 | Sharp order-14 minimum and complete list through 18 rainbows | [Minimum](../research/dec13_catalog/MINIMUM.md) and [extensions](../research/dec13_catalog/EIGHTEEN.md) |
 | Order 14 through 19 rainbows and a new order-15 lower bound | [Costs by leg](../research/dec13_catalog/WEIGHTS.md) and [extensions](../research/dec13_catalog/NINETEEN.md) |
+| At least 20 rainbows at three order-14 placements inside a square of side 18 | [Corner exclusions](../research/dec13_catalog/NINETEEN.md#inside-the-square-of-side-18) |
+| Weighted order-13 counts in groups of nearby copies | [Two marked steps](../research/dec13_rainbows/WEIGHTED13.md) |
 | Groups of nearby order-14 triangles | [Shift tests and equality cases](../research/dec13_rainbows/WIDE.md) |
 | Nearby triangles and their weighted counts | [Pair tests](../research/dec13_rainbows/README.md) and [discounted counts](../research/dec13_rainbows/EXTENSIONS.md) |
 | Joint upper bound for three overlapping triangles | [Boundary equalities](../research/dec13_boundary/README.md) |
 | Partial colorings that always extend, with exact square counts through side eight | [Corner theorem](../research/dec13_construction/CORNERS.md) |
 | Triangular pattern in a 20 by 21 rectangle excluded from every 21-square | [Frames](../research/dec13_construction/FRAMES.md) |
+| Common phase on six period-three lines and sharp order 14 | [Period-three frames](../research/dec13_construction/PERIODIC.md) |
+| At least 20 of 26 residue classes must split in a proper 21-square | [Rigid fibers](../research/dec13_construction/RIGID.md) |
 | Exact deletion cost and full-square distance for a mod-26 projection | [Distances](../research/dec13_construction/FIBERS.md) |
 | Restrictions on a proper 21-square | [Palette orbits](../research/dec13_construction/PALETTE.md) and [rank](../research/dec13_construction/HANDOFF.md) |
 
@@ -26,7 +30,7 @@ specifies the local inequalities used by the certificates.
 
 ## December 4 checkpoint
 
-The full-square intervals at this checkpoint were $21 \le R_3 \le 138$ and $39 \le R_4 \le 21{,}927{,}256$. [Bounds and exact replay](../research/dec04_frontier/HANDOFF.md) · [Branches, PRs and merge commits](../research/dec04_frontier/PUBLICATION_LEDGER.md) · [Source toolkit](../research/dec04_frontier/TOOLKIT.md)
+The full-square intervals at this checkpoint were $21 \le R_3 \le 138$ and $39 \le R_4 \le 21{,}927{,}256$. [Bounds and exact replay](../research/dec04_frontier/HANDOFF.md) ? [Branches, PRs and merge commits](../research/dec04_frontier/PUBLICATION_LEDGER.md) ? [Source toolkit](../research/dec04_frontier/TOOLKIT.md)
 
 ## Earlier verified research
 

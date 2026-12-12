@@ -48,11 +48,20 @@ the adjacent order-13 triangle to split into nine independent binary
 problems for internal properness. The largest triangle containing
 this pattern has order 23.
 
+[Six independently periodic lines](PERIODIC.md) around an order-eight
+or larger triangle must follow one common color rule. The largest
+possible framed order is 14. It occurs in a second proper 20 by 21
+rectangle at a unique placement and is impossible in any 20 by 22
+rectangle. A six-cycle of binary word choices gives exact counts
+for the smallest triangular hosts.
+
 For the [mod-26 projection](FIBERS.md), deleting 45 cells from
 a word in $x+3y$ is necessary and sufficient to attain a proper
 partial coloring for a suitable word. There are four optimal words
 up to color permutations. Every proper full 21-square differs
-from every such projection in at least 56 cells.
+from every such projection in at least 56 cells. Independently, at
+least [20 of the 26 fibers](RIGID.md) must be nonconstant, and at
+most five fibers can be constant in any given pair of colors.
 
 ## Two matrix families
 

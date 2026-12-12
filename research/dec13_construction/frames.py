@@ -127,17 +127,18 @@ def count():
     print("T22", interior, "interiors", ways, "corners", interior * ways, "total")
 
 
-def exclude(n, k, i, j, width, ends=False):
+def exclude(n, k, i, j, width, ends=False, fixed_sites=None, height=None):
     from pysat.solvers import Glucose4, Minisat22
 
-    nums = {p: 3 * q + 1 for q, p in enumerate(band(n, k))}
+    grid = [p for p in band(n, k) if height is None or p[0] < height]
+    nums = {p: 3 * q + 1 for q, p in enumerate(grid)}
     cnf = []
     for v in nums.values():
         cnf.append([v, v + 1, v + 2])
         cnf.extend([-a, -b] for a, b in combinations(range(v, v + 3), 2))
     for t in triples(nums):
         cnf.extend([-(nums[p] + c) for p in t] for c in range(3))
-    sites = frame(i, j, width)
+    sites = frame(i, j, width) if fixed_sites is None else fixed_sites
     if ends:
         sites = [p for p in sites if sorted(bary(p, i, j))[1] < 4]
         assert width == 2 and len(sites) == 48

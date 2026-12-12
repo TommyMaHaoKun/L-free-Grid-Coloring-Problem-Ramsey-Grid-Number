@@ -38,3 +38,21 @@ To reproduce the last row run the following after the
 [order-14 enumeration](WEIGHTS.md#replay).
 
     python -B nineteen.py
+
+
+## Inside the square of side 18
+
+Every proper three-coloring of the square of side 18 has **at least 20**
+rainbows in each unit copy of $T_{14}$ with origin $(0,0)$, $(5,0)$ or
+$(5,5)$. The [earlier tests](EIGHTEEN.md#inside-a-square-of-side-18)
+give at least 19. At the first two origins independently, test every
+one of the 19,182 oriented words from the last row of the table in the
+full square. No word extends. The [clause checker](INSIDE.md#checking-a-rejection)
+verified 755,930 and 754,282 additions respectively in these runs.
+Reflection $(x,y)\mapsto(17-y,17-x)$ exchanges the first and third
+origins. The result applies at any positive step by restricting to a
+translated, equally spaced square.
+
+After the order-14 enumeration, reproduce the two exclusions with
+
+    python -B inside19.py
