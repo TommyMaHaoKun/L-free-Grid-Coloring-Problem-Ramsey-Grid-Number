@@ -1,0 +1,217 @@
+"""Improve exceptional-copy scores using spare coefficients on rainbow triples.
+
+Both certificate readers call bonus after validating their groups. The signed
+input array contains all lower charges minus all upper charges. This function
+only spends unused upper coefficients. See BONUS.md for the proof.
+"""
+from collections import Counter
+from functools import lru_cache
+from hashlib import sha256
+from itertools import permutations
+import json
+import lzma
+from math import comb
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+FILES = {
+    11: ("../dec13_square/catalogs.json.xz",
+         "60af8c7b79d362a35eaeb3b0494e34bd2820ebc7d3fc23fd5ec8bcd5f72b48d6"),
+    13: ("../dec13_catalog/t13_14.json.xz",
+         "8ee4d4428420e41caaf4ee77c90b8701d0dcd734291888b286ada2f9e1bc3c04"),
+    14: ("../dec13_catalog/t14_19.json.xz",
+         "d1ab0e9633d28ac9eabee475c04ccaebef3884b0e5773b74d0e2da4061df9067"),
+}
+
+
+@lru_cache(None)
+def cells(m):
+    return tuple((x, y, h) for x in range(m-2) for y in range(x+1)
+                 for h in range(1, m-1-x))
+
+
+def rotations(m):
+    # Act on the three base coordinates. Each permutation gives a bijection.
+    base = [(x-y, y, m-2-x-h) for x, y, h in cells(m)]
+    idx = {p: i for i, p in enumerate(base)}
+    assert len(idx) == comb(m, 3)
+    for order in permutations(range(3)):
+        yield [idx[tuple(p[i] for i in order)] for p in base]
+
+
+def marked11(x, y, h):
+    shape = tuple(sorted((x-y, y, 9-x-h)))
+    marks = {1: ((1, 1, 6), (1, 2, 5), (2, 2, 4)),
+             2: ((1, 2, 4), (1, 3, 3)),
+             4: ((0, 2, 3), (1, 1, 3), (1, 2, 2))}
+    return h not in marks or shape in marks[h]
+
+
+def extra_legs(m):
+    if m == 11:
+        for x, y, h in cells(m):
+            yield (int(h == 9), int(h in (7, 8)), int(marked11(x, y, h)))
+    elif m == 13:
+        for x, y, h in cells(m):
+            yield int(h in (2, 4, 10))
+
+
+@lru_cache(None)
+def supports(m):
+    """One bit per oriented word. A triple's mask marks all words it hits."""
+    path, digest = FILES[11 if m == 12 else m]
+    data = (HERE / path).read_bytes()
+    assert sha256(data).hexdigest() == digest
+    words = json.loads(lzma.decompress(data))
+    if m <= 12:
+        words = words["11/6" if m == 11 else "12/9"]
+    assert len(words) == {11: 59401, 12: 16060, 13: 32552, 14: 3714}[m]
+
+    def pos(x, y):
+        return x*(x+1)//2+y
+
+    triples = [(pos(x, y), pos(x+h, y), pos(x+h, y+h)) for x, y, h in cells(m)]
+    extra = list(extra_legs(m))
+    records = []
+    for w in words:
+        hits = [j for j, (a, b, c) in enumerate(triples)
+                if w[a] != w[b] and w[b] != w[c] and w[c] != w[a]]
+        r = len(hits)
+        if m == 11:
+            e, z, p = map(sum, zip(*(extra[j] for j in hits)))
+            scores = {"S": r-e, "H": 2*r-2*e-z, "P": r+p}
+            if scores["S"] > 5 and scores["H"] > 8 and scores["P"] > 6:
+                continue
+        elif m == 13:
+            scores = {"R": r, "C": r+sum(extra[j] for j in hits)}
+        else:
+            scores = {"R": r}
+        records.append((hits, scores))
+
+    width = len(records)
+    buf = [bytearray((width+7)//8) for _ in triples]
+    for i, (hits, _) in enumerate(records):
+        for j in hits:
+            buf[j][i//8] |= 1 << (i % 8)
+    planes = [int.from_bytes(b, "little") for b in buf]
+    masks = [0]*len(triples)
+    for k, perm in enumerate(rotations(m)):
+        for j, source in enumerate(perm):
+            masks[j] |= planes[source] << (width*k)
+    return masks, [scores for _, scores in records]
+
+
+@lru_cache(None)
+def required(m, rule, target, k):
+    """Words requiring a hit to raise the exceptional floor past target."""
+    _, scores = supports(m)
+    cutoff = {"S": 4, "H": 7}.get(rule, 0)
+    if rule == "R":
+        cutoff = {12: 8, 13: 13}.get(m, 0)
+    width = len(scores)
+    buf = bytearray((width+7)//8)
+    for i, row in enumerate(scores):
+        f = row[rule]
+        if f + (k-1 if f <= cutoff else 0) <= target:
+            buf[i//8] |= 1 << (i % 8)
+    bits = int.from_bytes(buf, "little")
+    return sum(bits << (width*i) for i in range(6))
+
+
+def allocations(groups):
+    """Take only the levels covered by the small catalogs."""
+    for m, d, origins, p, high, code, least in groups:
+        if d < 3:
+            continue
+        rule = {
+            (11, 6, 8): ("H", 9),
+            (11, 6, 9): ("S", 6),
+            (11, 7, 4): ("P", 7),
+            (12, 10, 2): ("R", 10),
+            (13, 16, 2): ("R", 15),
+            (13, 18, 3): ("C", 15),
+            (14, 20, 3): ("R", 20),
+        }.get((m, high, code))
+        if rule is None:
+            continue
+        name, end = rule
+        k = len(origins)
+        if m == 14 and least != 17:
+            continue
+        aligned = False
+        if m == 14:
+            pts = set(map(tuple, origins))
+            aligned = any((x+a, y+b) in pts for x, y in pts
+                          for a, b in ((d, 0), (0, d), (d, d)))
+        for level in range(least, end):
+            # An aligned pair of 19s acts as one exceptionally low score of 18.
+            target = 19 if aligned and level == 18 else level
+            words = required(m, name, target, k)
+            yield m, d, origins, p, words
+
+
+def cover(n, slack, m, d, x, y, need, cost):
+    """Choose a cover at one origin. Tentative charges go into cost."""
+    offers = []
+    masks, _ = supports(m)
+    for j, (a, b, h) in enumerate(cells(m)):
+        u, v, t = x+d*a, y+d*b, h*d
+        i = (t*n+u)*n+v
+        r = (t*n+n-1-t-v)*n+n-1-t-u
+        cap = min(slack[i], slack[r]) // (2 if i == r else 1)
+        if cap:
+            offers.append((-cap, j, i, r))
+
+    missing = need
+    chosen = []
+    for _, j, i, r in sorted(offers):
+        rest = missing & ~masks[j]
+        if rest != missing:
+            chosen.append((j, i, r, missing))
+            missing = rest
+            if not missing:
+                break
+    if missing:
+        return False
+
+    # Remove redundant offers and verify the cover actually charged.
+    missing = need
+    for j, i, r, earlier in reversed(chosen):
+        if missing & earlier:
+            cost[i] += 1
+            cost[r] += 1
+            missing &= ~masks[j]
+    assert missing == 0
+    return True
+
+
+def bonus(n, charged, groups):
+    """Return an integer increment, spending each available coefficient once."""
+    if not __debug__:
+        raise RuntimeError("Run without -O")
+    slack = [0]*(n*n*n)
+    for h in range(1, n):
+        for x in range(n-h):
+            for y in range(n-h):
+                z = charged[h][y][x] if isinstance(charged, dict) else charged[h, x, y]
+                slack[(h*n+x)*n+y] = max(0, -int(z))
+
+    def priority(task):
+        _, _, origins, price, need = task
+        return need.bit_count()*len(origins), -price
+
+    total = 0
+    for m, d, origins, p, need in sorted(allocations(groups), key=priority):
+        if not need:
+            total += 2*p
+            continue
+        cost = Counter()
+        if not all(cover(n, slack, m, d, x, y, need, cost) for x, y in origins):
+            continue
+        amount = min(p, min(slack[i]//v for i, v in cost.items()))
+        if amount:
+            for i, v in cost.items():
+                slack[i] -= v*amount
+                assert slack[i] >= 0
+            total += 2*amount
+    return total

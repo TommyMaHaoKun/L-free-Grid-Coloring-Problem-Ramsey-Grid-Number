@@ -20,7 +20,7 @@ Research-checkpoint improvements must be read with their explicit dependencies.
 Each statement retains the hypotheses in its linked theorem. Consult the
 proof before applying a result to a different source or domain.
 
-- The verified research intervals are $21 \le R_3(\mathcal L) \le 107$ and $39 \le R_4(\mathcal L) \le 21{,}651{,}748$. The four-color upper bound applies to the entire square. [Four-color proof and two verifiers](research/dec13_intervals/LAGS.md) · [Three-color proof and two verifiers](research/dec13_square/README.md) · [Publication ledger](research/dec04_frontier/PUBLICATION_LEDGER.md)
+- The verified research intervals are $21 \le R_3(\mathcal L) \le 106$ and $39 \le R_4(\mathcal L) \le 21{,}651{,}748$. The four-color upper bound applies to the entire square. [Four-color proof and two verifiers](research/dec13_intervals/LAGS.md) · [Three-color proof and two verifiers](research/dec13_square/README.md) · [Publication ledger](research/dec04_frontier/PUBLICATION_LEDGER.md)
 
 - [Corner theorem](research/dec13_construction/CORNERS.md). Every proper coloring of the 413 cells with $y-x<14$ in the 21-square extends to the whole square. The same recurrence counts all proper squares through side eight.
 - [Joint upper bound](research/dec13_boundary/README.md). Three overlapping triangles cannot all attain their separate rainbow caps at orders 103, 106, 109, 112 and 115.

@@ -35,11 +35,11 @@ $$U_m=\binom m3-3\sum_{k=1}^{m-1} B(k)
 ## The lower bounds on one triangle
 
 Write $R_m$ for its rainbow count. At any step the basic guarantees
-for $m=10,11,12,13,14,15$ are $1,3,6,11,17,19$ respectively.
+for $m=10,11,12,13,14,15$ are $1,3,6,11,17,20$ respectively.
 For orders 10 to 13 use the [earlier finite inputs](SIDE135.md#local-results-used)
 and [small supports at order 10](../dec04_t10_profiles/HANDOFF.md).
 At order 14 use the [sharp minimum](../dec13_catalog/MINIMUM.md).
-At order 15 use the [two sharp extension costs](../dec13_catalog/EIGHTEEN.md).
+At order 15 use the [three sharp extension costs](../dec13_catalog/NINETEEN.md).
 
 At order 14 write $N_h$ for the number of rainbow triples of local leg
 $h$. The [weighted order-14 tests](../dec13_catalog/WEIGHTS.md) prove
@@ -73,9 +73,9 @@ The following stronger counts apply separately at each origin.
   $R_{13}+2N_1\ge18$ under the same hypotheses. In either case
   multiply by $\min_e w_e/v_e$ and round up, where $v$ is the
   vector of coefficients in the chosen inequality.
-* Order 14 has at least 19 when $\max(i,j)+17d<n$, when
+* Order 14 has at least 20 when $\max(i,j)+17d<n$, when
   $\min(i,j)\ge5d$, or when $i\ge5d$ and $j+17d<n$.
-  These cases follow from the [two anchored exclusions](../dec13_catalog/EIGHTEEN.md).
+  These cases follow from the [anchored exclusions through 19](../dec13_catalog/NINETEEN.md#inside-the-square-of-side-18).
 
 For a vector of nonnegative integer weights $w$, a count of at least
 $r$ gives a weighted score at least the sum of the $r$ smallest entries.
@@ -89,6 +89,37 @@ and the cheapest $\max(r,1+\text{cutoff})$ entries. Every directed
 triple in barycentric coordinates consists of a common base with one
 positive step added to each coordinate in turn, so all six coordinate
 permutations of every representative are tested.
+
+For weights that depend only on the sorted base coordinates
+$(x-y,y,m-2-x-h)$, the cost is the same on all six images. We
+can therefore also use the larger lists at order
+[12 through ten](../dec13_catalog/t12_10.json.xz),
+[13 through fifteen](../dec13_catalog/ATTAINMENT.md) and
+[14 through nineteen](../dec13_catalog/WEIGHTS.md). For a list with
+cutoff $s$ take the minimum over representatives meeting the count
+floor and $(s+1)\min_e w_e$.
+
+**Weighted single copies.** In either order 14 or 15 put
+$A=N_2+N_4+N_6$, $B=A+N_{10}$ and $P=N_2+N_4$. In order 14 the
+[weighted tests](../dec13_catalog/WEIGHTS.md) give
+$R+B\ge22$, $R+B+P\ge24$ and $R+2B+P\ge25$.
+Moreover write $Q_\lambda=R+\lambda B$, with
+$h_\lambda=23,25,26,27$ respectively for $\lambda=1,2,3,4$.
+Every exception to $Q_\lambda\ge h_\lambda$ is in the union of
+the two lists through $Q_1=22$ and $Q_4=26$. Indeed for $B\ge2$
+use $Q_1\ge23$ outside the union, and for $B\le1$ use $Q_4\ge27$.
+Price these exceptional words explicitly in every orientation.
+On the complement, if the chosen coefficient vector is $v$, a
+valid price is $\lceil h_\lambda\min_e(w_e/v_e)\rceil$.
+
+* At even step there are no exceptions by the
+  [half-step proof](../dec13_rainbows/HALF.md).
+* At any step the exceptions for $\lambda=1$ are excluded when
+  $\max(i\bmod d,j\bmod d)+17d<n$ or $i\ge4d$ and $j+16d<n$,
+  by the [placement tests](../dec13_catalog/PLACEMENTS.md).
+* In order 15 the [parity tests](../dec13_catalog/PARITY.md)
+  give $R+A\ge25$, $R+2A\ge27$, $R+2B\ge28$, and consequently
+  $R+B\ge25$.
 
 The [extension table](SIDE124.md) gives further inequalities for
 $R=R_{14}$ and every translated unit-step subtriangle in local coordinates.
@@ -105,7 +136,7 @@ These remain valid with $R=R_{15}$, since any indicated subtriangle
 lies in an order-14 subtriangle. Indeed the nonnegative margins of the
 inner copy sum to $15-s>0$ for order $s<14$, so decrease a positive
 margin by one to enclose it. Additionally $R_{15}+8R_{14}\ge162$ and
-$2R_{15}+7R_{14}\ge171$ for each order-14 subtriangle. One can sum any such
+$2R_{15}+7R_{14}\ge171$, as well as $R_{15}+2R_{14}\ge60$, for each order-14 subtriangle. One can sum any such
 inequality over all positions of the same inner order. If the
 result is $v\cdot r\ge k$, with $v$ positive, then
 $w\cdot r\ge\lceil k\min_e(w_e/v_e)\rceil$ by integrality.
@@ -191,11 +222,47 @@ exceptional copy contributes at least fourteen. In either case the
 ordinary bound with last term $b$ remains valid. The earlier flag 1
 uses the split at twelve and replaces fourteen by thirteen.
 
+### Further group flags
+
+Flag 3 uses three additional pair bounds.
+
+* At order 12 with $q=11$, use $W=R+N_3+N_4+N_5+N_6+N_9$.
+  Its individual floor is at least $\max(7,r_a)$ and at most
+  one score is below eleven by the
+  [weighted pair test](../dec13_rainbows/EXTENSIONS.md#giving-extra-weight-to-steps-three-through-six).
+* At order 13 with $q=18$, use $W=R+N_2+N_4+N_{10}$.
+  Its individual floor is at least $\max(14,r_a)$ and at most one
+  score is below eighteen by the [weighted order-13 test](../dec13_rainbows/WEIGHTED13.md).
+* At order 14 with $q=20$ use the ordinary count at span at most
+  $8d$. The individual floors in this proof are 17 and 20. If any
+  floor is 17, use $20(t-1)+17$ by the wide pair bound. If all are
+  at least 20, use $20t$ directly.
+
+Flag 4 with $q=6$ at order 11 retains its earlier meaning.
+The additional flag 4 cases are as follows.
+
+* At order 11 with $q=7$ use the [position-dependent score](../dec13_rainbows/EXTENSIONS.md#a-position-dependent-score-at-order-11).
+  Give each rainbow unit weight plus one if marked. With the
+  sorted base written as three digits, the marks are shapes
+  $116,125,224$ at leg one, $124,133$ at leg two and $023,113,122$
+  at leg four. Mark all triples of the other leg lengths.
+  Every score is at least four, and at most one is below seven.
+* At order 14 with $q=h_\lambda$ use $Q_\lambda$.
+  For $\lambda=1,2,3,4$ respectively use individual floors
+  $22,24,25,25$ and spans at most $10d,8d,d-1,d-1$.
+  The [weighted line theorem](../dec13_rainbows/WIDE.md) gives at most
+  one exception to the high threshold. If every copy has the full
+  single-copy guarantee, the last term may be set to $q$ itself.
+
+All order-11 through order-13 cases here require span less than $d$.
+For each of the pair exclusions with at most one exception, the total
+guarantee is $q(t-1)$ plus the least individual floor capped at $q$.
+
 ## Integer certificate
 
 The compressed JSON stores the side $n$, single terms, weight vectors,
-upper placements, and groups. Earlier files without a final array have
-no groups. Initialize $J=C=0$ and $A_e=0$ for every physical triple.
+upper placements, groups and an optional final integer giving the
+additional score from marks. Older files may also omit the groups. Initialize $J=C=0$ and $A_e=0$ for every physical triple.
 
 1. A single term $[m,d,i,j,b,p,u,r]$ uses weight vector $u$ (zero-based
    index) with certified lower score $b$ and valid count floor $r$.
@@ -209,6 +276,13 @@ no groups. Initialize $J=C=0$ and $A_e=0$ for every physical triple.
    implicit reflection on upper placements.
 
 All multiplicities are added, including overlaps and fixed points.
+For selected groups raise the exceptional floor by adding
+position-dependent marks using the [shared allowance rule](../dec13_rainbows/BONUS.md).
+Both readers call the same [cover checker](../dec13_rainbows/bonus.py).
+It charges both orientations and all repeated occurrences against a
+single allowance $\max(0,-A_e)$ per physical triple. Its returned
+increment is included in $J$. Each such charge leaves the sum of
+positive coefficients unchanged.
 The lower terms are bounded above by their actual price sums and
 the upper terms bound those same sums after subtracting the residual.
 Consequently

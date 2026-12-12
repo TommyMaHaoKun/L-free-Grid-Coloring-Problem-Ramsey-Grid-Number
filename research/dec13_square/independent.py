@@ -15,6 +15,10 @@ def read(name):
     raw = (HERE/name).read_bytes()
     if name=="../dec13_catalog/t14_17.json.xz":
         assert sha256(raw).hexdigest()=="e5f5153b42860baca9fde17aaca269db9c90183a4eb9c11d6935841fab273e18"
+    if name=="../dec13_catalog/t14_cost22.json.xz":
+        assert sha256(raw).hexdigest()=="9a49686f9b17e40b002a0d1342389e428b64fe4d906e0dc68a33b61006b33bff"
+    if name=="../dec13_catalog/t14_cost26.json.xz":
+        assert sha256(raw).hexdigest()=="d2b46e88ae5312dae0b028db2a7392d6942e3e729c28c2a0d937418a330d14e5"
     if name=="catalogs.json.xz":
         assert sha256(raw).hexdigest()=="60af8c7b79d362a35eaeb3b0494e34bd2820ebc7d3fc23fd5ec8bcd5f72b48d6"
     return json.loads(lzma.decompress(raw))
@@ -32,7 +36,7 @@ def triples(m):
 
 
 @lru_cache(None)
-def supports(m):
+def supports(m,weighted=False):
     cut = {11:6,12:9,13:12,14:17}[m]
     coords = sorted([(a,b,m-2-a-b) for a in range(m-1)
                      for b in range(m-1-a)],key=lambda t:(-t[2],t[1]))
@@ -46,6 +50,10 @@ def supports(m):
              for p in permutations(range(3))]
     seen = set()
     words = read("../dec13_catalog/t14_17.json.xz") if m==14 else read("catalogs.json.xz")[f"{m}/{cut}"]
+    if weighted:
+        assert m==14
+        words = read("../dec13_catalog/t14_cost22.json.xz")+read("../dec13_catalog/t14_cost26.json.xz")
+        assert len(words)==826
     for word in words:
         rainbow = []
         for z,(i,j,k) in enumerate(edges):
@@ -53,7 +61,7 @@ def supports(m):
             assert not a==b==c
             if a!=b and b!=c and c!=a:
                 rainbow.append(z)
-        assert len(rainbow)<=cut
+        assert len(rainbow)<=(26 if weighted else cut)
         for perm in perms:
             seen.add(tuple(sorted(perm[z] for z in rainbow)))
     return [list(c) for c in seen]
@@ -66,8 +74,8 @@ def extension_vectors(m):
            13:[(11,19),(12,17),(13,17),(14,17)]}
     for_size = {11:[(1,1),(2,3),(2,1)],12:[(1,1),(2,1)],13:[(1,2),(2,1)]}
     if m==15:
-        tab[14] = [(17,26),(18,24),(19,19)]
-        for_size[14] = [(1,8),(2,7)]
+        tab[14] = [(17,26),(18,24),(19,24),(20,20)]
+        for_size[14] = [(1,8),(2,7),(1,2)]
     pool = []
     for s in tab:
         for p,q in for_size[s]:
@@ -83,7 +91,57 @@ def extension_vectors(m):
     return pool
 
 
-def implied(m,w,b,r):
+# Additional canonical classes used only with weights invariant under
+# permutations of the three coordinates.
+DEEP = {
+    12:(10,296559,"72d5e3c38c55ebf3c2a454280f68088d64a08c86aa5ea7e28d25c513c66733be"),
+    13:(15,277741,"c4aebb9ddc59eb448ba85d23d5070507e04385c87854594620d8db8d8fdd33eb"),
+    14:(19,3714,"d1ab0e9633d28ac9eabee475c04ccaebef3884b0e5773b74d0e2da4061df9067"),
+}
+
+
+def deeper(m):
+    cut,count,digest = DEEP[m]
+    raw = (HERE.parent/"dec13_catalog"/f"t{m}_{cut}.json.xz").read_bytes()
+    assert sha256(raw).hexdigest()==digest
+    words = json.loads(lzma.decompress(raw))
+    assert len(words)==count
+    return words
+
+
+@lru_cache(None)
+def shape_sets(m):
+    """Keep the multiset of sorted base triples of every representative."""
+    rank = {key:i for i,key in enumerate(sorted({tuple(sorted(p)) for p in triples(m)}))}
+    links = []
+    for u in range(m-2):
+        for v in range(u+1):
+            for h in range(1,m-1-u):
+                i = u*(u+1)//2+v
+                j = (u+h)*(u+h+1)//2+v
+                links.append((i,j,j+h,rank[tuple(sorted((u-v,v,m-2-u-h)))]))
+    data = set()
+    for word in deeper(m):
+        row = bytes(sorted(x for i,j,k,x in links
+                           if word[i]!=word[j] and word[k]!=word[i] and word[j]!=word[k]))
+        assert len(row)<=DEEP[m][0]
+        data.add(row)
+    return data
+
+
+def by_shape(m,w,b,r):
+    if (DEEP[m][0]+1)*min(w)<b:
+        return False
+    price = {}
+    for pos,v in zip(triples(m),w):
+        key = tuple(sorted(pos))
+        if price.setdefault(key,v)!=v:
+            return False
+    weights = [price[key] for key in sorted(price)]
+    return all(len(s)<r or sum(weights[i] for i in s)>=b for s in shape_sets(m))
+
+
+def implied(m,w,b,r,level=0):
     ascending = sorted(w)
     if sum(ascending[:r])>=b:
         return True
@@ -91,22 +149,39 @@ def implied(m,w,b,r):
         one,two = json.loads((HERE.parent/"dec04_t10_profiles/supports.json").read_text())
         return (sum(ascending[:3])>=b and all(w[i]>=b for i,j,k in one)
                 and all(w[i]+w[j]>=b for i,j,k in two))
-    if m==13 and r==16:
+    if m==13 and r>=16:
         return all(18*z>(b-1)*(2 if a+c+t==10 else 1)
                    for z,(a,c,t) in zip(w,triples(m)))
     if m==14:
         legs = [12-sum(key) for key in triples(14)]
         for q,cost in ((20,{2:2}), (60,{2:5,4:5}),
-                       (21,{2:2,4:2})):
+                       (21,{2:2,4:2}), (22,{2:2,4:2,6:2,10:2})):
             other = 3 if q==60 else 1
             if all(q*z>(b-1)*cost.get(h,other) for h,z in zip(legs,w)):
+                return True
+        for lam,score in [(1,24),(2,25)]:
+            if all(z*score>(b-1)*(1+lam*(h in (2,4,6,10))+(h in (2,4)))
+                   for z,h in zip(w,legs)):
+                return True
+        for lam,score in [(1,23),(2,25),(3,26),(4,27)]:
+            if not all(z*score>(b-1)*(1+lam*(h in (2,4,6,10))) for z,h in zip(w,legs)):
+                continue
+            if level>=lam or all(sum(w[i] for i in row)>=b
+                for row in supports(14,True)
+                if len(row)+lam*sum(legs[i] in (2,4,6,10) for i in row)<score):
                 return True
     if m>=14:
         if any(all(z*k>(b-1)*p for z,p in zip(w,vec))
                for k,vec in extension_vectors(m)):
             return True
         if m==15:
+            for score,price in ((25,{2:2,4:2,6:2}), (25,{2:2,4:2,6:2,10:2}), (27,{2:3,4:3,6:3}), (28,{2:3,4:3,6:3,10:3})):
+                if all(score*z>(b-1)*price.get(13-sum(key),1)
+                       for key,z in zip(triples(15),w)):
+                    return True
             return False
+    if m in DEEP and by_shape(m,w,b,r):
+        return True
     cutoff = {11:6,12:9,13:12,14:17}[m]
     if sum(ascending[:cutoff+1])<b:
         return False
@@ -115,7 +190,7 @@ def implied(m,w,b,r):
 
 def check(name):
     n,rows,patterns,caps,*tail = read(name)
-    assert len(tail)<=1
+    assert len(tail)<=2
     groups = tail[0] if tail else []
     # planes are stored by step, then y, then x.
     planes = {h:[[0]*(n-h) for _ in range(n-h)] for h in range(1,n)}
@@ -124,9 +199,9 @@ def check(name):
     for m,d,x,y,b,p,j,r in rows:
         assert all(type(a) is int for a in (m,d,x,y,b,p,j,r))
         assert p>0 and d>0 and min(x,y)>=0 and max(x,y)+(m-2)*d<n
-        allowed = {10:1,11:3,12:6,13:11,14:17,15:19}[m]
+        allowed = {10:1,11:3,12:6,13:11,14:17,15:20}[m]
         if m==14 and (max(x,y)+17*d<n or min(x,y)>=5*d or (x>=5*d and y+17*d<n)):
-            allowed = 19
+            allowed = 20
         if m==12 and d%2==0:
             allowed = 7
         if m==12 and x-7*d>=0 and y+17*d<n:
@@ -143,20 +218,36 @@ def check(name):
             allowed = 16
         assert 0<r<=allowed
         w = patterns[j]
-        if (j,m,r,b) not in proved:
+        level = 0
+        if m==14:
+            if (x%d+17*d<n and y%d+17*d<n) or (x-4*d>=0 and y+16*d<n):
+                level = 1
+            if d%2==0:
+                level = 4
+        if (j,m,r,b,level) not in proved:
             assert len(w)==len(triples(m)) and all(type(k) is int and k>=0 for k in w)
-            assert implied(m,w,b,r)
-            proved.add((j,m,r,b))
+            assert implied(m,w,b,r,level)
+            proved.add((j,m,r,b,level))
         lower += 2*b*p
         for (a,t,c),z in zip(triples(m),w):
             h = (m-2-a-t-c)*d
             u,v = x+(a+t)*d,y+t*d
             planes[h][v][u] += z*p
             planes[h][n-1-u-h][n-1-v-h] += z*p
+    priced_groups = []
     for m,d,origins,p,h,*opt in groups:
         minimum,normal = 0,1
         discount = {}
-        if m==11 and opt:
+        if m==11 and h==7 and opt==[4]:
+            minimum = 4
+        elif m==14 and opt==[4]:
+            minimum = {23:22,25:24,26:25,27:25}[h]
+            extra = {23:1,25:2,26:3,27:4}[h]
+            if (extra<=4 and d%2==0) or (extra==1 and all(
+                    (max(x%d,y%d)+17*d<n or x>=4*d and y+16*d<n) for x,y in origins)):
+                minimum = h
+            discount = {v:-extra for v in (2,4,6,10)}
+        elif m==11 and opt:
             assert h==6 and len(opt)==1
             minimum,normal,discount = {
                 1:(3,1,{9:1}), 2:(16,6,{9:3,8:2,7:1}),
@@ -168,12 +259,20 @@ def check(name):
                 minimum = min(8,4+len(origins))
             if opt[0]==9:
                 minimum = min(5,2+len(origins))
+        elif opt==[3]:
+            assert (m,h) in ((12,11),(13,18),(14,20))
+            if m==12:
+                discount = {3:-1,4:-1,5:-1,6:-1,9:-1}
+            elif m==13:
+                discount = {2:-1,4:-1,10:-1}
         else:
             assert (not opt or (m==12 and opt in ([1],[2]) and h==10)
                     or (m==13 and opt in ([1],[2]) and h==16))
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
-        assert h in range(1,{11:6,12:10,13:16,14:20}[m]+1)
+        assert h in range(1,{11:6,12:10,13:16,14:20}[m]+1) or opt in ([3],[4])
         assert len(origins)>=2
+        assert (len({i for i,j in origins})==1 or len({j for i,j in origins})==1
+                or len({i-j for i,j in origins})==1)
         least = h-1 if m==13 and not opt else h
         for ix,(x,y) in enumerate(origins):
             assert type(x) is int and type(y) is int
@@ -183,8 +282,8 @@ def check(name):
                 assert not a or not b or a==b
                 limit = d-1
                 if m==14:
-                    limit = {20:8*d,19:9*d}.get(h,10*d)
-                    if max(abs(a),abs(b))>=d:
+                    limit = {20:8*d,19:9*d,25:8*d,26:d-1,27:d-1}.get(h,10*d)
+                    if not opt and max(abs(a),abs(b))>=d:
                         least = min(least,18)
                 assert 0<max(abs(a),abs(b))<=limit
             r = {11:3,12:6,13:11,14:17}[m]
@@ -198,20 +297,28 @@ def check(name):
                 r = {11:6,12:10,13:15}[m]
             if m==14 and (min(x,y)>=5*d or (x+17*d<n and y+17*d<n)
                           or (y+17*d<n and x>=5*d)):
-                r = 19 if h==20 else 18
+                r = 20 if opt else (19 if h==20 else 18)
             if m==13 and opt and (max(x,y)+18*d<n or min(x,y)>=7*d or (x>=7*d and y+18*d<n)):
                 r = 16
             least = min(least,r)
             for a,t,c in triples(m):
                 leg = m-2-a-t-c
                 price = p*(normal-discount.get(leg,0))
+                if m==11 and h==7:
+                    code = int("".join(map(str,sorted((a,t,c)))))
+                    mark = {1:(116,125,224),2:(124,133),4:(23,113,122)}
+                    if leg not in mark or code in mark[leg]:
+                        price += p
                 z = d*leg
                 u,v = x+d*(a+t),y+d*t
                 planes[z][v][u] += price
                 planes[z][n-1-u-z][n-1-v-z] += price
-        if m in (12,13) and opt:
+        if opt==[3] and m in (12,13):
+            least = max(least,{12:7,13:14}[m])
+        elif m in (12,13) and opt:
             cutoff = (8 if opt==[1] else 9) if m==12 else (13 if opt==[1] else 14)
             least = max(least,min(cutoff,least+len(origins)-1))
+        priced_groups.append((m,d,origins,p,h,opt[0] if opt else 0,minimum or least))
         lower += 2*p*(normal*h*(len(origins)-1)+(minimum or least))
     for d,x,y,m,p in caps:
         assert all(type(t) is int for t in (m,d,x,y,p))
@@ -222,6 +329,13 @@ def check(name):
             for t in range(m-1-h):
                 for a in range(m-1-h-t):
                     plane[y+t*d][x+(a+t)*d] -= p
+    if len(tail)==2:
+        sys.path.insert(0,str(HERE.parent/"dec13_rainbows"))
+        from bonus import bonus
+        extra = bonus(n,planes,priced_groups)
+        print("additional lower score",extra)
+        lower += extra
+        assert type(tail[1]) is int and tail[1]==extra
     residual = sum(v for plane in planes.values() for row in plane for v in row if v>0)
     upper = cost+residual
     print(n,lower,cost,residual,upper,lower-upper)
@@ -231,4 +345,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side107.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side106.json.xz")

@@ -1,11 +1,11 @@
-# Every three-coloring of a 107-square contains a directed L
+# Every three-coloring of a 106-square contains a directed L
 
-**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,106\}^2$
+**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,105\}^2$
 with at most three colors there exist $x,y$ and $h>0$ for which
 $(x,y),(x+h,y),(x+h,y+h)$ have the same color. With the existing
 proper 20-square this gives
 
-$$21\le R_3(\mathcal L)\le107.$$
+$$21\le R_3(\mathcal L)\le106.$$
 
 The proof applies to the full square. It does not assume a rank bound,
 a repeating pattern or any of the open hypotheses for strict sources.
@@ -22,32 +22,34 @@ $$
 
 Here $C$ is the total cost of upper bounds from equal-pair counts on
 lines, $A_e$ is the net price on each physical triple and $r_e$ its
-rainbow indicator. Two exact replays of the [integer witness](side107.json.xz)
+rainbow indicator. Two exact replays of the [integer witness](side106.json.xz)
 give the following values.
 
 | Quantity | Value |
 |---|---:|
-| Lower score $J$ | 87,773,087,133,259,724 |
-| Cap cost $C$ | 87,509,146,763,229,184 |
-| Sum of 87,644 positive residuals | 235,716,106,978,948 |
-| Upper score $V$ | 87,744,862,870,208,132 |
-| Contradiction $J-V$ | **28,224,263,051,592** |
+| Lower score $J$ | 86,106,026,495,728,324 |
+| Cap cost $C$ | 85,895,846,236,385,280 |
+| Sum of 88,626 positive residuals | 194,103,504,915,184 |
+| Upper score $V$ | 86,089,949,741,300,464 |
+| Contradiction $J-V$ | **16,076,754,427,860** |
 
-The certificate uses 13,792 single placements, each with its reflection,
-4,833 reflected groups and 132 upper caps. The weighted counts
-at order 14 use the fact that every triangle with exactly 20
-rainbows has a rainbow with leg two or four. The order-13 terms
-use the corresponding count of unit legs inside a 19-square.
-For a group of copies at order 13, if one has at most thirteen
-rainbows then every other copy has at least seventeen.
+The certificate uses 16,647 single placements, each with its reflection,
+3,239 reflected groups and 130 upper caps. The lower score includes
+**138,423,238,943,318** from [additional marks](../dec13_rainbows/BONUS.md).
+The group inequalities restrict the possible low scores. For each
+exceptional case the certificate uses triples with unused upper
+coefficients to raise the guarantee. Accounting for the original and
+reflected occurrences together keeps the sum of positive residuals
+unchanged.
 
 ## Reproduction
 
 From the repository root run either global computation with Python 3.11.
 The first uses NumPy. The second uses only the standard library.
+The two global calculations share the [mark checker](../dec13_rainbows/bonus.py).
 
-    python -B research/dec13_square/verify.py side107.json.xz
-    python -B research/dec13_square/independent.py side107.json.xz
+    python -B research/dec13_square/verify.py side106.json.xz
+    python -B research/dec13_square/independent.py side106.json.xz
 
 For a full local replay, use the following guides. These include the
 computational arguments establishing the input inequalities.
@@ -72,8 +74,18 @@ computational arguments establishing the input inequalities.
    and [the wide pair tests](../dec13_rainbows/WIDE.md).
 8. [Asymmetric tests](../dec13_rainbows/EXTENSIONS.md) at orders 11
    to 13. The split points for orders 12 and 13 are eight and thirteen.
+9. [Weighted order-12 and positional order-11 tests](../dec13_rainbows/EXTENSIONS.md)
+   and the [weighted order-13 groups](../dec13_rainbows/WEIGHTED13.md).
+10. [Order 14 in the square of side 18](../dec13_catalog/NINETEEN.md),
+    [weighted placements](../dec13_catalog/PLACEMENTS.md),
+    [even steps](../dec13_rainbows/HALF.md) and
+    [weighted groups](../dec13_rainbows/WIDE.md).
+11. [Parity tests at order 15](../dec13_catalog/PARITY.md) and
+    [weighted extension costs](../dec13_catalog/EXTENSION_COSTS.md).
+12. [Additional marks on exceptional copies](../dec13_rainbows/BONUS.md),
+    including the [coverage check at score eight](../dec13_rainbows/FRINGE.md#coverage-at-score-eight).
 
-The [side-108 proof](SIDE108.md) uses the previous weights.
+The [side-107 proof](SIDE107.md) uses the earlier group bounds.
 The [side-114 proof](SIDE114.md) uses the ordinary and outermost-triple
 counts. The [side-120 proof](SIDE120.md) uses the order-13 pair exclusion
 through 14 and the earlier individual bounds.
