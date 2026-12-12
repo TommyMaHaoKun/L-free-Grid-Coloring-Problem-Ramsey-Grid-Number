@@ -159,6 +159,29 @@ correction of $-2$. This is a bound for the group as a whole.
 With flag 1 the same argument [omits leg seven](../dec13_rainbows/OUTER9.md)
 from every order-nine score.
 
+**Only legs one through six.** At orders 10 and 11 let $S_m$
+count these short rainbows. The [lists at the minima](../dec13_construction/SHORT.md)
+give $S_{10}\ge1$ and $S_{11}\ge2$. At order 10 let $A$ count
+rainbows at the 30 triples in the seven keys of that table.
+At order 11 let $H$ count the nine triples with leg two and sorted
+base $(1,2,4)$ or $(2,2,3)$ that are rainbow. We have
+$S_{10}+A\ge2$ and $S_{11}+H\ge3$. For single copies with
+nonnegative weights, scale a bound by the minimum price divided
+by its coefficient over the triples with positive coefficient
+and round the resulting lower bound up.
+
+Flag 10 counts $S_m$ on lines of span less than $d$. At order 11
+the total is at least $3t-1$ since at most one placement attains
+the minimum. At order 10 the [separation theorem](../dec13_construction/PAIR10.md)
+forces any two minimizing placements to be at distance $d/2$, and
+therefore permits at most two. Use $2t-1$ if the line has no such
+pair of positions, or if $n\ge10d$. In the latter case, if $d$ is
+even, the two copies at distance $d/2$ lie in a common 20-square
+of step $d/2$. Indeed both coordinate residue classes have at
+least 20 sites and the two copies together use at most 18 consecutive
+positions on each axis of that lattice. The midpoint exclusions
+apply in all directions. In the remaining cases use $2t-2$.
+
 For orders 11 through 14 use respective thresholds
 $q=6,10,16,19$. Require span less than $d$ for orders 11 through 13,
 and span at most $9d$ for order 14. At order 14 the weaker threshold
@@ -321,8 +344,7 @@ Both readers call the same [cover checker](../dec13_rainbows/bonus.py).
 It charges both orientations and all repeated occurrences against a
 single allowance $\max(0,-A_e)$ per physical triple. Its returned
 increment is included in $J$. Each such charge leaves the sum of
-positive coefficients unchanged. The side-104 and side-105 certificates use the unmarked
-version.
+positive coefficients unchanged. The certificates for sides 102, 104 and 105 use the unmarked version.
 The lower terms are bounded above by their actual price sums and
 the upper terms bound those same sums after subtracting the residual.
 Consequently

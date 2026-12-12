@@ -212,12 +212,31 @@ def deep_floor(m,w,r):
     return best
 
 
+
+@lru_cache(None)
+def short_weights(m):
+    x,y,h = geometry(m)
+    sites = {10:{1:{124,133,223},2:{123},3:{5},4:{13,112}},
+             11:{2:{124,223}}}[m]
+    near = np.array([int("".join(map(str,sorted(t)))) in sites.get(k,())
+                     for t,k in zip(zip(x-y,y,m-2-x-h),h)])
+    assert near.sum()==(30 if m==10 else 9)
+    return (h<=6).astype(np.int64)+near
+
+
+def short_score(m,w):
+    a = short_weights(m)
+    v = a>0
+    return max(int(w[v].min())*(m-9),
+               int(((w[v]*(m-8)+a[v]-1)//a[v]).min()))
+
+
 def floor(m,r,w,level14=0):
     ordered = sorted(map(int,w))
     if m==10:
         one,two = json.loads((HERE.parent/"dec04_t10_profiles/supports.json").read_text())
-        return min(min(int(w[i]) for i,j,k in one),min(int(w[i]+w[j]) for i,j,k in two),
-                   sum(ordered[:3]))
+        return max(short_score(m,w),min(min(int(w[i]) for i,j,k in one),min(int(w[i]+w[j]) for i,j,k in two),
+                   sum(ordered[:3])))
     best = sum(ordered[:r])
     if m==13 and r>=16:
         multiplier = 1+(geometry(13)[2]==1)
@@ -232,6 +251,8 @@ def floor(m,r,w,level14=0):
                 best = min(best,int(w[ids].sum(axis=1).min()))
         if m in DEEP and (DEEP[m][0]+1)*ordered[0]>best:
             best = max(best,deep_floor(m,w,r))
+        if m==11:
+            return max(best,short_score(m,w))
         if m<14:
             return best
     if ordered[0]!=ordered[-1]:
@@ -304,21 +325,24 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
         charged[H,n-1-Y-H,n-1-X-H] += p*w
     priced_groups = []
     for m,d,origins,p,high,*tail in groups:
-        assert tail in ([],[1],[2],[3],[4],[5],[6],[7],[8],[9])
+        assert tail in ([],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10])
         code = tail[0] if tail else 0
         extra21 = (m,high,code)==(14,20,6)
         if extra21:
             code = 3
-        if m==9:
+        short = (m,high,code) in ((10,2,10),(11,3,10))
+        if short:
+            pass
+        elif m==9:
             assert high==1 and code in (0,1) and len(origins)>3
         elif code==4 and (m,high) in ((11,7),(14,23),(14,25),(14,26),(14,27)):
             pass
         elif code==3 and m!=11:
             assert (m,high) in ((12,11),(13,18),(14,20))
         elif code:
-            assert (m==11 and high==6) or (m==12 and high==10 and code in (1,2,5)) or (m==13 and high==16 and code in (1,2))
+            assert (m==11 and high==6 and code<=9) or (m==12 and high==10 and code in (1,2,5)) or (m==13 and high==16 and code in (1,2))
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
-        assert m==9 or BASE[m]<high<={11:6,12:10,13:16,14:20}[m] or (m in (12,13) and code==3) or (code==4 and high in (7,23,25,26,27))
+        assert short or m==9 or BASE[m]<high<={11:6,12:10,13:16,14:20}[m] or (m in (12,13) and code==3) or (code==4 and high in (7,23,25,26,27))
         assert len(origins)==len(set(map(tuple,origins)))>=2
         assert all(type(i) is int and type(j) is int and 0<=min(i,j)
                    and max(i,j)+d*(m-2)<n for i,j in origins)
@@ -343,7 +367,13 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
         x,y,h = geometry(m)
         weight = 1
         scale = 1
-        if m==9 and code==1:
+        if short:
+            least = m-9
+            points = a if len(set(a))>1 else b
+            if m==10 and n<10*d and any(2*abs(x-y)==d for x in points for y in points):
+                least = 0
+            weight = h<=6
+        elif m==9 and code==1:
             weight = (h!=7)
         elif m==11 and high==7:
             least = 4
@@ -410,4 +440,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side103.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side102.json.xz"))

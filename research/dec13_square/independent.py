@@ -145,6 +145,19 @@ def implied(m,w,b,r,level=0):
     ascending = sorted(w)
     if sum(ascending[:r])>=b:
         return True
+    if m in (10,11):
+        def price(pos):
+            h = m-2-sum(pos)
+            if h>6:
+                return 0
+            shape = tuple(sorted(pos))
+            if m==11:
+                return 1+(h==2 and shape in ((1,2,4),(2,2,3)))
+            return 1+((h,shape) in ((1,(1,2,4)),(1,(1,3,3)),(1,(2,2,3)),
+                                    (2,(1,2,3)),(3,(0,0,5)),(4,(0,1,3)),(4,(1,1,2))))
+        small = [(z,price(u)) for z,u in zip(w,triples(m)) if price(u)]
+        if min(z for z,c in small)*(m-9)>=b or all(z*(m-8)>(b-1)*c for z,c in small):
+            return True
     if m==10:
         one,two = json.loads((HERE.parent/"dec04_t10_profiles/supports.json").read_text())
         return (sum(ascending[:3])>=b and all(w[i]>=b for i,j,k in one)
@@ -256,7 +269,10 @@ def check(name):
         use_extra = m==14 and h==20 and opt==[6]
         if use_extra:
             opt = [3]
-        if m==9:
+        short = m in (10,11) and h==m-8 and opt==[10]
+        if short:
+            discount = {k:1 for k in range(7,m-1)}
+        elif m==9:
             if opt==[1]:
                 discount = {7:1}
             assert h==1 and opt in ([],[1]) and len(origins)>3
@@ -291,7 +307,7 @@ def check(name):
             assert (not opt or (m==12 and opt in ([1],[2],[5]) and h==10)
                     or (m==13 and opt in ([1],[2]) and h==16))
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
-        assert h in range(1,{9:1,11:6,12:10,13:16,14:20}[m]+1) or opt in ([3],[4])
+        assert short or h in range(1,{9:1,11:6,12:10,13:16,14:20}[m]+1) or opt in ([3],[4])
         assert len(origins)>=2
         assert (len({i for i,j in origins})==1 or len({j for i,j in origins})==1
                 or len({i-j for i,j in origins})==1)
@@ -308,7 +324,7 @@ def check(name):
                     if not opt and max(abs(a),abs(b))>=d:
                         least = min(least,18)
                 assert 0<max(abs(a),abs(b))<=limit
-            r = {9:1,11:3,12:6,13:11,14:17}[m]
+            r = {9:1,10:1,11:3,12:6,13:11,14:17}[m]
             if d%2==0 and m==12:
                 r = 7
             if m==12 and x>=7*d and y+17*d<n:
@@ -337,7 +353,12 @@ def check(name):
                 planes[z][n-1-u-z][n-1-v-z] += price
         if use_extra:
             lower += 2*p*unavoidable(origins,d)
-        if m==9:
+        if short:
+            least = h-1
+            if m==10 and d%2==0 and n//d<10:
+                if any(max(abs(x-u),abs(y-v))==d//2 for x,y in origins for u,v in origins):
+                    least = 0
+        elif m==9:
             least = 1-3
         elif opt==[3] and m in (12,13):
             least = max(least,{12:7,13:14}[m])
@@ -371,4 +392,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side103.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side102.json.xz")

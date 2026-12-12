@@ -1,6 +1,6 @@
 # Open issues and failed routes
 
-The [three-color proof](../research/dec13_square/README.md) gives 21 through 103. A proper side-21 construction and a universal contradiction on side 102 remain open.
+The [three-color proof](../research/dec13_square/README.md) gives 21 through 102. A proper side-21 construction and a universal contradiction on side 101 remain open.
 
 The exact four-color number remains open between 39 and 21,651,748. The [positive semidefinite lag proof](../research/dec13_intervals/LAGS.md) uses a lower bound on every nested interval of diagonal indices. Can simultaneous restrictions on the 24 Golomb sets improve the last inequality?
 
