@@ -1,8 +1,22 @@
 # Current proposition and proof index
 
-## December 4 research frontier
+## Three-color bounds and structure
 
-The full-square intervals are $21 \le R_3 \le 138$ and $39 \le R_4 \le 21{,}927{,}256$. The side-137 contradiction margin is still negative. [Bounds and exact replay](../research/dec04_frontier/HANDOFF.md) · [Branches, PRs and merge commits](../research/dec04_frontier/PUBLICATION_LEDGER.md) · [Source toolkit](../research/dec04_frontier/TOOLKIT.md)
+The [current interval and integer certificates](../research/dec13_square/README.md)
+concern all proper three-colorings of the full square. The [proof](../research/dec13_square/PROOF.md)
+specifies the local inequalities used by the certificates.
+
+| Result | Proof and replay |
+|---|---|
+| Sharp order-14 minimum and complete list through 18 rainbows | [Minimum](../research/dec13_catalog/MINIMUM.md) and [extensions](../research/dec13_catalog/EIGHTEEN.md) |
+| Nearby triangles and their weighted counts | [Pair tests](../research/dec13_rainbows/README.md) and [discounted counts](../research/dec13_rainbows/EXTENSIONS.md) |
+| Joint upper bound for three overlapping triangles | [Boundary equalities](../research/dec13_boundary/README.md) |
+| Partial colorings that always extend, with exact square counts through side eight | [Corner theorem](../research/dec13_construction/CORNERS.md) |
+| Restrictions on a proper 21-square | [Palette orbits](../research/dec13_construction/PALETTE.md) and [rank](../research/dec13_construction/HANDOFF.md) |
+
+## December 4 checkpoint
+
+The full-square intervals at this checkpoint were $21 \le R_3 \le 138$ and $39 \le R_4 \le 21{,}927{,}256$. [Bounds and exact replay](../research/dec04_frontier/HANDOFF.md) · [Branches, PRs and merge commits](../research/dec04_frontier/PUBLICATION_LEDGER.md) · [Source toolkit](../research/dec04_frontier/TOOLKIT.md)
 
 ## Earlier verified research
 

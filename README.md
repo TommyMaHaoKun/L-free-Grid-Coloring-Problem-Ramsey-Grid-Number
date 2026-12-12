@@ -22,6 +22,8 @@ proof before applying a result to a different source or domain.
 
 - The verified research intervals are $21 \le R_3(\mathcal L) \le 113$ and $39 \le R_4(\mathcal L) \le 21{,}927{,}256$. The four-color upper bound applies to the entire square. [Proof and exact verifiers](research/dec04_layer_caps/HANDOFF.md) · [Three-color proof and two verifiers](research/dec13_square/README.md) · [Publication ledger](research/dec04_frontier/PUBLICATION_LEDGER.md)
 
+- [Corner theorem](research/dec13_construction/CORNERS.md). Every proper coloring of the 413 cells with $y-x<14$ in the 21-square extends to the whole square. The same recurrence counts all proper squares through side eight.
+- [Joint upper bound](research/dec13_boundary/README.md). Three overlapping triangles cannot all attain their separate rainbow caps at orders 103, 106, 109, 112 and 115.
 - [Palette orbits](research/dec13_construction/PALETTE.md). In a proper 21-square, at most six rows or six columns can agree up to color permutations. Every contiguous 13-square in a proper 18-square has at least [three row and three column orbits](research/dec13_construction/ORBITS.md), with at least four on one axis.
 - [Rank restrictions and a proper 20 by 21 rectangle](research/dec13_construction/HANDOFF.md). The largest contiguous patch of centered rank at most one in a proper 18-square has side 12.
 - [EP10 is false](research/dec13_diagonal/README.md). There are properly two-colored strict sources on $6r^2+2$ marks where deleting either endpoint loses $2r^3$ corners, even when the two parallel inputs agree in every corner.
