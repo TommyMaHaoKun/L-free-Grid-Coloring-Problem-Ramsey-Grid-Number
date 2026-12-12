@@ -1,11 +1,11 @@
-# Every three-coloring of a 102-square contains a directed L
+# Every three-coloring of a 101-square contains a directed L
 
-**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,101\}^2$
+**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,100\}^2$
 with at most three colors there exist $x,y$ and $h>0$ for which
 $(x,y),(x+h,y),(x+h,y+h)$ have the same color. With the existing
 proper 20-square this gives
 
-$$21\le R_3(\mathcal L)\le102.$$
+$$21\le R_3(\mathcal L)\le101.$$
 
 The proof applies to the full square. It does not assume a rank bound,
 a repeating pattern or any of the open hypotheses for strict sources.
@@ -22,37 +22,37 @@ $$
 
 Here $C$ is the total cost of upper bounds from equal-pair counts on
 lines, $A_e$ is the net price on each physical triple and $r_e$ its
-rainbow indicator. Two exact replays of the [integer witness](side102.json.xz)
+rainbow indicator. Two exact replays of the [integer witness](side101.json.xz)
 give the following values.
 
 | Quantity | Value |
 |---|---:|
-| Lower score $J$ | 79,828,191,951,446,408 |
-| Cap cost $C$ | 79,528,066,202,547,200 |
-| Sum of 79,557 positive residuals | 143,528,823,483,654 |
-| Upper score $V$ | 79,671,595,026,030,854 |
-| Contradiction $J-V$ | **156,596,925,415,554** |
+| Lower score $J$ | 78,141,262,394,018,186 |
+| Cap cost $C$ | 77,990,491,922,331,648 |
+| Sum of 79,074 positive residuals | 145,851,042,255,086 |
+| Upper score $V$ | 78,136,342,964,586,734 |
+| Contradiction $J-V$ | **4,919,429,431,452** |
 
-The certificate uses 13,839 single placements, each with its reflection,
-3,655 reflected groups and 129 upper caps. The new terms use only
-[the six shortest local steps](../dec13_construction/SHORT.md) at
-orders ten and eleven. In particular two order-ten copies attaining
-the short minimum on a line of span less than one step would have
-to be [exactly half a step apart](../dec13_construction/PAIR10.md).
-The sampled-square exclusions and the spacings of the origins
-give the required sum for each group.
+The certificate uses 13,530 single placements, each with its reflection,
+3,659 reflected groups and 129 upper caps. In a group of $k\ge5$ order-nine
+copies of step $d$ with origins on a row, column or slope-one
+diagonal of span less than $d$, there are at least $k-1$ rainbows
+of local steps one through six. The proof uses the incompatibility of
+[three one-rainbow words alongside two zero words](../dec13_rainbows/MIXED9.md).
+It also uses [weighted counts at order twelve](../dec13_construction/SHORT12.md)
+and the [cost-24 threshold at order fourteen](../dec13_catalog/TWENTYTHREE.md).
 
-The [side-103 certificate](SIDE103.md) uses extra marks on exceptional
-placements. The present two integer computations work directly
-from the placement prices without those marks.
+The two integer replays share the [extra-weight check](../dec13_rainbows/bonus.py).
+It accounts for 122,049,382,147,368 of the lower score. The
+[side-102 certificate](SIDE102.md) works without this extra term.
 
 ## Reproduction
 
 From the repository root run either global computation with Python 3.11.
 The first uses NumPy. The second uses only the standard library.
 
-    python -B research/dec13_square/verify.py side102.json.xz
-    python -B research/dec13_square/independent.py side102.json.xz
+    python -B research/dec13_square/verify.py side101.json.xz
+    python -B research/dec13_square/independent.py side101.json.xz
 
 For a full local replay, use the following guides. These include the
 computational arguments establishing the input inequalities.
@@ -77,7 +77,7 @@ computational arguments establishing the input inequalities.
    with the filter excluding both legs two and four,
    and [the wide pair tests](../dec13_rainbows/WIDE.md).
 8. [Asymmetric tests](../dec13_rainbows/EXTENSIONS.md) at orders 11
-   to 13. The split points for orders 12 and 13 are nine and thirteen.
+   to 13. The split points for orders 12 and 13 are nine and fourteen.
 9. [Weighted order-12 and positional order-11 tests](../dec13_rainbows/EXTENSIONS.md)
    and the [weighted order-13 groups](../dec13_rainbows/WEIGHTED13.md).
 10. [Order 14 through twenty in the square of side 18](../dec13_catalog/TWENTY.md),
@@ -91,6 +91,11 @@ computational arguments establishing the input inequalities.
 13. [The order-14 pair test through twenty](../dec13_rainbows/WIDE.md).
 14. [Only steps one to six at orders 10 and 11](../dec13_construction/SHORT.md)
     and the [two half-intervals and midpoint](../dec13_construction/PAIR10.md).
+15. [The order-nine mixed counts](../dec13_rainbows/MIXED9.md)
+    and [the four order-12 scores](../dec13_construction/SHORT12.md).
+16. [Weighted order 14 through 23](../dec13_catalog/TWENTYTHREE.md)
+    and [the line bound at 24](../dec13_rainbows/WIDE.md#a-weighted-threshold-of-24).
+17. [Extra marks and the joint order-14 rule](../dec13_rainbows/BONUS.md).
 
 The [side-114 proof](SIDE114.md) uses the ordinary and outermost-triple
 counts. The [side-120 proof](SIDE120.md) uses the order-13 pair exclusion

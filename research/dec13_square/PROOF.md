@@ -121,6 +121,11 @@ valid price is $\lceil h_\lambda\min_e(w_e/v_e)\rceil$.
 * At any step the exceptions for $\lambda=1$ are excluded when
   $\max(i\bmod d,j\bmod d)+17d<n$ or $i\ge4d$ and $j+16d<n$,
   by the [placement tests](../dec13_catalog/PLACEMENTS.md).
+* For $Q_1$ the higher threshold 24 uses [all classes through
+  23](../dec13_catalog/TWENTYTHREE.md). Price every exception
+  unless the step is even or the placement satisfies the
+  order-14 corner criterion inside an 18-square given above.
+  In either case the stronger threshold holds directly.
 * In order 15 the [parity tests](../dec13_catalog/PARITY.md)
   give $R+A\ge25$, $R+2A\ge27$, $R+B\ge26$ and $R+2B\ge28$.
 
@@ -157,7 +162,10 @@ excludes four zero-count copies, so the score is at least $t-3$.
 Both readers encode this as a contribution of $t-1$ with a
 correction of $-2$. This is a bound for the group as a whole.
 With flag 1 the same argument [omits leg seven](../dec13_rainbows/OUTER9.md)
-from every order-nine score.
+from every order-nine score. Flags 2 and 3 also omit leg seven.
+The [joint tests with zero and one short rainbows](../dec13_rainbows/MIXED9.md)
+give $t-2$ for flag 2 and $t-1$ for flag 3, the latter requiring
+$t\ge5$.
 
 **Only legs one through six.** At orders 10 and 11 let $S_m$
 count these short rainbows. The [lists at the minima](../dec13_construction/SHORT.md)
@@ -181,6 +189,16 @@ of step $d/2$. Indeed both coordinate residue classes have at
 least 20 sites and the two copies together use at most 18 consecutive
 positions on each axis of that lattice. The midpoint exclusions
 apply in all directions. In the remaining cases use $2t-2$.
+
+For order 12 flag 10 uses the [two scores $Q,V$](../dec13_construction/SHORT12.md).
+Their coefficient strings on legs one through ten are 1121220122
+and 1132330233. Their individual minima are six. On a line of
+span less than $d$, at most one copy has score below the threshold,
+seven for $Q$ or nine for $V$. Thus the group pays at least $7t-1$
+or $9t-3$. A threshold of eight for $V$ also follows. For single
+placements both readers test the four scores and their marked
+versions listed in that reference, allowing multiplicity two
+for the extra mark at $(1,225)$.
 
 For orders 11 through 14 use respective thresholds
 $q=6,10,16,19$. Require span less than $d$ for orders 11 through 13,
@@ -265,6 +283,8 @@ at most thirteen, all others have at least seventeen. Otherwise the
 exceptional copy contributes at least fourteen. In either case the
 ordinary bound with last term $b$ remains valid. The earlier flag 1
 uses the split at twelve and replaces fourteen by thirteen.
+Flag 5 uses the [split at fourteen](../dec13_rainbows/EXTENSIONS.md).
+The same reasoning gives $\max(b,\min(15,b+t-1))$ for the last term.
 
 ### Further group flags
 
@@ -299,6 +319,14 @@ at most four. Indeed each interval of length $5d$ contains at most
 two selected points, since no three points have all distances in
 $\{d,4d\}$. Two such intervals cover the allowed span of $8d$.
 
+At order 14 flag 7 applies when every largest admissible subset
+has no isolated point, where isolation means all other points
+of the subset are farther than $5d$. Retain the term $t-\alpha$
+and use effective floor 18, with the
+[combined indicator and count argument](../dec13_rainbows/BONUS.md#combining-the-order-14-indicators-and-clipped-counts)
+for any further marks. This argument applies to the clipped
+deficit and the unused indicator allowance together.
+
 Flag 4 with $q=6$ at order 11 retains its earlier meaning.
 The additional flag 4 cases are as follows.
 
@@ -314,6 +342,11 @@ The additional flag 4 cases are as follows.
   The [weighted line theorem](../dec13_rainbows/WIDE.md) gives at most
   one exception to the high threshold. If every copy has the full
   single-copy guarantee, the last term may be set to $q$ itself.
+
+* At order 14 with $q=24$, use $Q_1$ on span at most $8d$.
+  At most one copy is below 24 by [the weighted pair test](../dec13_rainbows/WIDE.md#a-weighted-threshold-of-24).
+  The last term is 22, raised to 23 or 24 when that floor
+  holds individually throughout the group.
 
 All order-11 through order-13 cases here require span less than $d$.
 For each of the pair exclusions with at most one exception, the total

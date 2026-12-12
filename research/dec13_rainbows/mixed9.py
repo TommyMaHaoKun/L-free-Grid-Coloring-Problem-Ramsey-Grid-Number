@@ -1,5 +1,5 @@
-"""One short rainbow is impossible alongside three short-zero words."""
-from collections import Counter
+"""Joint compatibility of short counts zero and one at order nine."""
+from collections import Counter, defaultdict
 from itertools import permutations
 from pathlib import Path
 import subprocess
@@ -69,6 +69,51 @@ def check(pair,combo):
                        stdout=subprocess.PIPE,check=True)
     assert s.stdout.strip()=="PASS 23502240"
     print(s.stdout.strip(),flush=True)
+    pairs(combo,labels,adj,ids,one)
+
+
+def pairs(combo,labels,adj,ids,one):
+    edges = sorted((ids[x],ids[y]) for x in labels for y in adj[x])
+    assert len(edges)==4644
+    data = f"{len(labels)} {len(one)} {len(edges)}\n"
+    data += "".join("".join(map(str,w))+"\n" for w in labels+one)
+    data += "".join(f"{i} {j}\n" for i,j in edges)
+    run = subprocess.run([Path(combo).resolve(),"pairs"],input=data,text=True,
+                         stdout=subprocess.PIPE,check=True)
+    # Normalize the first zero word after each insertion. The same
+    # change of palette must act on both other words.
+    rows = defaultdict(list)
+    for line in run.stdout.splitlines():
+        i,a,b,s = map(int,line.split())
+        assert 0<=i<len(one) and 0<=a<396 and 0<=b<396 and 0<=s<=2
+        assert labels[b] in adj[labels[a]]
+        p = list(dict.fromkeys(labels[a]))
+        assert len(p)==3
+        x,y,w = (tuple(p.index(j) for j in v) for v in (labels[a],labels[b],one[i]))
+        assert ids[x]<66 and y in adj[x]
+        rows[ids[x],ids[y]].append((s,w))
+    groups = list(rows.values())
+    assert all(len(q)==len(set(q)) for q in groups)
+    sizes = [len(q) for q in groups]
+    assert (len(groups),sum(sizes),max(sizes))==(636,27261,494)
+    data = f"{len(groups)}\n"
+    for group in groups:
+        data += f"{len(group)}\n"
+        data += "".join(f"{s} "+"".join(map(str,w))+"\n" for s,w in group)
+    run = subprocess.run([Path(combo).resolve(),"edges"],input=data,text=True,
+                         stdout=subprocess.PIPE,check=True)
+    out = [[set() for _ in g] for g in groups]
+    for line in run.stdout.splitlines():
+        h,i,j = map(int,line.split())
+        assert 0<=h<len(groups) and min(i,j)>=0 and max(i,j)<sizes[h]
+        assert groups[h][i][0]<=groups[h][j][0] and j not in out[h][i]
+        out[h][i].add(j)
+    assert sum(len(v) for layer in out for v in layer)==6457
+    for layer in out:
+        for after in layer:
+            for j in after:
+                assert not (after & layer[j])
+    print("PASS 71805528 insertions, 6457 arcs, no ordered triple",flush=True)
 
 
 if __name__=="__main__":

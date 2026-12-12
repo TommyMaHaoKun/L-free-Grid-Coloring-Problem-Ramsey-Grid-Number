@@ -25,6 +25,8 @@ def read(name):
         assert sha256(raw).hexdigest()=="9a49686f9b17e40b002a0d1342389e428b64fe4d906e0dc68a33b61006b33bff"
     if name=="../dec13_catalog/t14_cost26.json.xz":
         assert sha256(raw).hexdigest()=="d2b46e88ae5312dae0b028db2a7392d6942e3e729c28c2a0d937418a330d14e5"
+    if name=="../dec13_catalog/t14_cost23.json.xz":
+        assert sha256(raw).hexdigest()=="1d9cebbaf02d9dc69e604b71c03a1a2279d0d503fd227488fef746ac6685ea3b"
     if name=="catalogs.json.xz":
         assert sha256(raw).hexdigest()=="60af8c7b79d362a35eaeb3b0494e34bd2820ebc7d3fc23fd5ec8bcd5f72b48d6"
     return json.loads(lzma.decompress(raw))
@@ -121,6 +123,8 @@ def priced14():
     """Orient every minimizer for the four even-leg surcharges."""
     words = read("../dec13_catalog/t14_cost22.json.xz")+read("../dec13_catalog/t14_cost26.json.xz")
     assert len(words)==len(set(words))==826
+    words = sorted(set(words+read("../dec13_catalog/t14_cost23.json.xz")))
+    assert len(words)==1809
     x,y,h = geometry(14)
     labels = np.frombuffer("".join(words).encode("ascii"),np.uint8).reshape(len(words),91)
     assert labels.min()>=48 and labels.max()<=50
@@ -136,7 +140,7 @@ def priced14():
     r = rain.sum(axis=1)
     b = rain[:,marked].sum(axis=1)
     sets = []
-    for lam,high,count in [(1,23,41),(2,25,79),(3,26,112),(4,27,785)]:
+    for lam,high,count in [(1,23,41),(2,25,79),(3,26,112),(4,27,785),(1,24,1064)]:
         low = (r+lam*b)<high
         assert int(low.sum())==count
         sets.append((1+lam*marked,high,rain[low][:,ids].reshape(-1,len(h)).astype(np.int64)))
@@ -148,6 +152,8 @@ def level(n,m,d,x,y):
         return 0
     if d%2==0:
         return 4
+    if max(x,y)+17*d<n or min(x,y)>=5*d or (x>=5*d and y+17*d<n):
+        return 2
     if max(x%d,y%d)+17*d<n or (x>=4*d and y+16*d<n):
         return 1
     return 0
@@ -231,6 +237,25 @@ def short_score(m,w):
                int(((w[v]*(m-8)+a[v]-1)//a[v]).min()))
 
 
+@lru_cache(None)
+def short12():
+    x,y,h = geometry(12)
+    keys = [(leg,100*a+10*b+c) for leg,(a,b,c) in
+            zip(h,map(sorted,zip(x-y,y,10-x-h)))]
+    def row(digits,points=()):
+        return np.array([int(digits[t-1])+points.count((t,k)) for t,k in keys],
+                        dtype=np.int64)
+    return (
+        (row("1111110000"),4), (row("1111110111"),5),
+        (row("1121220122"),6), (row("1132330233"),6),
+        (row("1111110111",((3,25),)),6),
+        (row("1121220122",((2,224),(1,225),(4,6),(1,144),(4,114))),7),
+        (row("1132330233",((2,224),(1,225),(2,35),(1,144),(4,114))),8),
+        (row("1132330233",((2,224),(1,234),(2,233),(1,144),
+                           (2,35),(4,114),(1,225),(1,225))),9),
+    )
+
+
 def floor(m,r,w,level14=0):
     ordered = sorted(map(int,w))
     if m==10:
@@ -244,13 +269,17 @@ def floor(m,r,w,level14=0):
     if m<=14:
         cut = CUTOFF[m]
         best = sum(ordered[:max(cut+1,r)])
-        if m<14 and best == sum(ordered[:r]) and (m not in DEEP or best>=(DEEP[m][0]+1)*ordered[0]):
+        if m!=12 and m<14 and best == sum(ordered[:r]) and (m not in DEEP or best>=(DEEP[m][0]+1)*ordered[0]):
             return best
         for k,ids in profiles(m).items():
             if k>=r and sum(ordered[:k])<best:
                 best = min(best,int(w[ids].sum(axis=1).min()))
         if m in DEEP and (DEEP[m][0]+1)*ordered[0]>best:
             best = max(best,deep_floor(m,w,r))
+        if m==12:
+            for v,q in short12():
+                active = v>0
+                best = max(best,int(((q*w[active]+v[active]-1)//v[active]).min()))
         if m==11:
             return max(best,short_score(m,w))
         if m<14:
@@ -267,7 +296,8 @@ def floor(m,r,w,level14=0):
                 best = max(best,int(((w*value+mult-1)//mult).min()))
             for lam,(mult,high,rows) in enumerate(priced14(),1):
                 test = int(((w*high+mult-1)//mult).min())
-                if test>best and lam>level14:
+                free = level14==4 or (lam==1 and level14>0) or (lam==5 and level14==2)
+                if test>best and not free:
                     test = min(test,int((rows@w).min()))
                 best = max(best,test)
             for rate,goal in [(1,24),(2,25)]:
@@ -284,7 +314,7 @@ def floor(m,r,w,level14=0):
     return best
 
 
-def high_count(points,d):
+def high_count(points,d,paired=False):
     """Minimum number reaching 21 for an order-14 line of span at most 8d."""
     # Only the indicated differences can occur between two counts below 21.
     def maximum(V):
@@ -295,7 +325,11 @@ def high_count(points,d):
             right = [y for y in V[i+1:] if y-x in (d,4*d) or y-x>5*d]
             result = max(result,1+maximum(right))
         return result
-    return len(points)-maximum(sorted(points))
+    size = maximum(sorted(points))
+    if paired:
+        for x in points:
+            assert 1+maximum(sorted(y for y in points if abs(x-y)>5*d))<size
+    return len(points)-size
 
 
 def replay(n,rows,patterns,caps,groups=(),marks=None):
@@ -327,22 +361,25 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
     for m,d,origins,p,high,*tail in groups:
         assert tail in ([],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10])
         code = tail[0] if tail else 0
-        extra21 = (m,high,code)==(14,20,6)
+        paired = (m,high,code)==(14,20,7)
+        extra21 = paired or (m,high,code)==(14,20,6)
         if extra21:
             code = 3
         short = (m,high,code) in ((10,2,10),(11,3,10))
-        if short:
+        if short or (m==12 and high in (7,8,9) and code==10):
             pass
         elif m==9:
-            assert high==1 and code in (0,1) and len(origins)>3
-        elif code==4 and (m,high) in ((11,7),(14,23),(14,25),(14,26),(14,27)):
+            assert high==1 and code in (0,1,2,3) and len(origins)>3
+            if code==3:
+                assert len(origins)>=5
+        elif code==4 and (m,high) in ((11,7),(14,23),(14,24),(14,25),(14,26),(14,27)):
             pass
         elif code==3 and m!=11:
             assert (m,high) in ((12,11),(13,18),(14,20))
         elif code:
-            assert (m==11 and high==6 and code<=9) or (m==12 and high==10 and code in (1,2,5)) or (m==13 and high==16 and code in (1,2))
+            assert (m==11 and high==6 and code<=9) or (m==12 and high==10 and code in (1,2,5)) or (m==13 and high==16 and code in (1,2,5))
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
-        assert short or m==9 or BASE[m]<high<={11:6,12:10,13:16,14:20}[m] or (m in (12,13) and code==3) or (code==4 and high in (7,23,25,26,27))
+        assert short or m==9 or BASE[m]<high<={11:6,12:10,13:16,14:20}[m] or (m in (12,13) and code==3) or (code==4 and high in (7,23,24,25,26,27))
         assert len(origins)==len(set(map(tuple,origins)))>=2
         assert all(type(i) is int and type(j) is int and 0<=min(i,j)
                    and max(i,j)+d*(m-2)<n for i,j in origins)
@@ -350,7 +387,7 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
         delta = max(max(a)-min(a),max(b)-min(b))
         if m==14 and high in (26,27):
             assert delta<d
-        elif m==14 and high in (20,25):
+        elif m==14 and high in (20,24,25):
             assert delta<=8*d
         elif m==14:
             assert delta<=9*d if high==19 else delta<=10*d
@@ -358,7 +395,7 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
             assert delta<d
         assert min(len(set(z)) for z in (a,b,[i-j for i,j in origins]))==1
         if extra21:
-            lower += 2*p*high_count(a if len(set(a))>1 else b,d)
+            lower += 2*p*high_count(a if len(set(a))>1 else b,d,paired)
         least = -2 if m==9 else min(high,min(threshold(n,m,d,i,j) for i,j in origins))
         if m==13 and not code:
             least = min(least,high-1)
@@ -367,21 +404,28 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
         x,y,h = geometry(m)
         weight = 1
         scale = 1
-        if short:
+        if m==12 and code==10:
+            least = 6
+            weight = short12()[2 if high==7 else 3][0]
+        elif short:
             least = m-9
-            points = a if len(set(a))>1 else b
-            if m==10 and n<10*d and any(2*abs(x-y)==d for x in points for y in points):
+            if m==10 and n<10*d and any(2*abs(x-y)==d for x in (a if len(set(a))>1 else b) for y in (a if len(set(a))>1 else b)):
                 least = 0
             weight = h<=6
-        elif m==9 and code==1:
+        elif m==9 and code in (1,2,3):
             weight = (h!=7)
+            if code>=2:
+                least = code-3
         elif m==11 and high==7:
             least = 4
             weight = orbit11()
         elif m==14 and high>=23:
-            rate,least = {23:(1,22),25:(2,24),26:(3,25),27:(4,25)}[high]
-            if all(level(n,m,d,i,j)>=rate for i,j in origins):
+            rate,least = {23:(1,22),24:(1,22),25:(2,24),26:(3,25),27:(4,25)}[high]
+            levels = min(level(n,m,d,i,j) for i,j in origins)
+            if levels==4 or (high==23 and levels>=1) or (high==24 and levels>=2):
                 least = high
+            elif high==24 and levels:
+                least = 23
             weight = 1+rate*np.isin(h,(2,4,6,10))
         elif m==11 and code:
             # Weights of legs 9, 8, 7, then all shorter legs.
@@ -398,8 +442,10 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
             least = max(least,7 if m==12 else 14)
         if m==12 and code in (1,2,5):
             least = max(least,min(10 if code==5 else 7+code,least+len(origins)-1))
-        if m==13 and code in (1,2):
-            least = max(least,min(12+code,least+len(origins)-1))
+        if m==13 and code in (1,2,5):
+            least = max(least,min(15 if code==5 else 12+code,least+len(origins)-1))
+        if paired:
+            least,code = 18,7
         priced_groups.append((m,d,origins,p,high,code,least))
         lower += 2*p*(scale*high*(len(origins)-1)+least)
         safety += 2*p*max(5,scale)*len(origins)
@@ -440,4 +486,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side102.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side101.json.xz"))

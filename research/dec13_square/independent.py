@@ -19,6 +19,8 @@ def read(name):
         assert sha256(raw).hexdigest()=="9a49686f9b17e40b002a0d1342389e428b64fe4d906e0dc68a33b61006b33bff"
     if name=="../dec13_catalog/t14_cost26.json.xz":
         assert sha256(raw).hexdigest()=="d2b46e88ae5312dae0b028db2a7392d6942e3e729c28c2a0d937418a330d14e5"
+    if name=="../dec13_catalog/t14_cost23.json.xz":
+        assert sha256(raw).hexdigest()=="1d9cebbaf02d9dc69e604b71c03a1a2279d0d503fd227488fef746ac6685ea3b"
     if name=="catalogs.json.xz":
         assert sha256(raw).hexdigest()=="60af8c7b79d362a35eaeb3b0494e34bd2820ebc7d3fc23fd5ec8bcd5f72b48d6"
     return json.loads(lzma.decompress(raw))
@@ -54,6 +56,8 @@ def supports(m,weighted=False):
         assert m==14
         words = read("../dec13_catalog/t14_cost22.json.xz")+read("../dec13_catalog/t14_cost26.json.xz")
         assert len(words)==826
+        words = sorted(set(words).union(read("../dec13_catalog/t14_cost23.json.xz")))
+        assert len(words)==1809
     for word in words:
         rainbow = []
         for z,(i,j,k) in enumerate(edges):
@@ -145,6 +149,19 @@ def implied(m,w,b,r,level=0):
     ascending = sorted(w)
     if sum(ascending[:r])>=b:
         return True
+    if m==12:
+        masks = [(4,"1111110000",()),(5,"1111110111",()),
+                 (6,"1121220122",()),(6,"1132330233",()),
+                 (6,"1111110111",("3025",)),
+                 (7,"1121220122",("2224","1225","4006","1144","4114")),
+                 (8,"1132330233",("2224","1225","2035","1144","4114")),
+                 (9,"1132330233",("2224","1234","2233","1144","2035","4114","1225","1225"))]
+        cols = [(10-sum(key),"".join(map(str,sorted(key)))) for key in triples(m)]
+        for q,digits,marks in masks:
+            if all(z*q>(b-1)*(int(digits[h-1])+marks.count(str(h)+key))
+                   or int(digits[h-1])+marks.count(str(h)+key)==0
+                   for z,(h,key) in zip(w,cols)):
+                return True
     if m in (10,11):
         def price(pos):
             h = m-2-sum(pos)
@@ -178,10 +195,11 @@ def implied(m,w,b,r,level=0):
             if all(z*score>(b-1)*(1+lam*(h in (2,4,6,10))+(h in (2,4)))
                    for z,h in zip(w,legs)):
                 return True
-        for lam,score in [(1,23),(2,25),(3,26),(4,27)]:
+        for lam,score in [(1,23),(1,24),(2,25),(3,26),(4,27)]:
             if not all(z*score>(b-1)*(1+lam*(h in (2,4,6,10))) for z,h in zip(w,legs)):
                 continue
-            if level>=lam or all(sum(w[i] for i in row)>=b
+            free = level==4 or (score==23 and level>=1) or (score==24 and level==2)
+            if free or all(sum(w[i] for i in row)>=b
                 for row in supports(14,True)
                 if len(row)+lam*sum(legs[i] in (2,4,6,10) for i in row)<score):
                 return True
@@ -203,16 +221,21 @@ def implied(m,w,b,r,level=0):
     return all(len(s)<r or sum(w[i] for i in s)>=b for s in supports(m))
 
 
-def unavoidable(origins,d):
+def unavoidable(origins,d,check_pairs=False):
     # A subinterval of length 5d has at most two exceptional origins.
     # Cover the whole interval of length 8d by two such intervals.
     from itertools import combinations
     point = max(zip(*origins),key=lambda p:max(p)-min(p))
     assert len(set(point))==len(point) and max(point)-min(point)<=8*d
     for length in range(min(4,len(point)),0,-1):
+        found = False
         for s in combinations(point,length):
             if all(abs(x-y) in (d,4*d) or abs(x-y)>5*d for x,y in combinations(s,2)):
-                return len(point)-length
+                if check_pairs:
+                    assert all(any(abs(i-j) in (d,4*d) for j in s) for i in s)
+                found = True
+        if found:
+            return len(point)-length
     raise AssertionError("missing singleton")
 
 
@@ -250,6 +273,9 @@ def check(name):
         if m==14:
             if (x%d+17*d<n and y%d+17*d<n) or (x-4*d>=0 and y+16*d<n):
                 level = 1
+            if ((x+17*d<n and y+17*d<n) or (x>=5*d and y>=5*d)
+                    or (x>=5*d and y+17*d<n)):
+                level = 2
             if d%2==0:
                 level = 4
         if (j,m,r,b,level) not in proved:
@@ -266,23 +292,34 @@ def check(name):
     for m,d,origins,p,h,*opt in groups:
         minimum,normal = 0,1
         discount = {}
-        use_extra = m==14 and h==20 and opt==[6]
+        paired = m==14 and h==20 and opt==[7]
+        use_extra = paired or (m==14 and h==20 and opt==[6])
         if use_extra:
             opt = [3]
         short = m in (10,11) and h==m-8 and opt==[10]
-        if short:
+        if m==12 and opt==[10]:
+            assert h in (7,8,9)
+            minimum = 6
+            digits = "1121220122" if h==7 else "1132330233"
+            discount = {i+1:1-int(v) for i,v in enumerate(digits)}
+        elif short:
             discount = {k:1 for k in range(7,m-1)}
         elif m==9:
-            if opt==[1]:
+            if opt in ([1],[2],[3]):
                 discount = {7:1}
-            assert h==1 and opt in ([],[1]) and len(origins)>3
+            assert h==1 and opt in ([],[1],[2],[3]) and len(origins)>3
+            assert opt!=[3] or len(origins)>4
         elif m==11 and h==7 and opt==[4]:
             minimum = 4
         elif m==14 and opt==[4]:
-            minimum = {23:22,25:24,26:25,27:25}[h]
-            extra = {23:1,25:2,26:3,27:4}[h]
-            if (extra<=4 and d%2==0) or (extra==1 and all(
-                    (max(x%d,y%d)+17*d<n or x>=4*d and y+16*d<n) for x,y in origins)):
+            minimum = {23:22,24:22,25:24,26:25,27:25}[h]
+            extra = {23:1,24:1,25:2,26:3,27:4}[h]
+            if extra==1 and all(max(x%d,y%d)+17*d<n or (x>=4*d and y+16*d<n)
+                                for x,y in origins):
+                minimum = 23
+            if d%2==0 or (h==24 and all(
+                    max(x,y)+17*d<n or min(x,y)>=5*d or (x>=5*d and y+17*d<n)
+                    for x,y in origins)):
                 minimum = h
             discount = {v:-extra for v in (2,4,6,10)}
         elif m==11 and opt:
@@ -305,7 +342,7 @@ def check(name):
                 discount = {2:-1,4:-1,10:-1}
         else:
             assert (not opt or (m==12 and opt in ([1],[2],[5]) and h==10)
-                    or (m==13 and opt in ([1],[2]) and h==16))
+                    or (m==13 and opt in ([1],[2],[5]) and h==16))
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
         assert short or h in range(1,{9:1,11:6,12:10,13:16,14:20}[m]+1) or opt in ([3],[4])
         assert len(origins)>=2
@@ -320,7 +357,7 @@ def check(name):
                 assert not a or not b or a==b
                 limit = d-1
                 if m==14:
-                    limit = {20:8*d,19:9*d,25:8*d,26:d-1,27:d-1}.get(h,10*d)
+                    limit = {20:8*d,19:9*d,24:8*d,25:8*d,26:d-1,27:d-1}.get(h,10*d)
                     if not opt and max(abs(a),abs(b))>=d:
                         least = min(least,18)
                 assert 0<max(abs(a),abs(b))<=limit
@@ -352,19 +389,21 @@ def check(name):
                 planes[z][v][u] += price
                 planes[z][n-1-u-z][n-1-v-z] += price
         if use_extra:
-            lower += 2*p*unavoidable(origins,d)
+            lower += 2*p*unavoidable(origins,d,paired)
         if short:
             least = h-1
             if m==10 and d%2==0 and n//d<10:
                 if any(max(abs(x-u),abs(y-v))==d//2 for x,y in origins for u,v in origins):
                     least = 0
         elif m==9:
-            least = 1-3
+            least = 0 if opt==[3] else (-1 if opt==[2] else -2)
         elif opt==[3] and m in (12,13):
             least = max(least,{12:7,13:14}[m])
-        elif m in (12,13) and opt:
-            cutoff = ({1:8,2:9,5:10}[opt[0]]) if m==12 else (13 if opt==[1] else 14)
+        elif m in (12,13) and opt and opt!=[10]:
+            cutoff = ({1:8,2:9,5:10}[opt[0]]) if m==12 else {1:13,2:14,5:15}[opt[0]]
             least = max(least,min(cutoff,least+len(origins)-1))
+        if paired:
+            least,opt = 18,[7]
         priced_groups.append((m,d,origins,p,h,opt[0] if opt else 0,minimum or least))
         lower += 2*p*(normal*h*(len(origins)-1)+(minimum or least))
     for d,x,y,m,p in caps:
@@ -392,4 +431,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side102.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side101.json.xz")

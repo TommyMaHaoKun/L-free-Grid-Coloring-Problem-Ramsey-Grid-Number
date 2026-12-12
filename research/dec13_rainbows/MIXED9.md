@@ -13,9 +13,18 @@ $$
  \sum_{i=1}^k S_i\ge k-2.
 $$
 
+**Further bound.** If two copies have $S=0$, at most two other
+copies have $S=1$. Therefore, for $k\ge5$,
+$$
+ \sum_{i=1}^k S_i\ge k-1.
+$$
+
 The [order-nine compatibility graph](OUTER9.md) already excludes
 four copies with $S=0$. If there are at most two, the displayed
-bound follows. Otherwise the new assertion gives $2(k-3)\ge k-2$.
+bound follows. Otherwise the first assertion gives $2(k-3)\ge k-2$.
+For the further bound, three zero counts give $2(k-3)\ge k-1$.
+Two zero counts give at least $2(k-2)-2=2k-6\ge k-1$, and a
+single zero already suffices.
 
 ## Inserting a fourth copy
 
@@ -60,6 +69,45 @@ and count search nodes per ordered pair.
 
 Thus none of the possible triples can coexist with a fourth
 word having exactly one short rainbow.
+
+## The common neighbors of two zero words
+
+Now use the 4,644 labeled ordered pairs from the same graph.
+Insert each of the 5,154 normalized words having $S=1$ into any
+of the three gaps around a pair. The same five filters as before
+give the following counts.
+
+| Test | Distinct calls | Remaining candidates |
+|---|---:|---:|
+| Initial | | 71,805,528 |
+| Common forced exclusions | 4,081,968 | 1,801,218 |
+| Radius one, 1 node | 563,233 | 279,429 |
+| Radius one, 400 nodes | 181,383 | 228,627 |
+| Radius two, 100 nodes | 149,654 | 126,053 |
+| Radius two, 10,000 nodes | 83,798 | 27,261 |
+
+After each surviving insertion, change the palette of the three
+words together so that the first zero word is normalized. This
+allows insertions into the same ordered pair to be compared using
+a common palette. There are 636 pairs with at least one insertion.
+The largest group has 494 insertions. Retain each inserted word
+together with its gap number, starting with gap zero on the left.
+
+Within each group, form a directed graph. Test all ordered pairs
+of insertions with nondecreasing gap numbers, including repeated
+insertions. Draw an arc $i\to j$ when the two inserted words pass
+all five filters in this order. The numbers of pairs, initially
+and after each successive filter, are
+
+```
+2,738,748   114,320   20,412   18,259   14,091   6,457
+```
+
+For every arc $i\to j$ the sets of outgoing neighbors of $i$
+and $j$ are disjoint. Three actual insertions ordered from left
+to right would give arcs $i\to j$, $i\to k$, $j\to k$, which is
+impossible. This argument also covers words repeated in one gap,
+since the checker tests self-pairs.
 
 ## Reproduction
 
