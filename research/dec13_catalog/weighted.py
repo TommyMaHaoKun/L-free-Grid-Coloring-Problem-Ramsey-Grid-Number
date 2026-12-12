@@ -105,14 +105,62 @@ def filtered(exe):
     print("PASS no rainbows at steps 2 or 4, one class at cost 21",flush=True)
 
 
+def cost22(ordinary):
+    """Check the minimizers of R+B, where B counts steps 2,4,6,10."""
+    raw = (HERE/"t14_cost22.json.xz").read_bytes()
+    assert sha256(raw).hexdigest()==(
+        "9a49686f9b17e40b002a0d1342389e428b64fe4d906e0dc68a33b61006b33bff")
+    words = json.loads(lzma.decompress(raw))
+    assert words==sorted(set(words)) and len(words)==41
+    assert sha256("".join(words).encode()).hexdigest()==(
+        "f4e9e07544735c9f099700549a87fa5d38ca1ef6367d0065f2ecfba9cb84020e")
+
+    def value(n):
+        return sum(n.values())+sum(n[h] for h in (2,4,6,10))
+
+    catalog = {s:costs(s) for s in words}
+    assert {s:n for s,n in catalog.items() if sum(n.values())<=19}=={
+        s:n for s,n in ordinary.items() if value(n)<=22}
+    hist = Counter()
+    for s,n in catalog.items():
+        assert value(n)==22
+        steps = (1,2,4,5,8,11)
+        assert set(n)<=set(steps)
+        hist[tuple(n[h] for h in steps)]+=1
+        orbit = images(s)
+        assert s==min(orbit) and len(orbit)==6
+        for w in orbit:
+            assert costs(w)==n
+            shapes = Counter()
+            for i,j,k,h in EDGES:
+                if len({w[i],w[j],w[k]})==3:
+                    x,y = SITES[i]
+                    shapes[h,tuple(sorted((x-y,y,12-x-h)))]+=1
+            assert shapes[2,(2,3,5)]+shapes[2,(0,5,5)]==1
+            assert shapes[1,(2,2,7)]==shapes[1,(2,4,5)]==1
+            assert shapes[1,(1,4,6)]>=1 and shapes[1,(2,3,6)]>=1
+            if sum(n.values())==17:
+                assert shapes[1,(1,4,6)]==shapes[1,(2,3,6)]==1
+            assert shapes[11,(0,0,1)]==n[11]>=1
+    assert hist=={(8,5,0,0,2,2):2, (15,1,1,2,0,1):6,
+                  (15,2,0,2,0,1):6, (16,1,1,1,0,1):18, (16,2,0,1,0,1):9}
+    print("PASS order 14 weighted minimum 22, 41 classes and shape checks",flush=True)
+    return catalog
+
+
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--maximum",type=Path)
     parser.add_argument("--filtered",type=Path)
+    parser.add_argument("--weighted",type=Path)
     args = parser.parse_args()
     catalog = archive()
+    low = cost22(catalog)
+    if args.weighted:
+        assert enumerate_costs(args.weighted,22,1108,1)==low
+        print("PASS exact regeneration through weighted cost 22",flush=True)
     if args.maximum:
         assert enumerate_costs(args.maximum,19,0,0)==catalog
         print("PASS exact regeneration through 19",flush=True)

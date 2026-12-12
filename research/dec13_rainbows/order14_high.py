@@ -5,7 +5,7 @@ from itertools import combinations, permutations, product
 from pathlib import Path
 
 from compare_twelve import CATALOG, orbits, score, triples
-from verify import conflicts, mixed, read
+from verify import aligned, conflicts, mixed, read
 
 DIGEST = "d1ab0e9633d28ac9eabee475c04ccaebef3884b0e5773b74d0e2da4061df9067"
 
@@ -27,6 +27,38 @@ def catalog():
     print("costs",counts,"orientations",len(costs),flush=True)
     assert len(costs)==22284
     return costs
+
+
+def cost22():
+    """The complete low list for C = R + N2 + N4 + N6 + N10."""
+    checksum="9a49686f9b17e40b002a0d1342389e428b64fe4d906e0dc68a33b61006b33bff"
+    seeds=read(CATALOG/"t14_cost22.json.xz",checksum)
+    assert len(seeds)==41 and seeds==sorted(set(seeds))
+    labels=[]
+    for x in range(13):
+        for y in range(x+1):
+            for h in range(1,13-x):
+                labels.append((h,*sorted((x-y,y,12-x-h))))
+    edges=triples(14)
+    assert len(labels)==len(edges)==364
+    counts=Counter()
+    words=set()
+    for w,orb in zip(seeds,orbits(seeds,14)):
+        assert min(orb)==bytes(map(int,w))
+        for image in orb:
+            row="".join(map(str,image))
+            r=score(row,edges)
+            rain=Counter(a for a,(i,j,k) in zip(labels,edges)
+                         if len({row[i],row[j],row[k]})==3)
+            assert sum(rain.values())==r
+            assert r+sum(n for labels_,n in rain.items() if labels_[0] in (2,4,6,10))==22
+            assert rain[2,2,3,5]+rain[2,0,5,5]>=1
+            assert all(rain[z]>=1 for z in ((11,0,0,1),(1,2,2,7),(1,2,4,5),
+                                           (1,2,3,6),(1,1,4,6)))
+            counts[r]+=1
+            words.add(row)
+    assert len(words)==246 and counts=={17:12,20:234}
+    return sorted(words)
 
 
 def integer_shifts(ordered,costs,steps):
@@ -103,7 +135,16 @@ if __name__=="__main__":
     parser.add_argument("checker",type=Path)
     parser.add_argument("--wide",action="store_true")
     parser.add_argument("--witnesses",action="store_true")
+    parser.add_argument("--cost22",action="store_true")
     args = parser.parse_args()
+    if args.cost22:
+        if args.witnesses:
+            parser.error("--witnesses applies to the unweighted test")
+        ordered = cost22()
+        assert aligned(14,ordered,10)==[0]*9+[4424]
+        for shift in range(10):
+            mixed(args.checker.resolve(),14,22,ordered,shift)
+        raise SystemExit(0)
     costs = catalog()
     ordered = sorted(costs)
     mixed(args.checker.resolve(),14,19,ordered,0)

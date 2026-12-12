@@ -1,4 +1,4 @@
-# Order 14 through nineteen rainbows
+# Order 14 on lines of span up to ten steps
 
 **PROVED, computer-assisted.** Take any $k\ge1$ contained copies of
 $T_{14}$ at step $d$ in a proper three-color square. Suppose the
@@ -62,6 +62,54 @@ $$
 $$
 omitting the second maximum if no such pair exists.
 
+## A weighted score through 22
+
+**PROVED, computer-assisted.** In each order-14 copy let $N_h$ count
+rainbow triples of step $hd$. Put
+$$
+ C=R+N_2+N_4+N_6+N_{10}.
+$$
+The [weighted enumeration](../dec13_catalog/WEIGHTS.md) gives $C\ge22$.
+On a line of span at most $10d$, at most one copy has $C=22$.
+Consequently
+$$
+ \sum_i C_i \ge 23k-1.
+$$
+
+Indeed the [catalog through cost 22](../dec13_catalog/t14_cost22.json.xz)
+has two classes with 17 rainbows and 39 with 20, all of cost 22.
+The 246 oriented words give 363,096 ordered pairs including relative
+palettes. For integer shifts one through nine there are no matching
+overlaps. At shift ten, all 4,424 compatible pairs fail propagation
+on the common lattice. For the ten open intervals in order, the
+numbers passing the bitset filter are
+$0,108,31,409,373,121,546,1799,9505,38780$. Only one pair in
+the last interval reaches radius two, where it fails.
+
+### Single-copy refinements
+
+For nonnegative additional weights on the triples, take $P$ to be
+the sum of the additional weights of the rainbow triples. Let $p$
+be the minimum of $P$ on the 246 words. Every copy satisfies
+$$
+ C+P\ge22+\min(p,1).
+$$
+Indeed either $C\ge23$ or the word occurs in the list up to palette.
+
+For a triple $(x,y),(x+h,y),(x+h,y+h)$ in local coordinates write
+$\sigma$ for the sorted triple of integers $x-y,y,12-x-h$. In the examples
+below all three are single digits. Write $N_{h,\sigma}$ for the number
+of rainbow triples with those parameters. Each of the following
+choices for $P$ gives $C+P\ge23$ on **every** copy. The checker
+verifies $P\ge1$ on every listed word.
+
+$$
+ N_{11},\quad N_{1,227},\quad N_{1,245},\quad N_{1,236},\quad
+ N_{1,146},\quad N_{2,235}+N_{2,055}.
+$$
+The first two choices each add weight on three triples. The last
+choice adds weight on nine triples.
+
 ## Reproduction
 
 Use Python 3 and a C++17 compiler from this directory.
@@ -72,3 +120,8 @@ Use Python 3 and a C++17 compiler from this directory.
 Omit `--wide` to check only the short interval $0<s<d$. Add
 `--witnesses` with python-sat installed to print the six word pairs
 and verify the twelve example colorings.
+
+After checking the [weighted catalog](../dec13_catalog/WEIGHTS.md),
+run the cost-22 test independently.
+
+    python -B order14_high.py ./pair_check --cost22

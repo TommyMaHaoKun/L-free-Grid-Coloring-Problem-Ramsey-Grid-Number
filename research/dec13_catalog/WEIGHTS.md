@@ -183,17 +183,60 @@ columns 0 through 12, taking every second column, were
 
     15386815 139343890 1428943459 10201057399 12687128319 1368532541 88042966
 
+## All minimizers of the weighted order-fourteen cost
+
+Put $B=N_2+N_4+N_6+N_{10}$ and $C=R+B$. A second application of
+the maximum-side recurrence with budget 22 directly verifies
+$C\ge22$ and gives [all 41 equality classes](t14_cost22.json.xz).
+There are six orientations per class after palette normalization.
+The complete list of nonzero step counts is supported on the six
+columns below.
+
+| $N_1$ | $N_2$ | $N_4$ | $N_5$ | $N_8$ | $N_{11}$ | Classes |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 5 | 0 | 0 | 2 | 2 | 2 |
+| 15 | 1 | 1 | 2 | 0 | 1 | 6 |
+| 15 | 2 | 0 | 2 | 0 | 1 | 6 |
+| 16 | 1 | 1 | 1 | 0 | 1 | 18 |
+| 16 | 2 | 0 | 1 | 0 | 1 | 9 |
+
+In particular $C+N_2\ge23$, $C+N_1\ge23$ and $2R+3B\ge46$.
+The first and third bounds are attained within the table. The
+second can have equality only at $C=23$ and $N_1=0$.
+
+A more selective surcharge also works. Give a rainbow of step $h$
+starting at $(x,y)$ the shape obtained by sorting
+$(x-y,y,12-x-h)$. Write $N_{h,abc}$ for the count at step $h$
+with shape $(a,b,c)$. Each of the following choices of $D$ gives
+the sharp inequality $C+D\ge23$.
+
+* $N_{2,235}+N_{2,055}$.
+* $N_{11,001}$.
+* Any one of $N_{1,227}$, $N_{1,245}$, $N_{1,146}$ or $N_{1,236}$.
+
+Indeed every choice is positive on all 41 classes and takes the
+value one on at least one class. The first choice, $N_{1,227}$ and
+$N_{1,245}$ are each exactly one throughout the table. The checker
+evaluates these counts on all 246 oriented words.
+
+The file digest is
+`9a49686f9b17e40b002a0d1342389e428b64fe4d906e0dc68a33b61006b33bff`.
+The SHA-256 of the sorted canonical words concatenated without
+separators is
+`f4e9e07544735c9f099700549a87fa5d38ca1ef6367d0065f2ecfba9cb84020e`.
+
 ## Replay
 
 From this directory with GCC and Python 3.11, keep assertions enabled.
 
     g++ -O3 -std=c++17 -fopenmp -DPRUNE_SURVIVING_SIDES maximum.cpp -o maximum
     g++ -O3 -std=c++17 -fopenmp -DFORBIDDEN_STEPS=20 maximum.cpp -o filtered
-    python -B weighted.py --maximum ./maximum --filtered ./filtered
+    g++ -O3 -std=c++17 -fopenmp -DWEIGHTED_STEPS=1108 maximum.cpp -o weighted
+    python -B weighted.py --maximum ./maximum --filtered ./filtered --weighted ./weighted
     g++ -O3 -std=c++17 parity14.cpp -o parity14
     ./parity14
 
-Both executable arguments to Python are optional. Without them it
+All executable arguments to Python are optional. Without them it
 checks the archived classes, digests, counts and minima. The full
-command regenerates both enumerations, reading the outputs through
+command regenerates all three enumerations, reading the outputs through
 pipes. The final command checks the even-step inequality. OpenMP is optional.
