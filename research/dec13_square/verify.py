@@ -221,7 +221,7 @@ def floor(m,r,w,level14=0):
     best = sum(ordered[:r])
     if m==13 and r>=16:
         multiplier = 1+(geometry(13)[2]==1)
-        return max(best,int(((18*w+multiplier-1)//multiplier).min()))
+        return max(best,int(((19*w+multiplier-1)//multiplier).min()))
     if m<=14:
         cut = CUTOFF[m]
         best = sum(ordered[:max(cut+1,r)])
@@ -289,14 +289,16 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
     for m,d,origins,p,high,*tail in groups:
         assert tail in ([],[1],[2],[3],[4],[5],[6],[7],[8],[9])
         code = tail[0] if tail else 0
-        if code==4 and (m,high) in ((11,7),(14,23),(14,25),(14,26),(14,27)):
+        if m==9:
+            assert high==1 and not code and len(origins)>3
+        elif code==4 and (m,high) in ((11,7),(14,23),(14,25),(14,26),(14,27)):
             pass
         elif code==3 and m!=11:
             assert (m,high) in ((12,11),(13,18),(14,20))
         elif code:
             assert (m==11 and high==6) or (m==12 and high==10 and code in (1,2)) or (m==13 and high==16 and code in (1,2))
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
-        assert BASE[m]<high<={11:6,12:10,13:16,14:20}[m] or (m in (12,13) and code==3) or (code==4 and high in (7,23,25,26,27))
+        assert m==9 or BASE[m]<high<={11:6,12:10,13:16,14:20}[m] or (m in (12,13) and code==3) or (code==4 and high in (7,23,25,26,27))
         assert len(origins)==len(set(map(tuple,origins)))>=2
         assert all(type(i) is int and type(j) is int and 0<=min(i,j)
                    and max(i,j)+d*(m-2)<n for i,j in origins)
@@ -311,7 +313,8 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
         else:
             assert delta<d
         assert min(len(set(z)) for z in (a,b,[i-j for i,j in origins]))==1
-        least = min(high,min(threshold(n,m,d,i,j) for i,j in origins))
+        # At order nine the total is (k-1)-2 = k-3.
+        least = -2 if m==9 else min(high,min(threshold(n,m,d,i,j) for i,j in origins))
         if m==13 and not code:
             least = min(least,high-1)
         if m==14 and not code:
@@ -384,4 +387,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side106.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side105.json.xz"))

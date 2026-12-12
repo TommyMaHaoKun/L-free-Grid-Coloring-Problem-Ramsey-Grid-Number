@@ -68,9 +68,9 @@ The following stronger counts apply separately at each origin.
 * Order 13 has at least 16 if $\max(i,j)+18d<n$ or
   $\min(i,j)\ge7d$ or both $i\ge7d$ and $j+18d<n$. See the
   [three-corner extension proof](../dec13_catalog/FORWARD.md).
-  There $R_{13}+N_1\ge18$, with $N_1$ counting rainbows of leg
-  one in local coordinates. The certificate also allows the weaker
-  $R_{13}+2N_1\ge18$ under the same hypotheses. In either case
+  The [unit-step refinement](../dec13_catalog/UNIT19.md) there gives
+  $R_{13}+N_1\ge19$, where $N_1$ counts the rainbows of step one
+  in local coordinates. For a nonnegative weight vector $w$,
   multiply by $\min_e w_e/v_e$ and round up, where $v$ is the
   vector of coefficients in the chosen inequality.
 * Order 14 has at least 20 when $\max(i,j)+17d<n$, when
@@ -144,7 +144,13 @@ $w\cdot r\ge\lceil k\min_e(w_e/v_e)\rceil$ by integrality.
 ## Groups of placements
 
 Take $t\ge2$ distinct origins on a row, column or slope-one diagonal at
-one step $d$. For orders 11 through 14 use respective thresholds
+one step $d$. At order nine use $q=1$ with $t\ge4$ and span
+less than $d$. The [compatibility graph](../dec13_rainbows/NINE.md)
+excludes four zero-count copies, so the score is at least $t-3$.
+Both readers encode this as a contribution of $t-1$ with a
+correction of $-2$. This is a bound for the group as a whole.
+
+For orders 11 through 14 use respective thresholds
 $q=6,10,16,19$. Require span less than $d$ for orders 11 through 13,
 and span at most $9d$ for order 14. At order 14 the weaker threshold
 of 18 also holds up to span $10d$. The [catalog through 18](../dec13_catalog/EIGHTEEN.md)
@@ -276,13 +282,15 @@ additional score from marks. Older files may also omit the groups. Initialize $J
    implicit reflection on upper placements.
 
 All multiplicities are added, including overlaps and fixed points.
-For selected groups raise the exceptional floor by adding
+When an archive supplies an optional final integer, raise the
+exceptional floor of selected groups by adding
 position-dependent marks using the [shared allowance rule](../dec13_rainbows/BONUS.md).
 Both readers call the same [cover checker](../dec13_rainbows/bonus.py).
 It charges both orientations and all repeated occurrences against a
 single allowance $\max(0,-A_e)$ per physical triple. Its returned
 increment is included in $J$. Each such charge leaves the sum of
-positive coefficients unchanged.
+positive coefficients unchanged. The side-105 certificate has no
+such increment.
 The lower terms are bounded above by their actual price sums and
 the upper terms bound those same sums after subtracting the residual.
 Consequently

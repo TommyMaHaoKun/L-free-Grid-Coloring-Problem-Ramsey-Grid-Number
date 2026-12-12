@@ -1,11 +1,11 @@
-# Every three-coloring of a 106-square contains a directed L
+# Every three-coloring of a 105-square contains a directed L
 
-**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,105\}^2$
+**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,104\}^2$
 with at most three colors there exist $x,y$ and $h>0$ for which
 $(x,y),(x+h,y),(x+h,y+h)$ have the same color. With the existing
 proper 20-square this gives
 
-$$21\le R_3(\mathcal L)\le106.$$
+$$21\le R_3(\mathcal L)\le105.$$
 
 The proof applies to the full square. It does not assume a rank bound,
 a repeating pattern or any of the open hypotheses for strict sources.
@@ -22,34 +22,32 @@ $$
 
 Here $C$ is the total cost of upper bounds from equal-pair counts on
 lines, $A_e$ is the net price on each physical triple and $r_e$ its
-rainbow indicator. Two exact replays of the [integer witness](side106.json.xz)
+rainbow indicator. Two exact replays of the [integer witness](side105.json.xz)
 give the following values.
 
 | Quantity | Value |
 |---|---:|
-| Lower score $J$ | 86,106,026,495,728,324 |
-| Cap cost $C$ | 85,895,846,236,385,280 |
-| Sum of 88,626 positive residuals | 194,103,504,915,184 |
-| Upper score $V$ | 86,089,949,741,300,464 |
-| Contradiction $J-V$ | **16,076,754,427,860** |
+| Lower score $J$ | 84,912,872,976,765,426 |
+| Cap cost $C$ | 84,291,018,999,559,168 |
+| Sum of 88,353 positive residuals | 204,142,489,545,124 |
+| Upper score $V$ | 84,495,161,489,104,292 |
+| Contradiction $J-V$ | **417,711,487,661,134** |
 
-The certificate uses 16,647 single placements, each with its reflection,
-3,239 reflected groups and 130 upper caps. The lower score includes
-**138,423,238,943,318** from [additional marks](../dec13_rainbows/BONUS.md).
-The group inequalities restrict the possible low scores. For each
-exceptional case the certificate uses triples with unused upper
-coefficients to raise the guarantee. Accounting for the original and
-reflected occurrences together keeps the sum of positive residuals
-unchanged.
+The certificate uses 15,622 single placements, each with its reflection,
+3,069 reflected groups and 129 upper caps. Of the groups, 150
+use [order nine](../dec13_rainbows/NINE.md). Their total lower
+contribution is **1,031,454,552,788,872**. Each uses the fact that
+four nearby copies on a line cannot all have zero rainbows.
+The individual terms also use the [stronger unit-step count inside a
+19-square](../dec13_catalog/UNIT19.md).
 
 ## Reproduction
 
 From the repository root run either global computation with Python 3.11.
 The first uses NumPy. The second uses only the standard library.
-The two global calculations share the [mark checker](../dec13_rainbows/bonus.py).
 
-    python -B research/dec13_square/verify.py side106.json.xz
-    python -B research/dec13_square/independent.py side106.json.xz
+    python -B research/dec13_square/verify.py side105.json.xz
+    python -B research/dec13_square/independent.py side105.json.xz
 
 For a full local replay, use the following guides. These include the
 computational arguments establishing the input inequalities.
@@ -69,6 +67,7 @@ computational arguments establishing the input inequalities.
    and the [order-13 pair test through fifteen](../dec13_rainbows/EXTENSIONS.md#order-13-through-fifteen-rainbows).
    For the unit count include the filtered test through seventeen
    and the test through sixteen with at most one unit rainbow.
+   Then verify [the order-13 refinement through score 18](../dec13_catalog/UNIT19.md).
 7. [The unrestricted order-14 catalog through nineteen](../dec13_catalog/WEIGHTS.md)
    with the filter excluding both legs two and four,
    and [the wide pair tests](../dec13_rainbows/WIDE.md).
@@ -82,10 +81,10 @@ computational arguments establishing the input inequalities.
     [weighted groups](../dec13_rainbows/WIDE.md).
 11. [Parity tests at order 15](../dec13_catalog/PARITY.md) and
     [weighted extension costs](../dec13_catalog/EXTENSION_COSTS.md).
-12. [Additional marks on exceptional copies](../dec13_rainbows/BONUS.md),
-    including the [coverage check at score eight](../dec13_rainbows/FRINGE.md#coverage-at-score-eight).
+12. [The order-nine compatibility graph](../dec13_rainbows/NINE.md).
 
-The [side-107 proof](SIDE107.md) uses the earlier group bounds.
-The [side-114 proof](SIDE114.md) uses the ordinary and outermost-triple
+The [side-106 proof](SIDE106.md) uses additional marks on individual
+triples in exceptional copies. The [side-107 proof](SIDE107.md) uses
+the earlier group bounds. The [side-114 proof](SIDE114.md) uses the ordinary and outermost-triple
 counts. The [side-120 proof](SIDE120.md) uses the order-13 pair exclusion
 through 14 and the earlier individual bounds.

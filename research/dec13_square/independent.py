@@ -150,7 +150,7 @@ def implied(m,w,b,r,level=0):
         return (sum(ascending[:3])>=b and all(w[i]>=b for i,j,k in one)
                 and all(w[i]+w[j]>=b for i,j,k in two))
     if m==13 and r>=16:
-        return all(18*z>(b-1)*(2 if a+c+t==10 else 1)
+        return all(19*z>(b-1)*(2 if a+c+t==10 else 1)
                    for z,(a,c,t) in zip(w,triples(m)))
     if m==14:
         legs = [12-sum(key) for key in triples(14)]
@@ -238,7 +238,9 @@ def check(name):
     for m,d,origins,p,h,*opt in groups:
         minimum,normal = 0,1
         discount = {}
-        if m==11 and h==7 and opt==[4]:
+        if m==9:
+            assert h==1 and not opt and len(origins)>3
+        elif m==11 and h==7 and opt==[4]:
             minimum = 4
         elif m==14 and opt==[4]:
             minimum = {23:22,25:24,26:25,27:25}[h]
@@ -269,7 +271,7 @@ def check(name):
             assert (not opt or (m==12 and opt in ([1],[2]) and h==10)
                     or (m==13 and opt in ([1],[2]) and h==16))
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
-        assert h in range(1,{11:6,12:10,13:16,14:20}[m]+1) or opt in ([3],[4])
+        assert h in range(1,{9:1,11:6,12:10,13:16,14:20}[m]+1) or opt in ([3],[4])
         assert len(origins)>=2
         assert (len({i for i,j in origins})==1 or len({j for i,j in origins})==1
                 or len({i-j for i,j in origins})==1)
@@ -286,14 +288,14 @@ def check(name):
                     if not opt and max(abs(a),abs(b))>=d:
                         least = min(least,18)
                 assert 0<max(abs(a),abs(b))<=limit
-            r = {11:3,12:6,13:11,14:17}[m]
+            r = {9:1,11:3,12:6,13:11,14:17}[m]
             if d%2==0 and m==12:
                 r = 7
             if m==12 and x>=7*d and y+17*d<n:
                 r = 8
             if m==13 and (not d%2 or n>=19*d or (x>=6*d and y+17*d<n)):
                 r = 13
-            if m!=14 and (max(x,y)+17*d<n or min(x,y)>=(19-m)*d):
+            if m in (11,12,13) and (max(x,y)+17*d<n or min(x,y)>=(19-m)*d):
                 r = {11:6,12:10,13:15}[m]
             if m==14 and (min(x,y)>=5*d or (x+17*d<n and y+17*d<n)
                           or (y+17*d<n and x>=5*d)):
@@ -313,7 +315,9 @@ def check(name):
                 u,v = x+d*(a+t),y+d*t
                 planes[z][v][u] += price
                 planes[z][n-1-u-z][n-1-v-z] += price
-        if opt==[3] and m in (12,13):
+        if m==9:
+            least = 1-3  # Charge one per copy, subtract three exceptions.
+        elif opt==[3] and m in (12,13):
             least = max(least,{12:7,13:14}[m])
         elif m in (12,13) and opt:
             cutoff = (8 if opt==[1] else 9) if m==12 else (13 if opt==[1] else 14)
@@ -345,4 +349,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side106.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side105.json.xz")
