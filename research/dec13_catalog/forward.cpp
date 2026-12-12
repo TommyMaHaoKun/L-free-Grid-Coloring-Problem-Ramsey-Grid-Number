@@ -1,6 +1,6 @@
-// Extend anchored T13 words into a larger triangle. All rejections have
+// Extend anchored T13 or T14 words into a larger triangle. All rejections have
 // forward implication checks. A surviving word goes to the square test.
-// C++17, use with forward.py.
+// C++17, use with forward.py or twenty.py.
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
@@ -11,19 +11,25 @@
 using namespace std;
 
 constexpr int MaxV=210,MaxL=3*MaxV;
+#ifdef ORDER14
+constexpr int Cols=13;
+#else
+constexpr int Cols=12;
+#endif
+constexpr int Old=Cols*(Cols+1)/2;
 int side=18,n,base;
 struct Edge{int a,b,c;};
 vector<Edge> fixedpair,triples;
-// Old cells are the 78 sites in columns x=0,...,11. Number the new
+// The anchor includes every column before Cols. Number the new
 // cells from zero, in increasing (x,y) order. Two new sites i<j in
 // column x complete one triple with (x+i-j,i).
 void setup(){
  int k=0,id[23][23];
  for(int x=0;x<side;x++)for(int y=0;y<=x;y++)id[x][y]=k++;
- n=base=k-78;assert(n<=MaxV);
- for(int x=12;x<side;x++)for(int i=0;i<=x;i++)for(int j=i+1;j<=x;j++){
-  int u=id[x][i]-78,v=id[x][j]-78,w=id[x+i-j][i];
-  if(w<78)fixedpair.push_back({u,v,w});else triples.push_back({u,v,w-78});
+ n=base=k-Old;assert(n<=MaxV);
+ for(int x=Cols;x<side;x++)for(int i=0;i<=x;i++)for(int j=i+1;j<=x;j++){
+  int u=id[x][i]-Old,v=id[x][j]-Old,w=id[x+i-j][i];
+  if(w<Old)fixedpair.push_back({u,v,w});else triples.push_back({u,v,w-Old});
  }
 }
 struct Arc{int v,u;};
@@ -39,7 +45,7 @@ struct Arc{int v,u;};
 #endif
 struct Proof {
  int third[256][256],cell[MaxV],known[MaxL],epoch=1;
- uint64_t have[78][3],all;
+ uint64_t have[Old][3],all;
  vector<int> db;
  bool done;
  Proof(){
@@ -58,16 +64,16 @@ struct Proof {
   assert(0<k&&k<=64);
   memset(have,0,sizeof(have));memset(known,0,sizeof(known));epoch=1;
   for(int i=0;i<k;i++){
-   assert(words[i].size()==78);
-   for(int j=0;j<78;j++){
+   assert(words[i].size()==Old);
+   for(int j=0;j<Old;j++){
     int c=words[i][j]-48;assert(c>=0&&c<3);
     have[j][c]|=uint64_t(1)<<i;
    }
   }
   all=~uint64_t(0)>>(64-k);
   int m=0;
-  for(int j=78;j<side*(side+1)/2;j++)cell[m++]=j;
-  for(int j=0;j<78;j++)if(have[j][0]!=all&&have[j][1]!=all&&have[j][2]!=all)cell[m++]=j;
+  for(int j=Old;j<side*(side+1)/2;j++)cell[m++]=j;
+  for(int j=0;j<Old;j++)if(have[j][0]!=all&&have[j][1]!=all&&have[j][2]!=all)cell[m++]=j;
   assert(m==n&&n<=MaxV);
   db.clear();db.push_back(0);done=false;
  }
@@ -80,18 +86,18 @@ struct Proof {
   int i=cell[l/3],c=l%3;
   if(r==0){
    // Original restriction on a varying anchor site.
-   assert(i<78&&!have[i][c]);
+   assert(i<Old&&!have[i][c]);
   }else if(r<0){
    int t=-1-r;
    if(t<MaxL){
     assert(fact(t));
     int j=cell[t/3],d=t%3;
-    if(i<78&&j<78){
+    if(i<Old&&j<Old){
      // The two old colors have no common supporting word.
      assert(!(have[i][c]&have[j][d]));
     }else{
      // A fixed old color and two equal new colors.
-     int k=third[i][j];assert(k>=0&&k<78&&c==d&&have[k][c]==all);
+     int k=third[i][j];assert(k>=0&&k<Old&&c==d&&have[k][c]==all);
     }
    }else{
     t-=MaxL;int a=t/MaxL,b=t%MaxL;
@@ -161,10 +167,10 @@ struct Solver{
  // group. Dropping other constraints on old sites relaxes the problem.
  void init(const string* words,int k){
   top=processed=depth=changes=conflicts=propagations=decisions=0;
-  int pos[78]={},vars[78]={};uint64_t have[78][3]={};
-  for(int i=0;i<k;i++)for(int j=0;j<78;j++)have[j][words[i][j]-48]|=uint64_t(1)<<i;
+  int pos[Old]={},vars[Old]={};uint64_t have[Old][3]={};
+  for(int i=0;i<k;i++)for(int j=0;j<Old;j++)have[j][words[i][j]-48]|=uint64_t(1)<<i;
   n=base;
-  for(int j=0;j<78;j++){
+  for(int j=0;j<Old;j++){
    int count=(have[j][0]!=0)+(have[j][1]!=0)+(have[j][2]!=0);
    if(count>1){pos[j]=n;vars[n-base]=j;n++;}else pos[j]=-1;
   }
@@ -355,16 +361,16 @@ int main(){
  solver=new Solver;
  string w;
  while(cin>>w){
-  assert(w.size()==78&&w.find_first_not_of("012")==string::npos);
+  assert(w.size()==Old&&w.find_first_not_of("012")==string::npos);
   words.push_back(w);
  }
  assert(cin.eof()&&words.size()<=3*4096);
  int count=words.size();
  for(int i=0;i<count;){
   int j=i+1,changes=0;
-  bool diff[78]={};
+  bool diff[Old]={};
   while(j<count&&j<i+64){
-   for(int q=0;q<78;q++)if(words[i][q]!=words[j][q]&&!diff[q]){
+   for(int q=0;q<Old;q++)if(words[i][q]!=words[j][q]&&!diff[q]){
     diff[q]=true;
     changes++;
    }

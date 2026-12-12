@@ -87,7 +87,7 @@ def threshold(n,m,d,x,y):
         if m==13 and (max(min(x,y),edge-max(x,y))>=7*d or (x>=7*d and y+18*d<n)):
             r = 16
     if m==14 and (max(min(x,y),edge-max(x,y))>=5*d or (x>=5*d and y+17*d<n)):
-        r = 20
+        r = 21
     return r
 
 
@@ -296,7 +296,7 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
         elif code==3 and m!=11:
             assert (m,high) in ((12,11),(13,18),(14,20))
         elif code:
-            assert (m==11 and high==6) or (m==12 and high==10 and code in (1,2)) or (m==13 and high==16 and code in (1,2))
+            assert (m==11 and high==6) or (m==12 and high==10 and code in (1,2,5)) or (m==13 and high==16 and code in (1,2))
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
         assert m==9 or BASE[m]<high<={11:6,12:10,13:16,14:20}[m] or (m in (12,13) and code==3) or (code==4 and high in (7,23,25,26,27))
         assert len(origins)==len(set(map(tuple,origins)))>=2
@@ -343,8 +343,8 @@ def replay(n,rows,patterns,caps,groups=(),marks=None):
             legs = (3,4,5,6,9) if m==12 else (2,4,10)
             weight = 1+np.isin(h,legs)
             least = max(least,7 if m==12 else 14)
-        if m==12 and code in (1,2):
-            least = max(least,min(7+code,least+len(origins)-1))
+        if m==12 and code in (1,2,5):
+            least = max(least,min(10 if code==5 else 7+code,least+len(origins)-1))
         if m==13 and code in (1,2):
             least = max(least,min(12+code,least+len(origins)-1))
         priced_groups.append((m,d,origins,p,high,code,least))
@@ -387,4 +387,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side105.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side104.json.xz"))

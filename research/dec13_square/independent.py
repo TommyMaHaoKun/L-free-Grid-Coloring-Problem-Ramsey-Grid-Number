@@ -201,7 +201,7 @@ def check(name):
         assert p>0 and d>0 and min(x,y)>=0 and max(x,y)+(m-2)*d<n
         allowed = {10:1,11:3,12:6,13:11,14:17,15:20}[m]
         if m==14 and (max(x,y)+17*d<n or min(x,y)>=5*d or (x>=5*d and y+17*d<n)):
-            allowed = 20
+            allowed = 21
         if m==12 and d%2==0:
             allowed = 7
         if m==12 and x-7*d>=0 and y+17*d<n:
@@ -268,7 +268,7 @@ def check(name):
             elif m==13:
                 discount = {2:-1,4:-1,10:-1}
         else:
-            assert (not opt or (m==12 and opt in ([1],[2]) and h==10)
+            assert (not opt or (m==12 and opt in ([1],[2],[5]) and h==10)
                     or (m==13 and opt in ([1],[2]) and h==16))
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
         assert h in range(1,{9:1,11:6,12:10,13:16,14:20}[m]+1) or opt in ([3],[4])
@@ -320,7 +320,7 @@ def check(name):
         elif opt==[3] and m in (12,13):
             least = max(least,{12:7,13:14}[m])
         elif m in (12,13) and opt:
-            cutoff = (8 if opt==[1] else 9) if m==12 else (13 if opt==[1] else 14)
+            cutoff = ({1:8,2:9,5:10}[opt[0]]) if m==12 else (13 if opt==[1] else 14)
             least = max(least,min(cutoff,least+len(origins)-1))
         priced_groups.append((m,d,origins,p,h,opt[0] if opt else 0,minimum or least))
         lower += 2*p*(normal*h*(len(origins)-1)+(minimum or least))
@@ -349,4 +349,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side105.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side104.json.xz")

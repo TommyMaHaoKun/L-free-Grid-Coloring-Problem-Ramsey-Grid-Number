@@ -73,9 +73,9 @@ The following stronger counts apply separately at each origin.
   in local coordinates. For a nonnegative weight vector $w$,
   multiply by $\min_e w_e/v_e$ and round up, where $v$ is the
   vector of coefficients in the chosen inequality.
-* Order 14 has at least 20 when $\max(i,j)+17d<n$, when
+* Order 14 has at least 21 when $\max(i,j)+17d<n$, when
   $\min(i,j)\ge5d$, or when $i\ge5d$ and $j+17d<n$.
-  These cases follow from the [anchored exclusions through 19](../dec13_catalog/NINETEEN.md#inside-the-square-of-side-18).
+  These cases follow from the [anchored exclusions through 20](../dec13_catalog/TWENTY.md#extension-inside-a-square-of-side-18).
 
 For a vector of nonnegative integer weights $w$, a count of at least
 $r$ gives a weighted score at least the sum of the $r$ smallest entries.
@@ -219,7 +219,13 @@ most seven rainbows, all the others have at least eleven. Otherwise
 the exceptional copy contributes at least eight.
 
 At order 12 flag 2 increases the split point to eight, so one uses
-$\max(b,\min(9,b+t-1))$ as the last term. At order 13 flag 2 uses
+$\max(b,\min(9,b+t-1))$ as the last term. At order 12 flag 5
+uses [the split at nine](../dec13_rainbows/EXTENSIONS.md#allowing-nine-on-the-first-copy)
+and the last term $\max(b,\min(10,b+t-1))$. If a count is at most nine,
+every other count is at least eleven. Otherwise the total is at least
+$10t$.
+
+At order 13 flag 2 uses
 $q=16$ and $b=\min(16,\min_a r_a)$, replacing the last term by
 $\max(b,\min(14,b+t-1))$. This uses the
 [asymmetric tests](../dec13_rainbows/EXTENSIONS.md). If a copy has
@@ -289,8 +295,8 @@ Both readers call the same [cover checker](../dec13_rainbows/bonus.py).
 It charges both orientations and all repeated occurrences against a
 single allowance $\max(0,-A_e)$ per physical triple. Its returned
 increment is included in $J$. Each such charge leaves the sum of
-positive coefficients unchanged. The side-105 certificate has no
-such increment.
+positive coefficients unchanged. The side-104 and side-105 certificates use the unmarked
+version.
 The lower terms are bounded above by their actual price sums and
 the upper terms bound those same sums after subtracting the residual.
 Consequently
