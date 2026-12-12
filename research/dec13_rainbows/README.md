@@ -43,6 +43,10 @@ in two copies and discount the three longest legs at order 11. The
 [fringe enumeration](FRINGE.md) checks the higher rainbow counts for
 those discounts.
 
+At [order nine](NINE.md) the individual minimum is zero. A compatibility
+graph on the 252 possible labeled words with no rainbow gives the
+line bound $k-3$ at all steps.
+
 ## A finite patch independent of the two distances
 
 For the horizontal case translate the first origin to $(0,0)$. The

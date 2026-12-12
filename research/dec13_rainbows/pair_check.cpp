@@ -396,7 +396,7 @@ int main(int argc, char **argv) {
     int q=argc==2 && !classic ? stoi(argv[1]) : 0;
     if (q<0 || q>10) return 2;
     int m,n;
-    if (!(cin>>m>>n) || m<11 || m>14 || n<1 || n>1000000) return 2;
+    if (!(cin>>m>>n) || m<9 || m>14 || n<1 || n>1000000) return 2;
     if (before<0 || before>=n) return 2;
     const int k=m-2, cells=m*(m-1)/2;
     vector<string> raw(n);
