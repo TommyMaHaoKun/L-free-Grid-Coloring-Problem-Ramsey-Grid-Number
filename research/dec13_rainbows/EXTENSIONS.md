@@ -290,6 +290,34 @@ to reversal checks 4,812,066 representatives. The bitset filter leaves
 clipped patch, with 114,269 clause additions in the unit-propagation
 replay.
 
+### A second score with threshold eight
+
+**PROVED, computer-assisted.** In addition to the marks in the table,
+mark $008,017,026$ at $h=1$ and $007$ at $h=2$. Give every rainbow
+one point, then add two points for each marked rainbow except that
+$124$ at $h=2$ adds just one. For this score $U$, every copy has
+$U\ge5$ and at most one has $U<8$. Thus
+$$
+\sum_i U_i \ge 8k-3.
+$$
+
+Any copy with $U<8$ has $R\le7$. Streaming the enumeration through
+seven gives 463 classes with $U<8$ and no score below five.
+
+| Rainbows | $U=5$ | $U=6$ | $U=7$ |
+|---:|---:|---:|---:|
+| 3 | 2 | 3 | 6 |
+| 4 | 0 | 2 | 11 |
+| 5 | 2 | 21 | 87 |
+| 6 | 0 | 24 | 138 |
+| 7 | 0 | 0 | 167 |
+
+The classes expand to 2,778 orientations. The test checks 23,160,186 pairs
+up to reversal. The bitset filter retains 468,461, of which 27,001
+reach the SAT stage. The clipped test rejects all but 296.
+For each of those the horizontal and diagonal tests reject both orders
+at radius two.
+
 ## Order 13 through fifteen rainbows
 
 **PROVED, computer-assisted.** If two order-13 copies are in the same
@@ -370,6 +398,7 @@ The following commands check the additional cases.
     python -B extensions.py ./pair_check weighted11-full ./maximum ./fringe
     python -B extensions.py ./pair_check asym11 ./maximum ./fringe
     python -B extensions.py ./pair_check orbit11
+    python -B extensions.py ./pair_check orbit11-high ./maximum
     python -B extensions.py ./pair_check deep13
     python -B cross13.py ./pair_check --maximum ./maximum
     python -B cross13.py ./pair_check --maximum ./maximum --cut 13

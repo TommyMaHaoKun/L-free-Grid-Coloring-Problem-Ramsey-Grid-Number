@@ -105,6 +105,53 @@ def orbit11():
     return words,0
 
 
+def surcharge11(x,y,h):
+    shape = tuple(sorted((x-y,y,9-x-h)))
+    if h==2 and shape==(1,2,4):
+        return 1
+    if h==1 and shape in ((0,0,8),(0,1,7),(0,2,6)):
+        return 2
+    if h==2 and shape==(0,0,7):
+        return 2
+    return 2*int(marked11(x,y,h))
+
+
+def orbit11_high(maximum):
+    """Test a larger set of marks, charging one or two extra units."""
+    edges = triples(11)
+    coords = [(x,y,h) for x in range(10) for y in range(x+1)
+              for h in range(1,10-x)]
+    assert len(coords)==len(edges)==165
+    for (x,y,h),(i,j,k) in zip(coords,edges):
+        assert i==x*(x+1)//2+y and j==(x+h)*(x+h+1)//2+y and k-j==h
+    rates = [surcharge11(*p) for p in coords]
+    assert Counter(rates)=={0:51,1:6,2:108}
+    marks = [(i,j,k,w) for (i,j,k),w in zip(edges,rates) if w]
+    total, low = Counter(), Counter()
+    selected = []
+    args = [Path(maximum).resolve(),"11","7","6","11","11"]
+    with subprocess.Popen(args,stdout=subprocess.PIPE,text=True) as proc:
+        for line in proc.stdout:
+            m,value,s = line.split()
+            assert m=="11" and len(s)==55
+            r = int(value)
+            total[r] += 1
+            w = r+sum(t for i,j,k,t in marks
+                      if s[i]!=s[j] and s[j]!=s[k] and s[i]!=s[k])
+            assert w>=5
+            if w<8:
+                assert score(s,edges)==r
+                low[r,w] += 1
+                selected.append(s)
+        assert proc.wait()==0
+    assert total=={3:11,4:122,5:2609,6:56659,7:352513}
+    assert low=={(3,5):2,(3,6):3,(3,7):6,(4,6):2,(4,7):11,
+                 (5,5):2,(5,6):21,(5,7):87,(6,6):24,(6,7):138,(7,7):167}
+    words = expand(selected,11)
+    assert (len(selected),len(words))==(463,2778)
+    return words,0
+
+
 def long_legs():
     words = read(ROOT / "dec13_square/catalogs.json.xz", BASIC)["11/6"]
     edges = triples(11)
@@ -353,6 +400,8 @@ def run(exe,m,words,right):
         audit = {
             1266: (71725, 932,
                    "bec2d4199a6f81964b5fb6e61eb80a766eda97bde3fda4b744977a057baf40f3"),
+            2778: (468461, 27001,
+                   "8432a46944583628d7541e6ad6c92a36845754c041b8fdfc1fc01dee823b6e38"),
             44196: (61259601, 410787,
                     "1a80047aa54f4cc55a13613ff4721afea2ebb1d80c226491fa6eb50a8d93d800"),
             45606: (2955490, 3249,
@@ -390,6 +439,8 @@ if __name__ == "__main__":
             run(exe, 11, *weighted11(sys.argv[3]))
         elif kind == "orbit11":
             run(exe, 11, *orbit11())
+        elif kind == "orbit11-high":
+            run(exe, 11, *orbit11_high(sys.argv[3]))
         elif kind == "deep13":
             run(exe, 13, *deep13())
         elif kind == "legs11":

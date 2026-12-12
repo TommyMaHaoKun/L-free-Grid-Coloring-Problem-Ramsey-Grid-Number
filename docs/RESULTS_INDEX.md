@@ -15,6 +15,7 @@ specifies the local inequalities used by the certificates.
 | Weighted order-13 counts in groups of nearby copies | [Two marked steps](../research/dec13_rainbows/WEIGHTED13.md) |
 | Groups of nearby order-14 triangles | [Shift tests and equality cases](../research/dec13_rainbows/WIDE.md) |
 | Nearby triangles and their weighted counts | [Pair tests](../research/dec13_rainbows/README.md) and [discounted counts](../research/dec13_rainbows/EXTENSIONS.md) |
+| Rainbow counts on two parallel lines of a triangle and a separate proof of $R_3\le378$ | [Parallel lines](../research/dec13_diagonal/PARALLEL.md) |
 | Joint upper bound for three overlapping triangles | [Boundary equalities](../research/dec13_boundary/README.md) |
 | Partial colorings that always extend, with exact square counts through side eight | [Corner theorem](../research/dec13_construction/CORNERS.md) |
 | Triangular pattern in a 20 by 21 rectangle excluded from every 21-square | [Frames](../research/dec13_construction/FRAMES.md) |
@@ -29,6 +30,7 @@ specifies the local inequalities used by the certificates.
 
 - [Classification of complete sumsets](../research/dec13_products/README.md) including collapsed cubes and the sharp three-summand obstruction.
 - [Complete direct sums](../research/dec13_products/ENERGY.md) satisfy [an energy bound](../research/dec13_products/COUPLING.md) of $12E\le115n^2-180n$ and [a packing bound](../research/dec13_products/PACKING.md) of $3M<16L$ under the stated separation hypothesis.
+- [Span bound](../research/dec13_diagonal/FORCING.md) for all-forcing sources and sources with few nonforcing corners.
 - [Endpoint deletion](../research/dec13_diagonal/README.md) disproves EP10 even when all corners force their bends.
 
 ## December 4 checkpoint
