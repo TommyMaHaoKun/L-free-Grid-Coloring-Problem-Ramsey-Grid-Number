@@ -35,6 +35,13 @@ column orbit in a proper 21-square by six members. This forces at
 least 12,400 choices of three rows and three columns with centered
 rank two.
 
+[Filling the upper corner](CORNERS.md) reduces the side-21 search
+to 413 prescribed sites. Every proper assignment on $y-x<14$ has
+at least 2,259,063,792 completions. On $y-x<13$ the exact minimum
+positive count is 52,665,812,136 over locally extendible order-eight
+triangles. The same recurrence counts all proper labeled squares
+through side eight.
+
 ## Two matrix families
 
 Use the centered matrix
