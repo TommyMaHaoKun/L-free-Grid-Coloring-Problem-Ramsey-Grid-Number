@@ -236,6 +236,11 @@ def examples():
 
 
 def rectangles():
+    cases = [(i, j) for i in range(2, 7) for j in range(2, 8) if (i, j) != (4, 3)]
+    assert len(cases) == 29
+    print("20 by 21 order 13 additions",
+          sum(exclude(21, 20, i, j, 2, fixed_sites=sites(13, i, j), height=20)
+              for i, j in cases))
     cases = [(i, j) for i in range(2, 6) for j in range(2, 7) if (i, j) != (4, 2)]
     assert len(cases) == 19
     print("20 by 21 additions", sum(exclude(21, 20, i, j, 2, fixed_sites=sites(14, i, j),

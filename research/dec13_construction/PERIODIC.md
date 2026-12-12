@@ -10,9 +10,10 @@ the directed triples $(x,y),(x+d,y),(x+d,y+d)$ with $d>0$.
 * For $m\ge8$, all six lines have the form $F(x,y)=\pi((x+y)\bmod3)$
   for **one common permutation** $\pi$. An order-seven example violates
   the conclusion.
-* **14 is the largest possible order.** The order-14 frame occurs in a
-  proper 20 by 21 rectangle, necessarily at origin $(4,2)$. It is
-  impossible in a 20 by 22 rectangle and in a 21-square.
+* **14 is the largest possible order.** A proper 20 by 21 rectangle
+  contains at most one frame of order 13 or 14. Both orders occur,
+  necessarily at $(4,3)$ and $(4,2)$ respectively. Both are impossible
+  in a 20 by 22 rectangle and in a 21-square.
 * In the 21-square restricted to $y-x\le k$, the largest $k$ allowing
   this order-14 frame is 1. The largest triangular host is $T_{23}$.
   For order 13 the corresponding thresholds are 3 and $T_{23}$ by the
@@ -167,13 +168,28 @@ $y-x\le\max(2,j-i+2)$, the smallest band of index at least two
 containing the frame. The same square exclusion holds for larger
 squares since the frame spans just 17 rows and columns.
 
-In a 20 by 21 rectangle the possible origins satisfy $2\le i\le5$
+## Rectangles at orders 13 and 14
+
+In a 20 by 21 rectangle the order-14 origins satisfy $2\le i\le5$
 and $2\le j\le6$. The 19 choices other than $(4,2)$ all fail.
 In a 20 by 22 rectangle, if $j\ge3$, the last 21 columns would
 require $(i,j-1)=(4,2)$. Then the first 21 columns contain the
 forbidden placement $(4,3)$. This leaves $(4,2)$ alone for a direct
 20 by 22 test, which also fails. Restricting to 22 consecutive
 columns containing the frame excludes any longer rectangle of height 20.
+
+For order 13, $2\le i\le6$ and $2\le j\le7$. The 29 placements other
+than the one at $(4,3)$ in the [first rectangle](rectangle.txt) all
+fail. In a 20 by 22 rectangle, $j\le7$ would force $(i,j)=(4,3)$
+by the first 21 columns, and $j\ge3$ would force $(i,j)=(4,4)$ by
+the last 21. These rules contradict each other on $3\le j\le7$
+and exclude the two endpoints $j=2,8$ individually.
+
+Finally the only possible frames of orders 13 and 14 share the
+sites $(3,1),(3,2),(3,3)$. Their three different phases force the
+same palette permutation in both frames. The order-13 site $(15,2)$
+and the order-14 sites $(18,2),(18,5)$ would then form a monochromatic
+triple. Thus the two orders cannot coexist.
 
 ## Replay
 
@@ -187,8 +203,9 @@ python -B periodic.py
 ~~~
 
 The exclusions use the [same checked SAT procedure](FRAMES.md#reproduction)
-on the indicated sites with all 87 frame colors fixed to $x+y$ modulo
+on the indicated sites with all frame colors fixed to $x+y$ modulo
 three. With `python-sat` 1.9.dev17 the four triangle tests used 4,306
-clause additions and the 15 band tests used 310,519. The rectangle
+clause additions and the 15 band tests used 310,519. The order-14 rectangle
 tests used 733,344 additions at width 21 and 11,536 at width 22.
+The 29 order-13 tests used 1,549,524 additions at width 21.
 Counts of proof steps may vary by solver version.

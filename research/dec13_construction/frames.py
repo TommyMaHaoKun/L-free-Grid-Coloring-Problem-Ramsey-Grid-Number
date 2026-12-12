@@ -128,8 +128,6 @@ def count():
 
 
 def exclude(n, k, i, j, width, ends=False, fixed_sites=None, height=None):
-    from pysat.solvers import Glucose4, Minisat22
-
     grid = [p for p in band(n, k) if height is None or p[0] < height]
     nums = {p: 3 * q + 1 for q, p in enumerate(grid)}
     cnf = []
@@ -144,6 +142,14 @@ def exclude(n, k, i, j, width, ends=False, fixed_sites=None, height=None):
         assert width == 2 and len(sites) == 48
     assert set(sites) <= nums.keys()
     cnf.extend([nums[p] + sum(p) % 3] for p in sites)
+    additions = refute(cnf, 3 * len(nums))
+    print("side", n, "band", k, "origin", (i, j), "fixed", len(sites),
+          "additions", additions, flush=True)
+    return additions
+
+
+def refute(cnf, variable_count):
+    from pysat.solvers import Glucose4, Minisat22
 
     with Glucose4(bootstrap_with=cnf, with_proof=True) as g:
         assert g.solve() is False
@@ -164,7 +170,7 @@ def exclude(n, k, i, j, width, ends=False, fixed_sites=None, height=None):
                     if line.strip() == "0":
                         continue
                     vals = list(map(int, line.split()))
-                    assert vals.pop() == 0 and all(0 < abs(t) <= 3 * len(nums) for t in vals)
+                    assert vals.pop() == 0 and all(0 < abs(t) <= variable_count for t in vals)
                     clause = tuple(sorted(vals))
                     if erase:
                         active.discard(clause)
@@ -178,8 +184,6 @@ def exclude(n, k, i, j, width, ends=False, fixed_sites=None, height=None):
                         additions += 1
         assert not full.propagate()[0]
     assert additions > 0
-    print("side", n, "band", k, "origin", (i, j), "fixed", len(sites),
-          "additions", additions, flush=True)
     return additions
 
 

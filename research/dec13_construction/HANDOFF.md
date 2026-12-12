@@ -55,6 +55,17 @@ rectangle at a unique placement and is impossible in any 20 by 22
 rectangle. A six-cycle of binary word choices gives exact counts
 for the smallest triangular hosts.
 
+[Allowing one exceptional site](PUNCTURED.md) gives exactly one
+additional frame coloring on the 20 by 21 rectangle, at order 13.
+Each order-13 or order-14 frame in a proper 21-square differs in at
+least two cells from every choice of six period-three words.
+
+The [boundary transfer](TRANSFER.md) reduces the unrestricted side-21
+search to 321 prescribed cells and at most 729 states per layer.
+It counts more than $3.85\times10^{23}$ proper labeled 20-squares
+and $1.15\times10^{23}$ proper 20 by 21 rectangles. All colorings
+counted contain a 14-square patch that cannot occur in a 21-square.
+
 For the [mod-26 projection](FIBERS.md), deleting 45 cells from
 a word in $x+3y$ is necessary and sufficient to attain a proper
 partial coloring for a suitable word. There are four optimal words
