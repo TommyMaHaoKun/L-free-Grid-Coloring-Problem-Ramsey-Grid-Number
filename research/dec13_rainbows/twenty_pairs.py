@@ -52,6 +52,28 @@ def entries():
     return low, more, costs
 
 
+def overlaps(ordered, costs):
+    from bonus import INCIDENT
+    incident = set()
+    rest = Counter()
+    counts = integer_shifts(ordered, costs, 5, record=rest, incident=incident)
+    print("remaining", sorted(rest.items()), flush=True)
+    assert counts == list(MATCHED) and rest == SURVIVING
+    assert all(s in (1, 4) and a+b >= 38 for s, a, b in rest)
+    seen = {18: set(), 19: set(), 20: set()}
+    words = sorted(incident)
+    for w, orb in zip(words, orbits(words, 14)):
+        seen[costs[w]].add("".join(map(str, min(orb))))
+    old = json.loads(lzma.decompress((CATALOG / "t14_19.json.xz").read_bytes()))
+    more = json.loads(lzma.decompress((CATALOG / "t14_20.json.xz").read_bytes()))
+    for r, ids in INCIDENT.items():
+        rows = more if r == 20 else old
+        assert seen[r] == {rows[i] for i in ids}
+    assert len(words) == 192
+    assert {r: len(v) for r, v in seen.items()} == {18: 1, 19: 16, 20: 72}
+    print("PASS class indices of surviving words", flush=True)
+
+
 def check(exe, wide):
     low, more, costs = entries()
     ordered = low + more
@@ -61,11 +83,7 @@ def check(exe, wide):
         result = run(exe, 14, ordered, len(low), shift)
         assert result == INTERVALS[shift]
     if wide:
-        rest = Counter()
-        counts = integer_shifts(ordered, costs, 5, record=rest)
-        print("remaining", sorted(rest.items()), flush=True)
-        assert counts == list(MATCHED) and rest == SURVIVING
-        assert all(s in (1, 4) and a+b >= 38 for s, a, b in rest)
+        overlaps(ordered, costs)
     print("PASS order 14 threshold 21", flush=True)
 
 

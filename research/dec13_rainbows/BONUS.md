@@ -66,12 +66,77 @@ $M_t\ge1$ by construction. For an aligned pair either exceptional
 copy supplies a hit. Every last level is below $q$, so in the
 absence of an exception the surplus alone suffices.
 
+## Combining the order-14 indicators and clipped counts
+
+The [threshold of 21](WIDE.md#a-threshold-of-21) permits a stronger
+choice of levels for some lines of span at most $8d$. A subset of
+origins is called admissible if every pair has separation $d$, $4d$
+or more than $5d$. Write $\alpha$ for the largest admissible size.
+An origin in a subset is isolated if its distance from every other
+member exceeds $5d$.
+
+Use this rule when **every admissible subset of size $\alpha$ has
+no isolated origin**. To check it, try each origin as an isolated
+one and compute the maximum admissible size among origins farther than
+$5d$ from it. In every case this maximum plus one must be smaller than
+$\alpha$. The function `no_isolate` computes maxima recursively by
+choosing the first point and retaining the compatible later points.
+
+Write $S=\{i:R_i\le20\}$. It is admissible, so $e=\alpha-|S|\ge0$.
+Set
+$$
+ f=20-\sum_i (20-R_i)_+,\qquad F=f+e .
+$$
+The count and indicator bounds now take the form
+$$
+ \sum_i R_i \ge 20(k-1)+(k-\alpha)+F .
+$$
+Indeed clipping at 20 gives $20(k-1)+f$ and the remaining sum is at
+least $k-|S|$. The earlier clipped bound gives $f\ge17$. If $e>0$,
+then $F\ge18$. If $e=0$, every member of $S$ belongs to a pair of
+members at distance $d$ or $4d$. The checked pairs have both counts
+at least 18. Two counts below 20 must both be 19, so again $F\ge18$.
+
+Let $U_r$ be the words with $r$ rainbows occurring on either side of
+a surviving pair at $d$ or $4d$, closed under geometric and palette
+permutations. The [pair checker](twenty_pairs.py) verifies the
+zero-based class indices in `INCIDENT` using the
+[catalog through 19](../dec13_catalog/t14_19.json.xz) for $U_{18},U_{19}$
+and the [classes at 20](../dec13_catalog/t14_20.json.xz) for $U_{20}$.
+They have respectively 1, 16 and 72 classes.
+
+The certificate uses effective floor 18 and the three levels below
+for group code 7 at order 14. Each level requires a set of triples
+in every copy hitting all the indicated words.
+
+| Level | Required words | Classes |
+|---:|---|---:|
+| 18 | All words at $R=17$, plus $U_{18}\cup U_{19}$ | 76 |
+| 19 | All words at $R\le18$, plus $U_{19}$ | 533 |
+| 20 | All words at $R\le19$, plus $U_{20}$ | 3,786 |
+
+For each level $t$, if $F\le t$ then some copy has a required word.
+
+* If $e=0$, all words in $S$ belong to the corresponding $U_r$.
+  A word with $r=18$ or $19$ belongs to every row. If all counts in
+  $S$ equal 20 then $F=20$. Here $|S|=\alpha\ge1$, so a word in
+  $U_{20}$ supplies the hit at the only required level.
+* If $e>0$, then $f\le t-1\le19$. There is at least one count below 20.
+  If there is just one, it is $f$ and is covered by the row for $t$.
+  If there are two they are both 19 at separation $d$, hence both
+  belong to $U_{19}$.
+
+Thus the charging argument works with $F$ in place of $f$, including
+the case $F\ge21$ when the surplus alone pays all three levels.
+The term $k-\alpha$ is retained throughout.
+
 ## Finite checks
 
 The [checker](bonus.py) uses the [order-11 and order-12 catalogs](../dec13_square/catalogs.json.xz)
 through six and nine rainbows respectively, and the [order-13](../dec13_catalog/t13_14.json.xz)
 and [order-14](../dec13_catalog/t14_19.json.xz) catalogs through 14 and
-19. These cover all the required levels. In particular $S\le5$
+19, together with the above 72 classes at 20 for the combined rule.
+These cover all required levels. In particular $S\le5$
 implies $R\le6$ since $N_9\le1$, and $H\le8$ implies $R\le6$ by
 the [fringe test](FRINGE.md). The other scores are at least $R$.
 

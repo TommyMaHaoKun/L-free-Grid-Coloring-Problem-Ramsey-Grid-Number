@@ -123,7 +123,7 @@ def profiles():
             for t,marks in rows]
 
 
-def integer_shifts(ordered,costs,steps,weighted=False,record=None):
+def integer_shifts(ordered,costs,steps,weighted=False,record=None,incident=None):
     """On the common lattice, reject pairs by overlap and propagation."""
     k = 12
     sites = [(x,y) for x in range(k+1) for y in range(x+1)]
@@ -154,6 +154,8 @@ def integer_shifts(ordered,costs,steps,weighted=False,record=None):
                         continue
                     matched += 1
                     if not conflicts(links,sites,shift,left,actual):
+                        if incident is not None:
+                            incident.update((left, right))
                         if record is not None:
                             record[shift,costs[left],costs[right]] += 1
                             deferred += 1
