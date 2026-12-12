@@ -13,6 +13,7 @@ specifies the local inequalities used by the certificates.
 | Weighted lower bounds at order 15 | [Decomposition by parity](../research/dec13_catalog/PARITY.md) |
 | At least 20 rainbows at three order-14 placements inside a square of side 18 | [Corner exclusions](../research/dec13_catalog/NINETEEN.md#inside-the-square-of-side-18) |
 | Order 13 at side 18 and all 643 lower triangles with 15 rainbows at the origin | [Square projections](../research/dec13_catalog/PROJECTIONS.md) |
+| Sharp side threshold for weighted order-14 counts at all placements | [Placement tests](../research/dec13_catalog/PLACEMENTS.md) |
 | Weighted order-13 counts in groups of nearby copies | [Two marked steps](../research/dec13_rainbows/WEIGHTED13.md) |
 | Groups of nearby order-14 triangles | [Shift tests and equality cases](../research/dec13_rainbows/WIDE.md) |
 | Nearby triangles and their weighted counts | [Pair tests](../research/dec13_rainbows/README.md) and [discounted counts](../research/dec13_rainbows/EXTENSIONS.md) |
@@ -21,6 +22,7 @@ specifies the local inequalities used by the certificates.
 | Partial colorings that always extend, with exact square counts through side eight | [Corner theorem](../research/dec13_construction/CORNERS.md) |
 | Triangular pattern in a 20 by 21 rectangle excluded from every 21-square | [Frames](../research/dec13_construction/FRAMES.md) |
 | At least $3.85\times10^{23}$ labeled 20-squares and three patches excluding all counted colorings from side 21 | [Exact core counts](../research/dec13_construction/TRANSFER.md) |
+| At least six of nine specified sets must contain two colors in a proper 21-square | [Independent color choices](../research/dec13_construction/MASKS.md) |
 | An exact count of 184,354,652,160 colorings with a prescribed phase support and one monochrome triple | [Support and connectivity](../research/dec13_construction/SUPPORT.md) |
 | Period-three frames with one exceptional site | [One-site classification](../research/dec13_construction/PUNCTURED.md) |
 | Common phase on six period-three lines and sharp order 14 | [Period-three frames](../research/dec13_construction/PERIODIC.md) |

@@ -1,4 +1,6 @@
 // Order 14. Reject R <= 20, N_2 + N_4 + N_6 + N_10 <= 1.
+// With EXTENDED_PARITY, list colorings with R+4B <= 26 and B <= 1,
+// where B counts rainbows of steps 2,4,6,10.
 // Site order is (x,y), 0 <= y <= x <= 12. See WEIGHTS.md.
 #include <algorithm>
 #include <cassert>
@@ -13,6 +15,11 @@
 
 using namespace std;
 using U = uint64_t;
+#ifdef EXTENDED_PARITY
+constexpr int limit=26, extraCost=4;
+#else
+constexpr int limit=20, extraCost=0;
+#endif
 constexpr int permutations[6][3] = {
     {0,1,2}, {1,0,2}, {0,2,1}, {1,2,0}, {2,0,1}, {2,1,0}
 };
@@ -60,11 +67,19 @@ U diagonal[13], marks[13];
 // and (x-j+i,i), respectively. Bit 16*c+i records the color c.
 void extend(int x, int j, int budget, int markedBudget, U column) {
     if (x==14) {
+#ifdef EXTENDED_PARITY
+        printf("%d %d ",limit-budget,1-markedBudget);
+        for (int u=0; u<13; u++)
+            for (int v=0; v<=u; v++) putchar('0'+color[u][v]);
+        putchar('\n');
+        return;
+#else
         fputs("Unexpected completion: ",stderr);
         for (int u=0; u<13; u++)
             for (int v=0; v<=u; v++) fprintf(stderr,"%d",color[u][v]);
         fputc('\n',stderr);
         exit(1);
+#endif
     }
     visits[x]++;
     U d=diagonal[x-j], banned=d&column;
@@ -77,6 +92,7 @@ void extend(int x, int j, int budget, int markedBudget, U column) {
         if ((banned&lane) || price[x][j][c]>budget) continue;
         int r=price[x][j][c]+__builtin_popcountll(rainbow&lane);
         int m=__builtin_popcountll(rainbow&lane&marks[j]);
+        r+=extraCost*m;
         if (r>budget || m>markedBudget) continue;
         color[x][j]=c;
         U bit=U(1)<<(j+16*c);
@@ -94,7 +110,7 @@ void solve(const Seed &a, const Seed &b, const int *p) {
         color[2*x+1][2*(x-y)+1]=p[b.color[x][y]];
     }
     // All even steps ending on odd columns lie in the two seeds.
-    int budget=20-a.rainbows-b.rainbows;
+    int budget=limit-a.rainbows-b.rainbows;
     // Each odd step ending there uses a single unknown site.
     // Price 128 excludes a monochromatic choice. The final column
     // x=12 has no such steps, so its prices stay zero.
@@ -127,6 +143,11 @@ int main() {
         for (size_t j=i; j<seeds.size(); j++)
             for (const auto &p:permutations) solve(seeds[i],seeds[j],p);
     assert(pairsTested==3LL*2985*2986);
+#ifdef EXTENDED_PARITY
+    fprintf(stderr,"pairs %lld, nodes by even column",pairsTested);
+    for (int x=0; x<=12; x+=2) fprintf(stderr," %lld",visits[x]);
+    fputc('\n',stderr);
+#else
     constexpr long long expected[7] = {
         15386815, 139343890, 1428943459, 10201057399,
         12687128319, 1368532541, 88042966
@@ -135,4 +156,5 @@ int main() {
     printf("pairs %lld, nodes by even column",pairsTested);
     for (int x=0; x<=12; x+=2) printf(" %lld",visits[x]);
     puts("\nPASS no completion");
+#endif
 }

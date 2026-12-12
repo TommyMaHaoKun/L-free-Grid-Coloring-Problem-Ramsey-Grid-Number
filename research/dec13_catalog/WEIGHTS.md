@@ -201,8 +201,9 @@ columns below.
 | 16 | 2 | 0 | 1 | 0 | 1 | 9 |
 
 In particular $C+N_2\ge23$, $C+N_1\ge23$ and $2R+3B\ge46$.
-The first and third bounds are attained within the table. The
-second can have equality only at $C=23$ and $N_1=0$.
+The first and third bounds are attained within the table. A separate
+enumeration at mask $1110=1108+2$ finds no word of cost at most 23,
+improving the second bound to $C+N_1\ge24$.
 
 A more selective surcharge also works. Give a rainbow of step $h$
 starting at $(x,y)$ the shape obtained by sorting
@@ -225,6 +226,63 @@ The SHA-256 of the sorted canonical words concatenated without
 separators is
 `f4e9e07544735c9f099700549a87fa5d38ca1ef6367d0065f2ecfba9cb84020e`.
 
+## Refining the weighted minimum by parity
+
+To enumerate $R+4B\le26$, first observe that $B\ge2$ gives
+$R+4B=C+3B\ge28$. Thus $B\le1$ and the odd-column parity reduction
+above applies without change. In the extended search use total budget
+26 and charge four more for each marked rainbow. The odd-column
+seeds have no marked rainbows, and all partially fixed triples have
+odd step, so the surcharge is needed only in the even-column recursion.
+The remaining marked budget still starts at one.
+
+The extended run visits 26,739,630 seed pairs. Its assignment counts
+by even column are
+
+    15386833 139353517 1439773910 11780767628 24667356684 6213069564 540818521
+
+Canonicalize the output under coordinate and palette permutations
+and discard duplicates. The [resulting list](t14_cost26.json.xz)
+contains the following classes.
+
+| $R$ | $B$ | $R+4B$ | Classes |
+|---:|---:|---:|---:|
+| 22 | 1 | 26 | 40 |
+| 25 | 0 | 25 | 72 |
+| 26 | 0 | 26 | 673 |
+
+The compressed file has SHA-256
+`d2b46e88ae5312dae0b028db2a7392d6942e3e729c28c2a0d937418a330d14e5`.
+The sorted concatenation of the canonical words has SHA-256
+`54713bc81480ce4fb19e8b996b15720876285d3ec411060c596bb57fbabd4b61`.
+
+Together the two weighted catalogs give the following exact minima
+and complete sublevel counts.
+
+| $a$ | Minimum of $R+aB$ | Number of classes at the minimum | Classes at one more |
+|---:|---:|---:|---:|
+| 1 | 22 | 41 |  |
+| 2 | 24 | 79 |  |
+| 3 | 25 | 112 |  |
+| 4 | 25 | 72 | 713 |
+
+For $R+2B\le24$, either $B\ge2$ and $C\le22$, or $B\le1$ and
+$R+4B\le26$. For $R+3B\le25$ the case $B\ge2$ is excluded by
+$C\ge22$, and $B\le1$ gives $R+4B\le26$ directly. Thus both rows
+are checked by filtering the union of the two catalogs.
+
+The $R=22,B=1$ classes all have $N_4=1$. This permits two reduced
+surcharges. With $A=N_2+N_4$ we have
+
+$$R+B+A\ge24,\qquad R+2B+A\ge25.$$
+
+For the first inequality the table at $C=22$ gives $A\ge2$. At
+$C=23$, if $R\le20$ the filtered enumeration gives $A\ge1$. At
+$R=21$ the sole class with $A=0$ has $N_6=3$, hence $C\ge24$.
+At $R=22$ use $N_4=1$, and $R=23,B=0$ is absent. For the second
+inequality every class with $R+2B=24$ has either $R=20,B=2$
+and $A=2$, or $R=22,B=1$ and $N_4=1$.
+
 ## Replay
 
 From this directory with GCC and Python 3.11, keep assertions enabled.
@@ -232,11 +290,13 @@ From this directory with GCC and Python 3.11, keep assertions enabled.
     g++ -O3 -std=c++17 -fopenmp -DPRUNE_SURVIVING_SIDES maximum.cpp -o maximum
     g++ -O3 -std=c++17 -fopenmp -DFORBIDDEN_STEPS=20 maximum.cpp -o filtered
     g++ -O3 -std=c++17 -fopenmp -DWEIGHTED_STEPS=1108 maximum.cpp -o weighted
-    python -B weighted.py --maximum ./maximum --filtered ./filtered --weighted ./weighted
+    g++ -O3 -std=c++17 -fopenmp -DWEIGHTED_STEPS=1110 -DPRUNE_SURVIVING_SIDES maximum.cpp -o add-unit
+    g++ -O3 -std=c++17 -DEXTENDED_PARITY parity14.cpp -o parity-extra
+    python -B weighted.py --maximum ./maximum --filtered ./filtered --weighted ./weighted --add-unit ./add-unit --parity-extra ./parity-extra
     g++ -O3 -std=c++17 parity14.cpp -o parity14
     ./parity14
 
 All executable arguments to Python are optional. Without them it
 checks the archived classes, digests, counts and minima. The full
-command regenerates all three enumerations, reading the outputs through
+command regenerates all five enumerations, reading the outputs through
 pipes. The final command checks the even-step inequality. OpenMP is optional.
