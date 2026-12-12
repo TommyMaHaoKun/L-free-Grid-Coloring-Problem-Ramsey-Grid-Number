@@ -1,6 +1,6 @@
 # Open issues and failed routes
 
-The exact three-color number remains open between 21 and 138. A proper side-21 construction and a positive universal contradiction at side 137 are both open. The [fixed-price ten-cell packing and cover](../research/dec04_repriced_t5/HANDOFF.md) quantify the gap for that route.
+The [three-color proof](../research/dec13_square/README.md) gives 21 through 135. A proper side-21 construction and a universal contradiction on side 134 remain open.
 
 The exact four-color number remains open between 39 and 21,927,256. The [interval-cap proof](../research/dec04_layer_caps/HANDOFF.md) uses twenty-four Golomb classes at two sampled lags. A stronger joint bound on parent-color occupancy at the two endpoints remains open.
 

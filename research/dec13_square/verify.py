@@ -1,0 +1,164 @@
+"""Literal, integer-only verification of a directed-L rainbow contradiction."""
+from pathlib import Path
+from hashlib import sha256
+from functools import lru_cache
+from itertools import permutations
+from math import comb
+import json
+import lzma
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+BASE = {10:1, 11:3, 12:6, 13:11, 14:15}
+CUTOFF = {11:6, 12:9, 13:12}
+# (inner order, outer coefficient, inner coefficient, guaranteed sum)
+RAYS = [(13,1,2,41), (12,1,1,25), (11,1,1,22), (11,2,3,49)]
+
+
+def read(name):
+    raw = (HERE/name).read_bytes()
+    if name=="catalogs.json.xz":
+        assert sha256(raw).hexdigest()=="60af8c7b79d362a35eaeb3b0494e34bd2820ebc7d3fc23fd5ec8bcd5f72b48d6"
+    return json.loads(lzma.decompress(raw))
+
+
+@lru_cache(None)
+def geometry(m):
+    # Columns of the local triangle are indexed from zero.
+    xyz = [(x,y,h) for x in range(m-2) for y in range(x+1)
+           for h in range(1,m-1-x)]
+    assert len(xyz) == comb(m,3)
+    return np.asarray(xyz, dtype=np.int64).T
+
+
+@lru_cache(None)
+def profiles(m):
+    """Expand geometric orbits. Keep distinct supports, grouped by cardinality."""
+    cut = CUTOFF[m]
+    words = read("catalogs.json.xz")[f"{m}/{cut}"]
+    assert len(words) == {11:59401,12:16060,13:488}[m]
+    x,y,h = geometry(m)
+    labels = np.frombuffer("".join(words).encode("ascii"), np.uint8).reshape(len(words),comb(m,2))
+    assert all(len(s)==comb(m,2) for s in words) and labels.min()>=48 and labels.max()<=50
+    a,b,c = x-y,y,m-2-x-h
+    lookup = {k:i for i,k in enumerate(zip(a,b,c,h))}
+    rotations = np.array([[lookup[t] for t in zip(*p,h)] for p in permutations((a,b,c))])
+    def index(i,j):
+        return i*(i+1)//2+j
+    result = {k:set() for k in range(BASE[m],cut+1)}
+    for start in range(0,len(words),2048):
+        block = labels[start:start+2048]
+        u,v,w = block[:,index(x,y)],block[:,index(x+h,y)],block[:,index(x+h,y+h)]
+        assert not np.any((u==v)&(v==w))
+        rain = (u!=v)&(v!=w)&(u!=w)
+        counts = rain.sum(axis=1)
+        assert counts.min()>=BASE[m] and counts.max()<=cut
+        for k in result:
+            ids = np.nonzero(rain[counts==k])[1].reshape(-1,k)
+            for row in np.sort(rotations[:,ids].reshape(-1,k),axis=1):
+                result[k].add(tuple(row))
+    assert sum(map(len,result.values())) == {11:51028,12:39448,13:2112}[m]
+    return {k:np.asarray(sorted(v),dtype=np.int32) for k,v in result.items()}
+
+
+def threshold(n,m,d,x,y):
+    edge = n-1-d*(m-2)
+    r = BASE[m]
+    if m in (11,12,13):
+        if max(min(x,y),edge-max(x,y)) >= (19-m)*d:
+            r = {11:6,12:10,13:13}[m]
+        if m==12 and d%2==0:
+            r = max(r,7)
+        if m==12 and x>=7*d and y+17*d<n:
+            r = max(r,8)
+        if m==13 and (d%2==0 or n>=19*d or (x>=6*d and y+17*d<n)):
+            r = 13
+    return r
+
+
+@lru_cache(None)
+def rays(m):
+    x,y,h = geometry(m)
+    out = []
+    for s,b,t,r in RAYS:
+        vecs = []
+        for i in range(m-s+1):
+            for j in range(m-s-i+1):
+                inside = (x-y>=i)&(y>=j)&(m-2-x-h>=m-s-i-j)
+                assert inside.sum()==comb(s,3)
+                vecs.append(b+t*inside)
+        out.extend((v,r) for v in vecs)
+        out.append((sum(vecs),r*len(vecs)))
+    return out
+
+
+def floor(m,r,w):
+    ordered = sorted(map(int,w))
+    if m==10:
+        return ordered[0]
+    if m<=13:
+        cut = CUTOFF[m]
+        best = sum(ordered[:max(cut+1,r)])
+        if best == sum(ordered[:r]):
+            return best
+        for k,ids in profiles(m).items():
+            if k>=r and sum(ordered[:k])<best:
+                best = min(best,int(w[ids].sum(axis=1).min()))
+        return best
+    best = sum(ordered[:r])
+    if ordered[0]!=ordered[-1]:
+        for vec,rhs in rays(m):
+            # ceil(min_i w_i * rhs / vec_i)
+            best = max(best,int(((w*rhs+vec-1)//vec).min()))
+    return best
+
+
+def replay(n,rows,patterns,caps):
+    assert 20<=n<=150
+    cache = {}
+    charged = np.zeros((n,n,n),np.int64)
+    lower = cap_cost = safety = 0
+    for m,d,i,j,b,p,t,r in rows:
+        assert all(type(z) is int for z in (m,d,i,j,b,p,t,r))
+        assert m in BASE and 0<d and min(i,j)>=0 and max(i,j)+d*(m-2)<n
+        assert 0<=t<len(patterns) and p>0 and 0<r<=threshold(n,m,d,i,j)
+        key = (m,r,t)
+        if key not in cache:
+            ww = patterns[t]
+            assert len(ww)==comb(m,3) and all(type(z) is int and 0<=z<10**12 for z in ww)
+            w = np.array(ww,dtype=np.int64)
+            cache[key] = (floor(m,r,w),w,int(w.max()))
+        bound,w,peak = cache[key]
+        assert bound>=b
+        safety += 2*p*peak
+        assert safety<2**62
+        lower += 2*p*b
+        x,y,h = geometry(m)
+        X,Y,H = i+d*x,j+d*y,d*h
+        charged[H,X,Y] += p*w
+        charged[H,n-1-Y-H,n-1-X-H] += p*w
+    for d,i,j,m,p in caps:
+        assert all(type(z) is int for z in (d,i,j,m,p))
+        assert m>=3 and d>=1 and p>0 and min(i,j)>=0 and max(i,j)+d*(m-2)<n
+        safety += p
+        assert safety<2**62
+        x,y,h = geometry(m)
+        charged[h*d,i+d*x,j+d*y] -= p
+        def matches(k):
+            q,s = divmod(k,3)
+            return 3*comb(q,2)+s*q
+        cap_cost += p*(comb(m,3)-3*sum(matches(k) for k in range(1,m)))
+    positive = charged[charged>0]
+    residue = sum(map(int,positive))
+    upper = cap_cost+residue
+    print(f"n={n} pairs={len(rows)} caps={len(caps)} positive={positive.size}")
+    print(f"J={lower} cap={cap_cost} excess={residue} V={upper} margin={lower-upper}")
+    assert lower>upper
+    return lower,upper
+
+
+if __name__=="__main__":
+    if not __debug__:
+        raise RuntimeError("Use Python without -O")
+    replay(*read("side135.json.xz"))
