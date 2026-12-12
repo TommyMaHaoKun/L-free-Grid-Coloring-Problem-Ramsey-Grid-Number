@@ -74,6 +74,8 @@ def threshold(n,m,d,x,y):
             r = max(r,8)
         if m==13 and (d%2==0 or n>=19*d or (x>=6*d and y+17*d<n)):
             r = 13
+        if m==13 and max(min(x,y),edge-max(x,y))>=6*d:
+            r = 14
     return r
 
 
@@ -96,7 +98,9 @@ def rays(m):
 def floor(m,r,w):
     ordered = sorted(map(int,w))
     if m==10:
-        return ordered[0]
+        one,two = json.loads((HERE.parent/"dec04_t10_profiles/supports.json").read_text())
+        return min(min(int(w[i]) for i,j,k in one),min(int(w[i]+w[j]) for i,j,k in two),
+                   sum(ordered[:3]))
     if m<=13:
         cut = CUTOFF[m]
         best = sum(ordered[:max(cut+1,r)])
@@ -147,7 +151,7 @@ def replay(n,rows,patterns,caps,groups=()):
         a,b = zip(*origins)
         assert max(max(a)-min(a),max(b)-min(b))<d
         assert min(len(set(z)) for z in (a,b,[i-j for i,j in origins]))==1
-        least = min(high,min(threshold(n,m,d,i,j) for i,j in origins))
+        least = min(13 if m==13 else high,high,min(threshold(n,m,d,i,j) for i,j in origins))
         lower += 2*p*(high*(len(origins)-1)+least)
         safety += 2*p*len(origins)
         assert safety<2**62
@@ -180,4 +184,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side128.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side125.json.xz"))

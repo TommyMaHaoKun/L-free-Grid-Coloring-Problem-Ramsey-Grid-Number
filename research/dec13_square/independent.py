@@ -82,7 +82,9 @@ def implied(m,w,b,r):
     if sum(ascending[:r])>=b:
         return True
     if m==10:
-        return False
+        one,two = json.loads((HERE.parent/"dec04_t10_profiles/supports.json").read_text())
+        return (sum(ascending[:3])>=b and all(w[i]>=b for i,j,k in one)
+                and all(w[i]+w[j]>=b for i,j,k in two))
     if m==14:
         return any(all(z*k>(b-1)*p for z,p in zip(w,vec))
                    for k,vec in extension_vectors(m))
@@ -114,7 +116,7 @@ def check(name):
             allowed = 13
         if m in (11,12,13) and ((x+17*d<n and y+17*d<n)
                               or (x>=(19-m)*d and y>=(19-m)*d)):
-            allowed = {11:6,12:10,13:13}[m]
+            allowed = {11:6,12:10,13:14}[m]
         assert 0<r<=allowed
         w = patterns[j]
         if (j,m,r,b) not in proved:
@@ -131,7 +133,7 @@ def check(name):
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
         assert h in range(1,{11:5,12:9,13:14}[m]+1)
         assert len(origins)>=2
-        least = h
+        least = min(13,h) if m==13 else h
         for ix,(x,y) in enumerate(origins):
             assert type(x) is int and type(y) is int
             assert 0<=min(x,y) and max(x,y)+(m-2)*d<n
@@ -146,7 +148,7 @@ def check(name):
             if m==13 and (not d%2 or n>=19*d or (x>=6*d and y+17*d<n)):
                 r = 13
             if max(x,y)+17*d<n or min(x,y)>=(19-m)*d:
-                r = {11:6,12:10,13:13}[m]
+                r = {11:6,12:10,13:14}[m]
             least = min(least,r)
             for a,t,c in triples(m):
                 z = d*(m-2-a-t-c)
@@ -172,4 +174,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side128.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side125.json.xz")

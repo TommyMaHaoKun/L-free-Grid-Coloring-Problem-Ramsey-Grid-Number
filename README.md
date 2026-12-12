@@ -20,8 +20,9 @@ Research-checkpoint improvements must be read with their explicit dependencies.
 Each statement retains the hypotheses in its linked theorem. Consult the
 proof before applying a result to a different source or domain.
 
-- The verified research intervals are $21 \le R_3(\mathcal L) \le 128$ and $39 \le R_4(\mathcal L) \le 21{,}927{,}256$. The four-color upper bound applies to the entire square. [Proof and exact verifiers](research/dec04_layer_caps/HANDOFF.md) · [Three-color proof and two verifiers](research/dec13_square/README.md) · [Publication ledger](research/dec04_frontier/PUBLICATION_LEDGER.md)
+- The verified research intervals are $21 \le R_3(\mathcal L) \le 125$ and $39 \le R_4(\mathcal L) \le 21{,}927{,}256$. The four-color upper bound applies to the entire square. [Proof and exact verifiers](research/dec04_layer_caps/HANDOFF.md) · [Three-color proof and two verifiers](research/dec13_square/README.md) · [Publication ledger](research/dec04_frontier/PUBLICATION_LEDGER.md)
 
+- [Rank restrictions and a proper 20 by 21 rectangle](research/dec13_construction/HANDOFF.md). The largest contiguous patch of centered rank at most one in a proper 18-square has side 12.
 - [EP10 is false](research/dec13_diagonal/README.md). There are properly two-colored strict sources on $6r^2+2$ marks where deleting either endpoint loses $2r^3$ corners, even when the two parallel inputs agree in every corner.
 - Exact counts: $`T=\sum_{d>0}\binom{r_d}{2}`$ and $`E=2n^2-n+4T`$. A bound $`T\le CM`$ implies $`M\le(2C+1)L`$.
 - Two disjoint Golomb classes satisfy $`T\le\min(2M,M+5\rho)`$, with explicit imbalance and fiber-moment refinements. A bound on individual fibers is not a bound on the entire source.
