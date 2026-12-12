@@ -27,9 +27,11 @@ specifies the local inequalities used by the certificates.
 | Exact deletion cost and full-square distance for a mod-26 projection | [Distances](../research/dec13_construction/FIBERS.md) |
 | Restrictions on a proper 21-square | [Palette orbits](../research/dec13_construction/PALETTE.md) and [rank](../research/dec13_construction/HANDOFF.md) |
 
-## Four-color bound
+## Four colors and larger palettes
 
 [Centered intervals](../research/dec13_intervals/README.md) give $R_4\le21{,}651{,}754$ by three convolutions and polynomial sums of degree at most fourteen.
+
+The [general recurrence](../research/dec13_intervals/GENERAL.md) gives explicit bounds for every $k\ge4$, including $R_5\le 3{,}240{,}085{,}364{,}930{,}784{,}411$.
 
 ## Binary strict sources
 
