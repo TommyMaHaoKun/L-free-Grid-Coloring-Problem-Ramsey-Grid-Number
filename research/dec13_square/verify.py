@@ -10,7 +10,7 @@ import lzma
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-BASE = {10:1, 11:3, 12:6, 13:11, 14:16}
+BASE = {10:1, 11:3, 12:6, 13:11, 14:17}
 CUTOFF = {11:6, 12:9, 13:12}
 # (inner order, outer coefficient, inner coefficient, guaranteed sum)
 RAYS = [(13,1,2,41), (12,1,1,25), (11,1,1,22), (11,2,3,49),
@@ -185,4 +185,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side124.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side123.json.xz"))

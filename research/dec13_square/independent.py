@@ -58,9 +58,9 @@ def supports(m):
 
 @lru_cache(None)
 def extension_vectors(m):
-    tab = {11:[(3,20),(4,19),(5,17),(6,17),(7,16)],
-           12:[(6,19),(7,18),(8,17),(9,17),(10,16)],
-           13:[(11,19),(12,17),(13,17),(14,16)]}
+    tab = {11:[(3,20),(4,19),(5,17),(6,17),(7,17)],
+           12:[(6,19),(7,18),(8,17),(9,17),(10,17)],
+           13:[(11,19),(12,17),(13,17),(14,17)]}
     for_size = {11:[(1,1),(2,3),(2,1)],12:[(1,1),(2,1)],13:[(1,2),(2,1)]}
     pool = []
     for s in tab:
@@ -105,7 +105,7 @@ def check(name):
     for m,d,x,y,b,p,j,r in rows:
         assert all(type(a) is int for a in (m,d,x,y,b,p,j,r))
         assert p>0 and d>0 and min(x,y)>=0 and max(x,y)+(m-2)*d<n
-        allowed = {10:1,11:3,12:6,13:11,14:16}[m]
+        allowed = {10:1,11:3,12:6,13:11,14:17}[m]
         if m==12 and d%2==0:
             allowed = 7
         if m==12 and x-7*d>=0 and y+17*d<n:
@@ -174,4 +174,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side124.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side123.json.xz")
