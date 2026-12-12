@@ -12,6 +12,8 @@ $$
  n(n-1)^2\ \le\ 4(2L-1)(L+2n-2).
 $$
 In particular $n\le(2+o(1))L^{2/3}$ as $L$ tends to infinity.
+The [sharper estimate](#a-sharper-asymptotic-constant) below improves
+the leading coefficient to $8/5$.
 
 The [endpoint counterexamples](README.md) include an all-forcing
 family for which no constant times $n$ bounds the loss of corners at
@@ -121,6 +123,192 @@ Divide by $Q>0$ and use $2Q\ge M^2$. Substitution of $M$ gives the
 stated bound. Since $n\le L+1$, it first gives $n=O(L^{2/3})$.
 Substituting this back makes $L+2n-2=(1+o(1))L$, proving the
 asymptotic coefficient.
+
+## A sharper asymptotic constant
+
+**Theorem.** Every proper all-forcing source satisfies
+$$
+ n\le\left(8/5+o(1)\right)L^{2/3}.
+$$
+
+It suffices to consider a sequence on which
+$t=n(n-1)^2/L^2$ tends to a positive limit. Such limits are bounded
+by the first theorem. Put $r=n-1$ and let
+$$
+ u_x=\frac{b_R(x)-b_B(x)}r,\qquad
+ u=\frac1n\sum_x u_x,\qquad v=\frac1n\sum_x u_x^2.
+$$
+Interchange the colors if necessary to arrange $u\ge0$. Thus
+$m_R=M(1+u)/2$ and $m_B=M(1-u)/2$. Pass to a subsequence on which
+$u,v$ and $D_R/L$ all converge. In inequalities between limits we
+keep the same notation for $t,u,v$ and write $\alpha=\lim D_R/L$.
+Retain the individual red degrees in the argument for (3). We have
+$$
+ \frac{1}{2L-1}\left(\sum_{e\text{ red}}\sqrt{\delta(e)}\right)^2
+ \le 2r m_R+2D_R m_B,\qquad
+ \sum_{e\text{ red}}\sqrt{\delta(e)}
+ \ge \frac{1}{\sqrt 2}\sum_x b_R(x)^{3/2}
+ =\frac{r^{3/2}}4\sum_x(1+u_x)^{3/2}.
+$$
+For $-1\le z\le1$,
+$$
+ (1+z)^{3/2}
+ =1+\tfrac32z+z^2\frac{\sqrt{1+z}+1/2}{(\sqrt{1+z}+1)^2}
+ \ge 1+\tfrac32z+0.328z^2.
+$$
+The fraction decreases to $2\sqrt2-5/2>0.328$. Substitution and
+passage to the limit, using $r=o(L)$, give
+$$
+ t(1+1.5u+0.328v)^2\le16\alpha(1-u). \tag{A}
+$$
+In particular $u<1$ in the limit.
+
+### Mixed triangles
+
+Extend $f$ arbitrarily to unused positive differences up to $L$.
+Write $D'_R,D'_B$ for the two counts after this extension.
+Let $P$ count unordered pairs of opposite colors $i,j$ with
+$i+j\le L$. Let $T$ count unordered pairs of distinct lengths $i,j$
+of the same color with $i+j\le L$ and $f(i+j)\ne f(i)$. Then
+$$
+ P+2T\le D'_R D'_B.
+$$
+Indeed, each pair in $P$ gives an opposite-color pair consisting of
+the sum and one summand. Each pair in $T$ gives two such pairs. These
+outputs identify the original summands uniquely, and there are
+$D'_R D'_B$ pairs of opposite colors.
+
+Call a triangle of marks mixed if its three edges use both colors.
+For prescribed consecutive gaps $i,j$ there is at most one mixed
+triangle, by the repeated-pattern property. Moreover, if the gaps
+form a pair in $T$, two orders at different leftmost marks cannot
+both occur. Otherwise write the triangles with leftmost marks $x<y$ as
+$$
+ x,\ x+i,\ x+i+j\qquad\text{and}\qquad
+ y,\ y+j,\ y+i+j,
+$$
+renaming the gaps if needed. Their longest edges are parallel inputs,
+and so are the two edges of length $i$. Both pairs complete at
+$\{x,y+i+j\}$, forcing $f(i)=f(i+j)$, a contradiction.
+
+When both orders occur at the same mark $x$, they give a parallelogram
+$x,x+i,x+j,x+i+j$. The number of such exceptions is $o(L^2)$.
+Indeed each $F_d$ induces a monochromatic complete graph, so all its
+positive differences are distinct. Two equal differences inside it
+would force an edge of the other color. Thus $|F_d|\le1+\sqrt{2L}$,
+and the number of parallelograms is at most
+$\sum_d\binom{|F_d|}{2}=O(M\sqrt L)=o(L^2)$.
+
+Each mixed triangle contributes twice to $\sum_x b_R(x)b_B(x)$.
+Equal gaps give only $O(L)$ mixed triangles by uniqueness. Hence
+$$
+ \sum_x b_R(x)b_B(x)\le4P+2T+o(L^2)
+ \le3P+D'_RD'_B+o(L^2)
+ \le(25/34+o(1))L^2.
+$$
+The last step is the [mixed-gap estimate](MIXED.md).
+Since the left side is $nr^2(1-v)/4$, we get
+$$
+ t(1-v)\le50/17. \tag{B}
+$$
+
+### Equal sums of arbitrary colors
+
+On edges $e=\{x,y\}$ use the uniform average $\mathbb E$ and put
+$$
+ z_e=(u_x+u_y)/2,\qquad
+ \chi_e=\begin{cases}1& e\text{ red},\\-1& e\text{ blue}.\end{cases}
+$$
+Summing first over vertices gives
+$$
+ \mathbb E(\chi_e z_e)=v,\qquad
+ \mathbb E z_e^2=\frac{(n-2)v+nu^2}{2(n-1)}
+ \le \frac{v+u^2}2.
+$$
+
+For two edges of equal sum, call the edge joining the extreme marks
+the outer edge $e$, and the other edge $e'$. Suppose $e$ has color
+$C$. As in (2), both pairs of parallel inputs have color $\bar C$,
+regardless of the color of $e'$. Charge the four degrees of color
+$C$ to each pair of inputs. The charge per pair, divided by $r$, is
+$$
+ 2+\chi_e(z_e+z_{e'}).
+$$
+Let $Z$ sum this expression once per pair of equal-sum edges, so the
+total charge is $2rZ$. The upper estimate from (1) and (2) gives
+$$
+ r Z\le2D_R m_B+2D_B m_R.
+$$
+
+Put $w_e=1+\chi_e z_e$, so $0\le w_e\le2$. We use two continuous
+piecewise linear functions $p,h$ of $w$. At $w_i=i/6$, $i=0,\ldots,12$,
+their respective values, multiplied by $10\,000$, are
+
+```
+P = (0,4081,5772,7217,9472,11329,13014,14204,14898,15091,14790,14176,13708)
+H = (0,4082,5773,6919,6419,5894,5530,5616,6259,8497,10702,12391,14271)
+```
+
+Join successive values by straight lines. Put
+$a=1.295$, $b=0.8625$, $c=0.8944$. At the knots, direct integer
+arithmetic gives
+$$
+\begin{aligned}
+ p_i^2+h_i^2&\le2w_i,\\
+ p_i p_j-h_i h_j&\le2-|w_i-w_j|,\\
+ p_i&\ge a+b(w_i-1)-c(w_i-1)^2+c/144.
+\end{aligned}
+$$
+Here $p_i=p(w_i)$, $h_i=h(w_i)$. The [rational checker](kernel.py)
+verifies each inequality. The first holds throughout by convexity.
+The second holds by bilinear interpolation against each of the
+two affine upper bounds $2\pm(w-w')$. In the third, interpolation
+loses at most $c(w-w_i)(w_{i+1}-w)\le c/144$ on the interval.
+
+Attach $Y_e=(p(w_e),\chi_e h(w_e))$ to each edge. The charge
+$2+\chi_e(z_e+z_{e'})$ is at least $Y_e\cdot Y_{e'}$. For equal
+colors it is $w_e+w_{e'}$, which dominates the dot product by the
+first inequality. For different colors it is $2+w_e-w_{e'}$,
+at least $2-|w_e-w_{e'}|$. Summing over unordered pairs gives
+$$
+ Z+M(1+v)\ge \frac12\sum_s
+ \left\|\sum_{e:s(e)=s}Y_e\right\|^2
+ \ge \frac{M^2}{4L}(\mathbb E p(w_e))^2.
+$$
+Indeed the diagonal terms cost at most $\sum_e w_e=M(1+v)$.
+The last inequality uses the first coordinate and Cauchy-Schwarz
+over at most $2L$ sums. Also
+$$
+ \mathbb E p(w_e)\ge a+bv-c\mathbb E z_e^2
+ \ge a+(b-c/2)v-cu^2/2>0.
+$$
+Combining with the upper bound on $rZ$, using $D_B\le L-D_R$
+and $r=o(L)$, yields in the limit
+$$
+ t\left(a+(b-c/2)v-cu^2/2\right)^2
+ \le8(1+u-2\alpha u). \tag{C}
+$$
+
+### Final estimate
+
+Suppose $t\ge t_0=512/125=(8/5)^3$. By (B),
+$v\ge V=1-50/(17t_0)$. Put $A_0=1+0.328V$ and $B_0=a+(b-c/2)V$.
+Substitute (A) into (C) and multiply by $1-u>0$ to obtain
+$$
+ t_0\left[(1-u)(B_0-cu^2/2)^2+u(A_0+1.5u)^2\right]\le8(1-u^2).
+$$
+Dropping $t_0(1-u)c^2u^4/4\ge0$ from the left gives
+$0\ge f+gu+ju^2+ku^3$ with
+$$
+\begin{aligned}
+ f&=t_0 B_0^2-8,&g&=t_0 A_0^2-8-f,\\
+ j&=8+3t_0 A_0-t_0 B_0c,&k&=9t_0/4+t_0 B_0c .
+\end{aligned}
+$$
+With $x=9/100$, the rational checker gives $j,k>0$ and
+$4j(f-2kx^3)-(g+3kx^2)^2>93/100$. Thus the tangent bound
+$u^3\ge3x^2u-2x^3$ makes the cubic at least a strictly positive
+quadratic. This contradiction proves the theorem.
 
 ## A bound allowing nonforcing corners
 
