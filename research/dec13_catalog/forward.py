@@ -1,6 +1,7 @@
 """Verify the order-13 lower bound in the corner of a 19-square."""
 from argparse import ArgumentParser
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from itertools import islice, permutations
 import json
@@ -138,23 +139,28 @@ def normalized(w):
     return bytes(names.setdefault(c,len(names)) for c in w)
 
 
-def check(exe,data,keep=None,side=19,other=False):
+def check(exe,data,keep=None,side=19,other=False,workers=1):
     """Remove checked lower classes, then verify every deferred square case."""
     rest = set()
     cases = calls = conflicts = deferred = 0
     indices = np.flatnonzero(keep) if keep is not None else np.arange(len(data))
-    for a in range(0,len(indices),CHUNK):
+    def test(a):
         block = data[indices[a:a+CHUNK]]
-        lines,k,t = screen(exe,block)
-        cases += 3*len(block)
-        calls += k
-        conflicts += t
-        deferred += len(lines)
-        for line in lines:
-            rest.add(normalized(line))
-            rest.add(normalized(line[i] for i in MIRROR))
-        if a//CHUNK%64==63:
-            print(cases,"orientations,",deferred,"deferred",flush=True)
+        return len(block),screen(exe,block)
+    # Share the catalog and pass integer offsets to the workers. Read the
+    # checked results in input order for deterministic totals and diagnostics.
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        starts = range(0,len(indices),CHUNK)
+        for j,(length,(lines,k,t)) in enumerate(pool.map(test,starts),1):
+            cases += 3*length
+            calls += k
+            conflicts += t
+            deferred += len(lines)
+            for line in lines:
+                rest.add(normalized(line))
+                rest.add(normalized(line[i] for i in MIRROR))
+            if j%64==0:
+                print(cases,"orientations,",deferred,"deferred",flush=True)
     assert cases==3*len(indices)
     print("triangle",cases,"groups tested",calls,"conflicts",conflicts,
           "deferred",deferred,"square words",len(rest),flush=True)
@@ -174,18 +180,22 @@ def main():
     parser.add_argument("forward",type=Path)
     parser.add_argument("--maximum",type=Path)
     parser.add_argument("--unit",type=Path)
+    parser.add_argument("--workers",type=int,default=1,
+                        help="number of simultaneous forward checks (default one)")
     parser.add_argument("--few",action="store_true",
                         help="with --maximum, check only the classes with at most one unit rainbow at cost 16")
     args = parser.parse_args()
+    if args.workers<1:
+        parser.error("--workers must be positive")
     if args.few and not args.maximum:
         parser.error("--few requires --maximum")
     exe = args.forward.resolve()
     old = lower()
-    check(exe,old,other=True)
+    check(exe,old,other=True,workers=args.workers)
     print("PASS through fifteen",flush=True)
     if args.unit:
         data = generate(args.unit,unit=True)
-        check(exe,data,other=True)
+        check(exe,data,other=True,workers=args.workers)
         print("PASS through seventeen without unit rainbows",flush=True)
     if args.maximum:
         data = generate(args.maximum)
@@ -202,11 +212,19 @@ def main():
         assert (new&few).sum()==127010
         assert sha256(data[new&few].view(np.uint8)).hexdigest()==(
             "b72b89b152740bbc9716e9adba39fe056ee238b7b465da48bed15f80084fb458")
-        check(exe,data,new&few,other=True)
+        check(exe,data,new&few,other=True,workers=args.workers)
         print("PASS sixteen with zero or one unit rainbow",flush=True)
         if args.few:
             return
-        check(exe,data,new&~few)
+        many = new&~few
+        assert many.sum()==3785157
+        digest = sha256()
+        for start in range(0,len(data),CHUNK):
+            sl = slice(start,start+CHUNK)
+            digest.update(data[sl][many[sl]].view(np.uint8))
+        assert digest.hexdigest()==(
+            "35153d6a28b232f15411f54b16e8130112cc9b5ac79fe3c2c903601c820c9dfe")
+        check(exe,data,many,other=True,workers=args.workers)
         print("PASS through sixteen",flush=True)
 
 

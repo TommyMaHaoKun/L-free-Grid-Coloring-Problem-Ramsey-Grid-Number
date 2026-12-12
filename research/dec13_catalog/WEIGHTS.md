@@ -300,3 +300,42 @@ All executable arguments to Python are optional. Without them it
 checks the archived classes, digests, counts and minima. The full
 command regenerates all five enumerations, reading the outputs through
 pipes. The final command checks the even-step inequality. OpenMP is optional.
+
+## Unit steps at order 14 inside a square
+
+Let $U=N_1$ denote the number of rainbow unit triples and let $R$
+denote the total rainbow count in $T_{14}$. In a properly colored
+square of side 18, the copies at offsets $(0,0)$, $(5,0)$ and $(5,5)$
+satisfy $R+U\ge22$. Reflection across the antidiagonal of the square
+exchanges the first and third offsets. Restricting to a square lattice
+of positive step $d$ gives this bound at $(x,y)$ in a square of side
+$n$ under any of the following conditions.
+
+$$\max(x,y)+17d<n,\qquad
+  \min(x,y)\ge5d,\qquad
+  x\ge5d\ \hbox{and}\ y+17d<n.$$
+
+For the finite check, the weighted enumeration above charges two for
+each rainbow of step one and one for each other rainbow. Through cost
+22 the sorted concatenation of the 11,307 canonical words has SHA-256
+`1be2753b347e07a1a5fe0672dc20411d5c866296d7244211b64a9897b9e4f759`.
+Each word has six images under the coordinate permutations after
+normalizing the palette. The [unweighted bound](NINETEEN.md#inside-the-square-of-side-18)
+already excludes $R\le19$. The [square checker](INSIDE.md#checking-a-rejection)
+verifies the remaining exclusions independently for each offset.
+
+| $R+U$ | Images with $R\ge20$ | Checked additions at $(0,0)$ | Checked additions at $(5,0)$ |
+|---:|---:|---:|---:|
+| 20 | 642 | 36,610 | 38,575 |
+| 21 | 8,844 | 342,628 | 351,996 |
+
+The bound is sharp. The [checker](unit14.py) supplies an 18-square
+attaining equality at $(0,0)$ and verifies every directed triple.
+The rainbow counts at steps 1 through 5 are $1,12,1,6,1$ in that
+triangle, with no rainbows at larger steps. Thus $R=21$ and $R+U=22$.
+
+To regenerate the classes and run the square tests, use GCC,
+Python 3.11 and python-sat. OpenMP is optional.
+
+    g++ -O3 -std=c++17 -fopenmp -DWEIGHTED_STEPS=2 -DPRUNE_SURVIVING_SIDES maximum.cpp -o unit14
+    python -B unit14.py ./unit14

@@ -88,6 +88,11 @@ python-sat. Keep assertions enabled.
     g++ -std=c++17 -O3 forward.cpp -o forward
     python -B forward.py ./forward
 
+The optional `--workers k` flag runs up to $k$ independent batches
+of the forward checker at once. The default is one. The Python
+driver shares the sorted catalog and collects batches in their
+original order. The square check is sequential.
+
 ## Unit-step refinement
 
 Write $R$ for the rainbow count on $T_{13}$ and $U$ for the count
@@ -167,3 +172,6 @@ to the classes with $U\le1$.
 
     g++ -std=c++17 -O3 -fopenmp maximum.cpp -o maximum
     python -B forward.py ./forward --unit ./unit --maximum ./maximum --few
+
+The [next weighted test](UNIT19.md) excludes equality at score 18, giving
+$R+U\ge19$ at all three offsets.
