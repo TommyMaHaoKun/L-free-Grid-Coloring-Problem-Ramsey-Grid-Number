@@ -81,6 +81,22 @@ the bitset filter and 90,922 reach radius two. The direct search
 leaves 71 for SAT. The clipped patch rejects all 71 by unit-propagation
 proofs, so reversal covers both orders.
 
+### Allowing nine on the first copy
+
+**PROVED, computer-assisted.** If one copy has $R_{12}\le9$, every
+other copy has $R_{12}\ge11$. Thus
+$$
+\sum_i R_i\ \ge\ \min(10k,11k-5).
+$$
+For $k\ge5$ the average is at least ten. For conditional scores use
+$\min(B(10,10),B(6,11))$.
+
+To complete the exclusion, test 85,332 left orientations at exactly
+nine against all 280,499 right classes at ten. Of 861,679,464,048
+pairs, 3,942,228,032 pass the bitset filter and 5,355,331 reach radius two.
+This leaves 940 for SAT. All fail on the clipped patch at radius two.
+The unit-propagation checker replays 6,810 clause additions.
+
 ### Giving extra weight to steps three through six
 
 **PROVED, computer-assisted.** Write $N_h$ for the number of rainbow
@@ -106,6 +122,14 @@ pair representatives. The bitset filter keeps 1,402,739,694 and 4,339,238 reach 
 radius-two search. This leaves 253 for SAT. All fail on the clipped
 patch at radius two. The unit-propagation checker replays 26,227
 clause additions.
+
+Combining both tests, take $\lambda_i\in[0,1]$ and let
+$V_i=R_i+\lambda_i A_i+u_i N_{9,i}+v_i N_{10,i}$. At most
+one $V_i$ is below $10+\lambda_i$. This follows from the test
+through nine if any $R_i\le9$. Otherwise every such exception
+must have $R_i=10$ and $A_i=0$, which the weighted test permits
+at most once. The same three minimal tuples give the individual floor
+$6+\min(\lambda_i,u_i)$.
 
 ## Order 11 with the longest triple omitted
 
@@ -415,6 +439,7 @@ The following commands check the additional cases.
     python -B compare_twelve.py ./catalog
     python -B extensions.py ./pair_check cross12
     python -B extensions.py ./pair_check cross12-8
+    python -B extensions.py ./pair_check cross12-9
     python -B extensions.py ./pair_check weighted12
     python -B extensions.py ./pair_check cross11-3 ./maximum
     python -B extensions.py ./pair_check cross11-4 ./maximum

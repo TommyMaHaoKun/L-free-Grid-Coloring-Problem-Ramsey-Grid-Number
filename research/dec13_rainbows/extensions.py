@@ -31,7 +31,7 @@ def cross12(cut=7):
             tenth.append(w)
     assert counts == COUNTS
     left = expand(low, 12)
-    assert len(left) == {7:1578, 8:9450}[cut] and len(tenth)==280499
+    assert len(left) == {7:1578, 8:9450, 9:85332}[cut] and len(tenth)==280499
     return left, tenth
 
 
@@ -441,7 +441,8 @@ def run(exe,m,words,right):
 
     if m==12 and not reflected:
         assert (passed,refined,pending) == {
-            1578:(31463315,10842,0), 9450:(218060437,90922,71)}[n]
+            1578:(31463315,10842,0), 9450:(218060437,90922,71),
+            85332:(3942228032,5355331,940)}[n]
     if m==11 and reflected:
         rows.sort(key=lambda x:(x[1]//256,x[0],x[1]))
         audit = {
@@ -475,6 +476,8 @@ if __name__ == "__main__":
             run(exe, 12, *cross12())
         elif kind == "cross12-8":
             run(exe, 12, *cross12(8))
+        elif kind == "cross12-9":
+            run(exe, 12, *cross12(9))
         elif kind == "weighted12":
             run(exe, 12, *weighted12())
         elif kind in ("cross11-3","cross11-4"):
