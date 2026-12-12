@@ -29,12 +29,12 @@ proof before applying a result to a different source or domain.
 - [EP10 is false](research/dec13_diagonal/README.md). There are properly two-colored strict sources on $6r^2+2$ marks where deleting either endpoint loses $2r^3$ corners, even when the two parallel inputs agree in every corner.
 - Exact counts: $`T=\sum_{d>0}\binom{r_d}{2}`$ and $`E=2n^2-n+4T`$. A bound $`T\le CM`$ implies $`M\le(2C+1)L`$.
 - Two disjoint Golomb classes satisfy $`T\le\min(2M,M+5\rho)`$, with explicit imbalance and fiber-moment refinements. A bound on individual fibers is not a bound on the entire source.
-- A properly two-colored strict source contains no complete injective five-dimensional cube. A complete 120-cell coloring of a separated four-dimensional cube attains dimension four.
+- [Complete sumsets](research/dec13_products/README.md). The possible factor sizes for a properly two-colored strict source are classified even when sums coincide. Every five-dimensional cube is excluded. The sharp threshold for sums of three distinct members is seven underlying marks.
 - An injective three-dimensional cube has at least nine mixed corners; equality is attained under 2-dissociation.
 - The physical forcing graph satisfies $`2T=M+2|E(\Gamma)|-\sum_d s_d^2`$.
 - For properly two-colorable six-mark strict sources, the maximum is $`T=16,E=130`$. Equality types are translations, positive integer dilations, and reflections of $`\{0,1,2,3,4,6\}`$.
 - A non-arithmetic set of $`n\ge3`$ marks satisfies $`T\le\binom{n}{3}-(n-2)`$, with energy deficit $`4(n-2)`$.
-- Complete arithmetic products, complete direct sums, and paired translates have energy bounds $`9n^2-15n`$, $`(27n^2-25n)/2`$, and $`22n^2-41n`$, subject to their stated completeness, separation, disjointness, and colorability hypotheses.
+- Complete arithmetic products, [complete direct sums](research/dec13_products/ENERGY.md), and paired translates have energy bounds $9n^2-15n$, $10n^2-25n$, and $22n^2-41n$ under their respective hypotheses.
 - The two-distance representation gives $`T\le6M,M\le13L`$. If each midpoint has at most three long pairs, $`T\le2M,M\le5L`$; the coefficient two is asymptotically optimal.
 - The graph encoding $`A_G=\{5^i+5^j:ij\in E(G)\}`$ satisfies $`T(A_G)=2C_4(G)`$, counting four-cycles with chords allowed. Complete graphs force any universal coefficient to be at least two.
 - A construction containing no injective five-dimensional cube has $`E\ge\tfrac12n^{73/26}`$. No proper binary source coloring is claimed for this construction.

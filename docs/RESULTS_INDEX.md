@@ -14,6 +14,12 @@ specifies the local inequalities used by the certificates.
 | Partial colorings that always extend, with exact square counts through side eight | [Corner theorem](../research/dec13_construction/CORNERS.md) |
 | Restrictions on a proper 21-square | [Palette orbits](../research/dec13_construction/PALETTE.md) and [rank](../research/dec13_construction/HANDOFF.md) |
 
+## Binary strict sources
+
+- [Classification of complete sumsets](../research/dec13_products/README.md) including collapsed cubes and the sharp three-summand obstruction.
+- [Complete direct sums](../research/dec13_products/ENERGY.md) satisfy $T\le4M-4n$ and $M<9L$ under the stated separation hypothesis.
+- [Endpoint deletion](../research/dec13_diagonal/README.md) disproves EP10 even when all corners force their bends.
+
 ## December 4 checkpoint
 
 The full-square intervals at this checkpoint were $21 \le R_3 \le 138$ and $39 \le R_4 \le 21{,}927{,}256$. [Bounds and exact replay](../research/dec04_frontier/HANDOFF.md) · [Branches, PRs and merge commits](../research/dec04_frontier/PUBLICATION_LEDGER.md) · [Source toolkit](../research/dec04_frontier/TOOLKIT.md)
