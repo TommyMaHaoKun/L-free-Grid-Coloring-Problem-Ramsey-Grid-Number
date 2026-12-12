@@ -7,8 +7,11 @@ leg in $\{2,4,6,10\}$. Put $C=R+B$.
 **Theorem (computer-assisted).** There are 1,023 classes with
 $C=23$ up to permuting the colors and the three barycentric axes.
 At even step $d$ in a proper square every copy has $C\ge24$.
-The same bound holds at the three origins $(0,0),(5,0),(5,5)$
-of unit-step copies inside a proper 18-square.
+For unit-step copies in a proper 18-square the bound $C\ge24$
+holds at every origin except $(3,1)$ and $(4,2)$, with coordinates
+starting at zero. Both exceptions attain 23. In a rectangle with
+both sides at least 18 and one side at least 19, every copy has
+$C\ge24$.
 
 ## Classification
 
@@ -56,6 +59,34 @@ gives 18 cases. The full-square checks at $(0,0)$ and $(5,0)$
 exclude all 18 with 2,209 and 3,428 proof additions, respectively.
 Reflection of the square across its antidiagonal gives $(5,5)$.
 
+## The other 33 origins
+
+The [cost-22 exclusion](PLACEMENTS.md) applies throughout the square.
+To test cost 23, take all $1{,}023\cdot6=6{,}138$ oriented words.
+Reflection acts on the origin by $(x,y)\mapsto(5-y,5-x)$.
+A set of representatives of the remaining placements consists
+of the 19 points with $1\le x+y\le5$ other than $(5,0)$, taking
+$x,y\ge0$.
+
+Use [the 18-square formula](inside.py) at each of these placements
+and pin successive words as assumptions, resetting the solver
+every 96 words. The run used 6,320,841 proof additions checked by
+reverse unit propagation. At $(3,1)$ exactly seven words extend,
+all with $R=21,B=2$.
+The other 18 placements give no extensions. For each of the seven
+survivors, the [checker](twentythree.py) also reads off a completion,
+verifies the prescribed 91 cells and tests every directed triple.
+It includes an explicit 18-square attaining $(R,B)=(21,2)$ at
+$(3,1)$. Reflection realizes the other exceptional origin.
+
+For the rectangular consequence, place an 18-square around the
+copy. If its origin in this square is exceptional, both coordinates
+lie strictly between 0 and 5. Along a longer dimension slide the
+square one site in an available direction. The copy stays in
+the square and its new origin is outside the exceptional pair.
+The same argument works within a pair of residue classes at any
+physical step, using their sizes as the two dimensions.
+
 ## Reproduction
 
 After checking the earlier results above, use Python 3.11 with
@@ -63,7 +94,7 @@ NumPy and python-sat. In this directory run
 
     g++ -O3 -mpopcnt -std=c++17 -DPRUNE_SURVIVING_SIDES -DWEIGHTED_STEPS=1108 maximum.cpp -o cost23
     g++ -O3 -std=c++17 -DORDER14 -DHOST18 forward.cpp -o fw14
-    python -B twentythree.py --maximum ./cost23 --forward ./fw14
+    python -B twentythree.py --maximum ./cost23 --forward ./fw14 --other
     python -B ../dec13_rainbows/half24.py
 
 Omit `--maximum ./cost23` to check the stored classes and their
