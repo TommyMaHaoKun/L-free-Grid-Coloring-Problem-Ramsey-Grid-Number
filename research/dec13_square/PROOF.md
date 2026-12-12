@@ -52,6 +52,9 @@ The following stronger counts apply separately at each origin.
   $i\ge7d$ and $j+17d<n$. Order 13 has at least 13 at even step, or
   when $n\ge19d$, or when $i\ge6d$ and $j+17d<n$. The reasons are
   given in the [local inputs](SIDE135.md#local-results-used).
+* Order 13 has at least 16 if $\max(i,j)+18d<n$ or
+  $\min(i,j)\ge7d$ or both $i\ge7d$ and $j+18d<n$. See the
+  [three-corner extension proof](../dec13_catalog/FORWARD.md).
 * Order 14 has at least 19 when $\max(i,j)+17d<n$, when
   $\min(i,j)\ge5d$, or when $i\ge5d$ and $j+17d<n$.
   These cases follow from the [two anchored exclusions](../dec13_catalog/EIGHTEEN.md).
@@ -93,12 +96,13 @@ $w\cdot r\ge\lceil k\min_e(w_e/v_e)\rceil$ by integrality.
 
 Take $t\ge2$ distinct origins on a row, column or slope-one diagonal at
 one step $d$. For orders 11 through 14 use respective thresholds
-$q=6,10,15,19$. Require span less than $d$ for orders 11 through 13,
+$q=6,10,16,19$. Require span less than $d$ for orders 11 through 13,
 and span at most $9d$ for order 14. At order 14 the weaker threshold
 of 18 also holds up to span $10d$. The [catalog through 18](../dec13_catalog/EIGHTEEN.md)
 and the
 [pair exclusions](../dec13_rainbows/README.md) prove that at most one
-of the copies can have fewer than $q$ rainbows. For individual floors
+of the copies can have fewer than $q$ rainbows. For the order-13
+threshold of 16 use the [extended pair test](../dec13_rainbows/EXTENSIONS.md#order-13-through-fifteen-rainbows). For individual floors
 $r_a$, a valid total floor is
 $q(t-1)+\min(q,\min_a r_a)$. The certificates may use a smaller
 threshold and cap the last term at $q-1$ at order 13 or at 18 at order 14.
@@ -119,13 +123,16 @@ least $(t-1)H+B$.
 | 1 | 0 | 1 | 1 | 1 | 6 | 3 |
 | 2 | 3 | 4 | 5 | 6 | 36 | 16 |
 | 3 | 2 | 2 | 3 | 4 | 24 | 10 |
+| 4 | 0 | 1 | 1 | 2 | 12 | 5 |
 | 5 | 1 | 2 | 2 | 3 | 18 | 8 |
+| 6 | 1 | 1 | 2 | 2 | 12 | 5 |
 | 7 | 0 | 1 | 1 | 1 | 6 | 4 |
 
 For flag 2 take two thirds of discount $(6,6,3)$ and one third of
 $(12,0,0)$ in units of twelve, reduce the leg-nine discount from
 eight to six, and divide all weights by two. Flags 3 and 5 scale
-the discounts $(6,6,3)$ and $(8,4,4)$ respectively. Flag 7 uses
+the discounts $(6,6,3)$ and $(8,4,4)$ respectively. Flag 4 uses
+the half-weight theorem and flag 6 only increases some weights. Flag 7 uses
 the stronger pair bound when a copy has reduced count three.
 
 At order 12 flag 1 uses the [two-threshold bound](../dec13_rainbows/EXTENSIONS.md#order-12)

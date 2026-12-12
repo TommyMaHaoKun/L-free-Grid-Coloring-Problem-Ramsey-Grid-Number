@@ -63,7 +63,7 @@ def cross11(maximum, bound):
     assert counts == {3:11, 4:122, 5:2609, 6:56659, 7:352513}
     a = expand(left, 11)
     b = sorted({"".join(map(str,min(orbit))) for orbit in orbits(right,11)})
-    assert len(a) == 66 and len(b) == 58999
+    assert len(a) == {3:66, 4:822}[bound] and len(b) == 58999
     return a, b
 
 
@@ -84,17 +84,22 @@ def long_legs():
     return a+b, len(a)
 
 
-
 PRICES = ((12,0,0), (6,0,6), (8,4,4), (6,6,3))
 
 
-def weighted11(maximum):
+def weighted11(maximum, fringe=None):
     edges = triples(11)
-    columns = [i for i in range(10) for _ in range(i+1)]
-    legs = [[(i,j,k) for i,j,k in edges if columns[j]-columns[i]==h]
+    column = [i for i in range(10) for _ in range(i+1)]
+    legs = [[(i,j,k) for i,j,k in edges if column[j]-column[i]==h]
             for h in (9,8,7)]
-    assert list(map(len, legs)) == [1,3,6]
-    extra, counts, selected = [], Counter(), Counter()
+    assert list(map(len,legs)) == [1,3,6]
+
+    def long_counts(w):
+        return tuple(sum(w[i]!=w[j] and w[i]!=w[k] and w[j]!=w[k]
+                         for i,j,k in group) for group in legs)
+
+    extra, tail = [], []
+    counts, selected, half = Counter(), Counter(), Counter()
     args = [Path(maximum).resolve(), "11", "7", "6", "11", "11"]
     with subprocess.Popen(args, stdout=subprocess.PIPE, text=True) as proc:
         for line in proc.stdout:
@@ -102,25 +107,114 @@ def weighted11(maximum):
             assert order == "11" and len(w)==55
             r = int(value)
             counts[r] += 1
-            a,b,c = (sum(w[i]!=w[j] and w[i]!=w[k] and w[j]!=w[k]
-                         for i,j,k in group) for group in legs)
+            e,a,b = long_counts(w)
             low = False
             for t,u,v in PRICES:
-                cost = 12*r - t*a - u*b - v*c
+                cost = 12*r - t*e - u*a - v*b
                 assert cost >= 36-u
                 low |= cost < 72
+            cost2 = 2*r - 2*e - a - b
+            assert 2*r - 2*e - b >= 6
+            assert cost2 >= 5 and (not low or cost2 < 12)
             if low:
                 selected[r] += 1
                 if r > 6:
                     assert r == score(w,edges)
                     extra.append(w)
+            if cost2 < 12:
+                half[r] += 1
+                if not low:
+                    assert r==7 and r==score(w,edges)
+                    tail.append(w)
         assert proc.wait() == 0
     assert counts == {3:11, 4:122, 5:2609, 6:56659, 7:352513}
     assert selected == {3:11, 4:122, 5:2609, 6:4624, 7:235}
+    assert half == {3:11, 4:122, 5:2609, 6:4624, 7:953}
     old, _ = long_legs()
     new = expand(extra,11)
     assert len(new) == 1410 and set(old).isdisjoint(new)
-    return old+new, len(old)
+    if fringe is None:
+        return old+new, len(old)
+
+    prior = old+new
+    with subprocess.Popen([Path(fringe).resolve(),"--half"], stdout=subprocess.PIPE,
+                          text=True) as proc:
+        for line in proc.stdout:
+            value, w = line.split()
+            r = int(value)
+            assert 8 <= r == score(w,edges)
+            e,a,b = long_counts(w)
+            assert 5 <= 2*r - 2*e - a - b < 12
+            tail.append(w)
+        assert proc.wait() == 0
+    extended = expand(tail,11)
+    assert set(prior).isdisjoint(extended)
+    assert Counter(score(w,edges) for w in extended) == {7:4308, 8:210}
+    return prior+extended, len(prior)
+
+def asym11(maximum, fringe):
+    """Test H <= 7 against H=12, using the S <= 4 exclusion when possible."""
+    edges = triples(11)
+    column = [i for i in range(10) for _ in range(i+1)]
+    discounted = [(i,j,k) for i,j,k in edges if 7<=column[j]-column[i]<=8]
+    assert len(discounted)==9
+
+    left, other, six, higher = [], [], [], []
+    counts = Counter()
+
+    def classify(r,w):
+        s = r-int(outer(w))
+        h = 2*s-sum(w[i]!=w[j] and w[i]!=w[k] and w[j]!=w[k]
+                    for i,j,k in discounted)
+        if h<=7 or h==12:
+            assert r==score(w,edges)
+        if h<=7:
+            left.append(w)
+            if s>4:
+                other.append(w)
+        if h==12:
+            assert s>=6
+            (six if s==6 else higher).append(w)
+        return h
+
+    args = [Path(maximum).resolve(),"11","8","6","11","11"]
+    with subprocess.Popen(args, stdout=subprocess.PIPE, text=True) as proc:
+        for line in proc.stdout:
+            m, value, w = line.split()
+            assert m=="11" and len(w)==55
+            r = int(value)
+            counts[r] += 1
+            classify(r,w)
+        assert proc.wait()==0
+    assert counts == {3:11, 4:122, 5:2609, 6:56659, 7:352513, 8:1232570}
+    assert tuple(map(len,(left,other,six,higher))) == (57,2,53776,6484)
+    with subprocess.Popen([Path(fringe).resolve(),"--twelve"], stdout=subprocess.PIPE,
+                          text=True) as proc:
+        for line in proc.stdout:
+            value,w = line.split()
+            r=int(value)
+            assert r>=9 and classify(r,w)==12
+        assert proc.wait()==0
+
+    def normalize(group):
+        return sorted({"".join(map(str,min(orb))) for orb in orbits(group,11)})
+
+    first = expand(left,11), normalize(higher)
+    second = expand(other,11), normalize(six)
+    assert tuple(map(len,first+second)) == (342,6501,12,53776)
+    return first, second
+
+
+def deep13():
+    digest = "c4aebb9ddc59eb448ba85d23d5070507e04385c87854594620d8db8d8fdd33eb"
+    seeds = read(CATALOG / "t13_15.json.xz", digest)
+    assert len(seeds) == 277741
+    edges = triples(13)
+    assert all(score(w, edges)<=15 for w in seeds)
+    words = expand(seeds,13)
+    assert len(words) == 1666446
+    return words, 0
+
 
 def rotations(m):
     k = m-2
@@ -205,6 +299,14 @@ def run(exe,m,words,right):
         assert (passed,refined,pending) == (2159888,2159888,18301)
         assert sha256(output.encode()).hexdigest() == (
             "51208a4b9387a4fd62b3a4f979475f53d126d396d266723a07ea6fe3a22510fd")
+    if m==11 and not reflected and n==822:
+        assert (passed,refined,pending) == (23268989,23268989,179283)
+        assert sha256(output.encode()).hexdigest() == (
+            "d28cebc4dd0121ce23fe4bae51fdf229d835eb2f99d7e2524c4444d9b3750a3d")
+    if m==11 and not reflected and n in (342,12):
+        assert (passed,pending) == {342:(809325,2825),12:(47112,29)}[n]
+    if m==13:
+        assert (passed,refined,pending) == (1830101796,13,0)
     if m==12:
         assert (passed,refined,pending) == (31463315,10842,0)
     if m==11 and reflected:
@@ -214,6 +316,8 @@ def run(exe,m,words,right):
                     "1a80047aa54f4cc55a13613ff4721afea2ebb1d80c226491fa6eb50a8d93d800"),
             45606: (2955490, 3249,
                     "b9ab940fb9ab740d6d845ccbfa2d46f3a79a7081860bbab6c8dae5bdd71709f9"),
+            50124: (10523148, 1993,
+                    "592d7c54df834703eb2ecaf04edfea6415cf572e1fe91182588eaee0c244f739"),
         }
         digest = sha256()
         for i,j in rows:
@@ -232,10 +336,17 @@ if __name__ == "__main__":
         exe,kind = Path(sys.argv[1]).resolve(),sys.argv[2]
         if kind == "cross12":
             run(exe, 12, *cross12())
-        elif kind == "cross11-3":
-            run(exe, 11, *cross11(sys.argv[3], 3))
+        elif kind in ("cross11-3","cross11-4"):
+            run(exe, 11, *cross11(sys.argv[3], int(kind[-1])))
+        elif kind == "asym11":
+            for a,b in asym11(sys.argv[3],sys.argv[4]):
+                run(exe, 11, a, b)
+        elif kind == "weighted11-full":
+            run(exe, 11, *weighted11(sys.argv[3], sys.argv[4]))
         elif kind == "weighted11":
             run(exe, 11, *weighted11(sys.argv[3]))
+        elif kind == "deep13":
+            run(exe, 13, *deep13())
         elif kind == "legs11":
             run(exe, 11, *long_legs())
         else:

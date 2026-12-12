@@ -80,6 +80,8 @@ def threshold(n,m,d,x,y):
             r = 13
         if m==13 and max(min(x,y),edge-max(x,y))>=6*d:
             r = 15
+        if m==13 and (max(min(x,y),edge-max(x,y))>=7*d or (x>=7*d and y+18*d<n)):
+            r = 16
     if m==14 and (max(min(x,y),edge-max(x,y))>=5*d or (x>=5*d and y+17*d<n)):
         r = 19
     return r
@@ -150,12 +152,12 @@ def replay(n,rows,patterns,caps,groups=()):
         charged[H,X,Y] += p*w
         charged[H,n-1-Y-H,n-1-X-H] += p*w
     for m,d,origins,p,high,*tail in groups:
-        assert tail in ([],[1],[2],[3],[5],[7])
+        assert tail in ([],[1],[2],[3],[4],[5],[6],[7])
         code = tail[0] if tail else 0
         if code:
             assert (m==11 and high==6) or (m==12 and high==10 and code==1)
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
-        assert BASE[m]<high<={11:6,12:10,13:15,14:19}[m]
+        assert BASE[m]<high<={11:6,12:10,13:16,14:19}[m]
         assert len(origins)==len(set(map(tuple,origins)))>=2
         assert all(type(i) is int and type(j) is int and 0<=min(i,j)
                    and max(i,j)+d*(m-2)<n for i,j in origins)
@@ -173,7 +175,7 @@ def replay(n,rows,patterns,caps,groups=()):
         if m==11 and code:
             # Weights of legs 9, 8, 7, then all shorter legs.
             outer,second,third,scale = {1:(0,1,1,1), 2:(3,4,5,6), 3:(2,2,3,4),
-                                        5:(1,2,2,3), 7:(0,1,1,1)}[code]
+                                        4:(0,1,1,2), 5:(1,2,2,3), 6:(1,1,2,2), 7:(0,1,1,1)}[code]
             least = 2*scale+second+int(code==7)
             weight = np.select([h==9,h==8,h==7],[outer,second,third],default=scale)
         if m==12 and code:
@@ -209,4 +211,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side113.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side110.json.xz"))

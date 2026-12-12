@@ -16,7 +16,7 @@ int color[N],pos[N],ord[N],depth[N];
 vector<Triple> links[N],edges;
 long long nodes[N+1];
 int countByLeg[10],extreme;
-bool halfMode=false;
+bool halfMode=false,twelve=false;
 int limit=3;
 int maxShort[2][4][7];
 
@@ -28,7 +28,8 @@ void search(int n,int shortCount){
     if(n==N){
         if(halfMode){
             int r=shortCount+extreme+countByLeg[7]+countByLeg[8];
-            if(r<8)return;
+            if(r<(twelve?9:8))return;
+            if(twelve && 2*shortCount+countByLeg[7]+countByLeg[8]!=12)return;
             printf("%d ",r);
             for(int c:color)putchar('0'+c);
             putchar('\n');
@@ -58,7 +59,8 @@ void search(int n,int shortCount){
     }
 }
 int main(int argc,char **argv){
-    if(argc==2 && !strcmp(argv[1],"--half")){
+    if(argc==2 && (!strcmp(argv[1],"--half") || !strcmp(argv[1],"--twelve"))){
+        twelve=!strcmp(argv[1],"--twelve");
         halfMode=true;
         limit=4;
     }else if(argc!=1)return 2;
@@ -67,8 +69,9 @@ int main(int argc,char **argv){
         int cap=-1;
         for(int r:{8,9})if(loss>12*(r-6))cap=max(cap,r-e-a-b);
         if(halfMode){
-            cap=(11-a-b)/2;
-            if(cap+e+a+b<8)cap=-1;
+            cap=((twelve?12:11)-a-b)/2;
+            if(twelve && (a+b)%2)cap=-1;
+            if(cap+e+a+b<(twelve?9:8))cap=-1;
         }
         assert(cap<=limit);
         maxShort[e][a][b]=cap;

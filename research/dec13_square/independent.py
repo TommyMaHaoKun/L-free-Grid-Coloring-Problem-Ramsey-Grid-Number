@@ -128,6 +128,9 @@ def check(name):
         if m in (11,12,13) and ((x+17*d<n and y+17*d<n)
                               or (x>=(19-m)*d and y>=(19-m)*d)):
             allowed = {11:6,12:10,13:15}[m]
+        if m==13 and ((x+18*d<n and y+18*d<n) or (x>=7*d and y>=7*d)
+                      or (x>=7*d and y+18*d<n)):
+            allowed = 16
         assert 0<r<=allowed
         w = patterns[j]
         if (j,m,r,b) not in proved:
@@ -148,11 +151,12 @@ def check(name):
             minimum,normal,discount = {
                 1:(3,1,{9:1}), 2:(16,6,{9:3,8:2,7:1}),
                 3:(10,4,{9:2,8:2,7:1}), 5:(8,3,{9:2,8:1,7:1}),
+                4:(5,2,{9:2,8:1,7:1}), 6:(5,2,{9:1,8:1}),
                 7:(4,1,{9:1})}[opt[0]]
         else:
             assert not opt or (m==12 and opt==[1] and h==10)
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
-        assert h in range(1,{11:6,12:10,13:15,14:19}[m]+1)
+        assert h in range(1,{11:6,12:10,13:16,14:19}[m]+1)
         assert len(origins)>=2
         least = h-1 if m==13 else h
         for ix,(x,y) in enumerate(origins):
@@ -206,4 +210,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side113.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side110.json.xz")

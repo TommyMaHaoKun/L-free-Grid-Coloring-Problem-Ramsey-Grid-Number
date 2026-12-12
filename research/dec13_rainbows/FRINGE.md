@@ -62,3 +62,15 @@ give 35 classes after the [orbit comparison](../dec13_catalog/patch.py).
 Of these words 186 have three different colors at the extremes.
 This step handles all larger counts without a high-budget enumeration
 of the whole triangle.
+
+## The next score
+
+For $R\ge9$ and $2R-2e-a-b=12$, put $s=R-e-a-b$ as above.
+Then $2s+a+b=12$ and $s+e+a+b\ge9$ give $s\le3+e\le4$.
+Use this initial limit, discard odd $a+b$, and set the precise limit
+to $(12-a-b)/2$. Require equality at the end. Run this case with
+
+    ./fringe --twelve
+
+There are 102 output words, all with $R=9$ and $e=1$, giving
+17 classes modulo the two permutation groups.

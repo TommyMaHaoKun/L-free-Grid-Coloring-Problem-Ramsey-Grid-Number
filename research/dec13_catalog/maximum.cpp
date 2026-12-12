@@ -22,6 +22,17 @@ int sizeOf(int n){return idx(n-1,0);}
 int im[MAX+1][6][CELLS], maps[6][8];
 struct Edge {int a,b,c,f;};
 vector<Edge> edges[MAX+1];
+#ifdef FORBID_UNIT_RAINBOW
+// The optional filtered catalog omits rainbow triples of step one.
+// Every pair of sites belongs to at most one directed triple. Inside
+// the shell search the table records the step before any reordering.
+bool unitPair[CELLS][CELLS];
+bool unitRainbow(int m,const Byte *s){
+ for(auto [a,b,c,f]:edges[m])
+  if(c-b==1&&s[a]!=s[b]&&s[b]!=s[c]&&s[a]!=s[c])return true;
+ return false;
+}
+#endif
 void init(){
  for(int g=0;g<6;g++)for(int f=0;f<8;f++)
   for(int j=0;j<3;j++)if((f>>P[g][j])&1) maps[g][f]|=1<<j;
@@ -78,6 +89,9 @@ struct Search{
  void visit(int n,const Byte *s,int total,array<int,3> F){
   counts[n][total]++;
   if(n>=saveFrom){
+#ifdef FORBID_UNIT_RAINBOW
+   assert(!unitRainbow(n,s));
+#endif
    int ct=0,bs[3]={};
    for(auto [a,b,c,f]:edges[n]){
     assert(s[a]!=s[b] || s[a]!=s[c]);
@@ -149,6 +163,10 @@ struct Search{
   while(avail){
    int c=__builtin_ctz(avail);avail&=avail-1;
    U loss=L.pairs[j][c]&chosen;
+#ifdef FORBID_UNIT_RAINBOW
+   // The three bits for the preceding site correspond to step one.
+   if(j&&(loss&(U(7)<<(3*(j-1)))))continue;
+#endif
    int k=__builtin_popcountll(loss);
    if(k>rem)continue;
    L.w[sizeOf(n)+j]=1+c;
@@ -176,6 +194,9 @@ vector<Item> choices[7];
 vector<Mask> table[7][7];
 void setup(int m){
  zseed=m;K=m-2;G=K/2;n=ni=0;boundary.clear();
+#ifdef FORBID_UNIT_RAINBOW
+ memset(unitPair,0,sizeof(unitPair));
+#endif
  for(auto &a:groups)a.clear();
  for(auto &a:adjacent)a.clear();
  for(auto &t:rules)for(auto &r:t)r={};
@@ -193,6 +214,13 @@ void setup(int m){
  assert(n==sizeOf(m)&&ni==sizeOf(m-3));
  for(int x=0;x<K;x++)for(int y=0;y<=x;y++)for(int h=1;h<=K-x;h++){
   int i=id[x][y],j=id[x+h][y],k=id[x+h][y+h];
+#ifdef FORBID_UNIT_RAINBOW
+  if(h==1){
+   unitPair[i][j]=unitPair[j][i]=true;
+   unitPair[i][k]=unitPair[k][i]=true;
+   unitPair[j][k]=unitPair[k][j]=true;
+  }
+#endif
   int f=(x==y)+2*(y==0)+4*(x+h==K);
   if(!f){
    for(int z=0;z<3;z++){
@@ -230,6 +258,9 @@ void generate(int g,int z,Word& w,int special){
   int a=w[i],b=w[j],c=w[t/8];
   if(a==b&&b==c)return;
   if(a!=b&&b!=c&&a!=c){
+#ifdef FORBID_UNIT_RAINBOW
+   if(unitPair[i][j])return;
+#endif
    if(spent||g!=special)return;
    spent=t%8;
   }
@@ -295,6 +326,11 @@ struct Worker:Search{
      if(color[a]==c)next.b[c]|=U(1)<<b;
     }else{
      if(color[a]==c&&color[b]==c){total=100;break;}
+#ifdef FORBID_UNIT_RAINBOW
+     if(unitPair[at[a]][at[b]]&&color[a]!=c&&color[b]!=c&&color[a]!=color[b]){
+      total=100;break;
+     }
+#endif
      total+=(color[a]!=c&&color[b]!=c&&color[a]!=color[b]);
     }
    }
@@ -312,6 +348,10 @@ struct Worker:Search{
   for(int f:{1,2,4})charge[f]=Mask{};
   for(int p=0;p<ni;p++)for(auto [i,j,f]:rules[p]){
    int a=w[i],b=w[j],c=(6-a-b)%3;
+#ifdef FORBID_UNIT_RAINBOW
+   // For step one the unique non-bichromatic choice is forbidden.
+   if(unitPair[i][j]){hard.b[c]|=U(1)<<p;continue;}
+#endif
    if(a==b||(used&f))hard.b[c]|=U(1)<<p;
    else {payment[p][c]|=f;charge[f].b[c]|=U(1)<<p;}
   }
@@ -323,6 +363,9 @@ struct Worker:Search{
  int order[6];
  void seed(int i,int used,int spent){
   if(i==sizeOf(6)){
+#ifdef FORBID_UNIT_RAINBOW
+   if(unitRainbow(6,w.data()))return;
+#endif
    if(canonical(6,w.data(),0))entry(6,w.data(),spent);
    return;
   }

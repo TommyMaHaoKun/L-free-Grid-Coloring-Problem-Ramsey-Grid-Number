@@ -1,11 +1,11 @@
-# Every three-coloring of a 113-square contains a directed L
+# Every three-coloring of a 110-square contains a directed L
 
-**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,112\}^2$
+**PROVED, computer-assisted.** In any coloring of $\{0,\ldots,109\}^2$
 with at most three colors there exist $x,y$ and $h>0$ for which
 $(x,y),(x+h,y),(x+h,y+h)$ have the same color. With the existing
 proper 20-square this gives
 
-$$21\le R_3(\mathcal L)\le113.$$
+$$21\le R_3(\mathcal L)\le110.$$
 
 The proof applies to the full square. It does not assume a rank bound,
 a repeating pattern or any of the open hypotheses for strict sources.
@@ -22,32 +22,34 @@ $$
 
 Here $C$ is the total cost of upper bounds from equal-pair counts on
 lines, $A_e$ is the net price on each physical triple and $r_e$ its
-rainbow indicator. Two exact replays of the [integer witness](side113.json.xz)
+rainbow indicator. Two exact replays of the [integer witness](side110.json.xz)
 give the following values.
 
 | Quantity | Value |
 |---|---:|
-| Lower score $J$ | 95,232,603,513,054,574 |
-| Cap cost $C$ | 94,583,378,728,426,496 |
-| Sum of 103,493 positive residuals | 187,991,729,991,614 |
-| Upper score $V$ | 94,771,370,458,418,110 |
-| Contradiction $J-V$ | **461,233,054,636,464** |
+| Lower score $J$ | 89,778,415,578,748,062 |
+| Cap cost $C$ | 89,516,703,561,555,968 |
+| Sum of 91,861 positive residuals | 211,866,397,053,408 |
+| Upper score $V$ | 89,728,569,958,609,376 |
+| Contradiction $J-V$ | **49,845,620,138,686** |
 
-The certificate uses 14,600 single placements, each with its reflection,
-6,086 reflected groups and 133 upper caps. In 105 of the groups
-the leg lengths $9,8,7$ in local coordinates receive weights $3,4,5$
-and all shorter legs receive weight six. On $k$ such order-11 copies
-the score is at least $36(k-1)+16$. This reduces the cost of
-overlapping long triples while keeping the contributions from the
-shorter ones.
+The certificate uses 16,791 single placements, each with its reflection,
+2,198 reflected groups and 133 upper caps. The key new count
+is 16 rainbows at order 13. It holds at three corners of a 19-square.
+It also holds for all but at most one member of each of 531 groups
+of nearby copies. The two results use different tests. The first
+checks extensions of 833,223 triangle words. The second excludes
+pairs among all 1,666,446 orientations, accounting for relative colors.
+The order-11 and order-12 groups also use the weighted and asymmetric
+bounds in the proof.
 
 ## Reproduction
 
 From the repository root run either global computation with Python 3.11.
 The first uses NumPy. The second uses only the standard library.
 
-    python -B research/dec13_square/verify.py side113.json.xz
-    python -B research/dec13_square/independent.py side113.json.xz
+    python -B research/dec13_square/verify.py side110.json.xz
+    python -B research/dec13_square/independent.py side110.json.xz
 
 For a full local replay, use the following guides. These include the
 computational arguments establishing the input inequalities.
@@ -63,6 +65,10 @@ computational arguments establishing the input inequalities.
    for the pair and enclosing-square bounds.
 5. [Discounted order-11 counts](../dec13_rainbows/EXTENSIONS.md#order-11-with-three-discounted-leg-lengths)
    and the [fringe enumeration](../dec13_rainbows/FRINGE.md).
+6. [The three order-13 placements inside a 19-square](../dec13_catalog/FORWARD.md)
+   and the [order-13 pair test through fifteen](../dec13_rainbows/EXTENSIONS.md#order-13-through-fifteen-rainbows).
+   Run the basic forward check and the deep13 pair test. This certificate
+   does not need the unit-step refinement.
 
 The [side-114 proof](SIDE114.md) uses the ordinary and outermost-triple
 counts. The [side-120 proof](SIDE120.md) uses the order-13 pair exclusion

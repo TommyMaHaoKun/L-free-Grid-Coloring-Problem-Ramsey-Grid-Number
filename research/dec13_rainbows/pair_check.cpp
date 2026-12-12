@@ -274,7 +274,8 @@ static Batch build(const Word *right, int n, int cells,
     }
     return available;
 }
-static Batch compatible(Batch mask, const Query *q, const Table *t, int n) {
+static Batch compatible(const Batch &available, const Query *q, const Table *t, int n) {
+    Batch mask=available;
     for (int i=0;i<n;i++, q++, t++) {
         auto &a=t->by[0][0][q->index[0][0]];
         auto &b=t->by[0][1][q->index[0][1]];

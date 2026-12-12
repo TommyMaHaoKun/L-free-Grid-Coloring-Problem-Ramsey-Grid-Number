@@ -96,6 +96,21 @@ reflection need not preserve every site. Every rejection in this
 stage uses independently checked unit-propagation proofs as in the
 [nearby-pair verification](README.md).
 
+### Allowing the first score to be four
+
+**PROVED, computer-assisted.** If one copy has $S\le4$, all other
+copies have $S\ge7$. Therefore
+$
+\sum_i S_i \ge \min(6k-1,7k-4)
+$
+by the same reasoning. For conditional scores use
+$\min(B(5,6),B(3,7))$.
+
+With the enlarged left list the checker tests 822 orientations against
+the same right list, repeating the cases at three. This gives
+1,745,898,408 tests. The first filter retains 23,268,989 pairs, of
+which 179,283 reach the SAT stage. All are excluded.
+
 ## Order 11 with three discounted leg lengths
 
 **PROVED, computer-assisted.** Write $e,a,b$ for the numbers of
@@ -158,6 +173,84 @@ the top minus exclusion to the direct search in these two runs.
 The SAT stage rejects the entire remainder, so at most one word
 on the line belongs to the union.
 
+## Zero weight at length nine, half at lengths seven and eight
+
+**PROVED, computer-assisted.** With the notation above, put
+$H=2R_{11}-2e-a-b$. Every copy has $H\ge5$, and all but at most
+one have $H\ge12$. Thus the sum over a line of $k$ copies is at least
+$12k-7$.
+
+The checker forms the union of all words with $H<12$. Through six
+rainbows the list is unchanged. At seven the list now contains
+953 classes including all 235 used before. The
+[fringe enumeration](FRINGE.md) adds exactly 35 further classes,
+all at eight rainbows. Every entry satisfies $H\ge5$. Appending the
+4,308 new orientations at seven and 210 at eight brings the total to
+50,124 words. This requires 1,297,537,974 additional tests under the
+same reversal rule. The first filter retains 10,523,148 and 1,993 go
+to SAT. Of these, 25 require the separate rectangle and diagonal
+tests. None survives.
+
+The same proof allows arbitrary weights $w_9\ge0$, $s/2\le w_8\le s$,
+$w_7\ge s/2$ and weight $s>0$ on lengths one through six.
+Every nonexceptional copy has score at least $6s$ by comparison
+with $sH/2$. Every copy has score at least $2s+w_8$. To see the
+latter, the checker also verifies $2R_{11}-2e-b\ge6$ through seven
+rainbows. This holds for $R_{11}\ge8$ since $e\le1,b\le6$.
+Interpolate with $H\ge5$ between $w_8=s$ and $w_8=s/2$, keeping
+$w_9=0$ and $w_7=s/2$. Increasing either of these two weights
+preserves both inequalities.
+
+## Two thresholds for the discounted order-11 score
+
+**PROVED, computer-assisted.** If one copy has $H\le7$, then
+every other copy has $H\ge13$. Hence
+$
+\sum_i H_i\ \ge\ \min(12k-4,13k-8).
+$
+If the minimum is at least eight, the previous exclusion gives
+$12(k-1)+8$. Otherwise the stronger exclusion gives $13(k-1)+5$.
+
+It remains to test $H\le7$ against $H=12$, since two copies with
+$H<12$ are excluded above. The [fringe enumeration](FRINGE.md)
+and the full enumeration through eight give the following split.
+Among 57 classes with $H\le7$, exactly two have $S>4$. Since
+$H\le2S$, any word at $H=12$ has $S\ge6$. At $S=6$ it has
+no rainbows of leg seven or eight. These cases need testing only
+against the two classes with $S>4$, by the asymmetric bound for $S$.
+
+At $H=12$, $S\ge7$ there are 5,602 classes at seven rainbows,
+882 at eight and 17 at nine. To classify $R\ge9$ run the
+fringe checker with `--twelve`. All counts are modulo geometric and
+palette permutations. The two tests are as follows, including all
+36 images of each right class.
+
+| Left orientations | Right classes | Tests | Pass first filter | Sent to SAT |
+|---:|---:|---:|---:|---:|
+| 342 | 6,501 | 80,040,312 | 809,325 | 2,825 |
+| 12 | 53,776 | 23,231,232 | 47,112 | 29 |
+
+All remaining pairs are excluded by the same clipped and two-order
+SAT checks used earlier.
+
+## Order 13 through fifteen rainbows
+
+**PROVED, computer-assisted.** If two order-13 copies are in the same
+line at separation $0<s<d$, at least one has **16 or more rainbows**.
+Thus the sum over a line of span less than $d$ is at least $16k-5$,
+using the individual floor of eleven.
+
+The [catalog through 15](../dec13_catalog/ATTAINMENT.md) has 277,741
+classes, giving $n=1,666,446$ words modulo palette. Apply the
+same reversal argument to every pair $(W_i,\sigma rW_j)$ with $i\le j$.
+The $3n(n+1)=8,331,131,812,086$ representatives include all six
+relative palettes even when $i=j$. The first filter retains
+1,830,101,796 pairs. Exactly 13 pass the radius-one search.
+The radius-two search rejects all of them.
+
+This order-13 threshold of 16 uses the shorter range $0<s<d$.
+For $d<s<2d$ the [earlier threshold](README.md) of 15 applies.
+
 ## Reproduction
 
 From this directory, with GCC, Python 3.11 and python-sat, first
@@ -171,11 +264,19 @@ The following commands check the additional cases.
     python -B compare_twelve.py ./catalog
     python -B extensions.py ./pair_check cross12
     python -B extensions.py ./pair_check cross11-3 ./maximum
+    python -B extensions.py ./pair_check cross11-4 ./maximum
     g++ -O3 -std=c++17 fringe.cpp -o fringe
     ./fringe
     python -B extensions.py ./pair_check legs11
     python -B extensions.py ./pair_check weighted11 ./maximum
+    python -B extensions.py ./pair_check weighted11-full ./maximum ./fringe
+    python -B extensions.py ./pair_check asym11 ./maximum ./fringe
+    python -B extensions.py ./pair_check deep13
 
 The order-12 comparison regenerates every class and compares it up to
 symmetry with the supplied catalog. The order-11 test streams the
-extra words directly from the enumerator.
+extra words directly from the enumerator. For order 13, use the
+[catalog comparison](../dec13_catalog/ATTAINMENT.md#replay) and the
+last command. The checker stores one normalized word per orientation
+and processes left-hand batches of at most 32,768 and right-hand
+batches of at most 256. It writes no intermediate pair lists to disk.
