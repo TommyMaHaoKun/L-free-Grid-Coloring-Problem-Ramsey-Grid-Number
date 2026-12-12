@@ -74,3 +74,20 @@ to $(12-a-b)/2$. Require equality at the end. Run this case with
 
 There are 102 output words, all with $R=9$ and $e=1$, giving
 17 classes modulo the two permutation groups.
+
+## Coverage at score eight
+
+Put $H=2R-2e-a-b$. Every word with $H\le8$ has $R\le6$.
+Indeed, a counterexample would satisfy
+$2s+a+b\le8$ and $s+e+a+b\ge7$. Subtract to get $s\le1+e\le2$.
+Use two as the initial limit, then use $\lfloor(8-a-b)/2\rfloor$
+and discard entries that cannot reach seven rainbows. The two
+possible palettes on the three extremes suffice by the same argument
+as above. Reproduce with
+
+    ./fringe --eight
+
+The search has 32,522 surviving assignments at 18 cells, 977,634
+at 36 cells, four at 54 and none at 55. Thus the
+[order-11 catalog through six](../dec13_square/SIDE135.md#local-results-used)
+covers every support needed through $H=8$.
