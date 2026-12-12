@@ -28,19 +28,14 @@ Every finite $A\subset\Z$ with $L(A)\le99\,994$ whose strict source admits a pro
 ```
 
 ```latex
-\begin{assertion}[EP10]\label{open:ep}
-Every finite integer set $A$ with $|A|\ge2$ and properly two-colored $V(A)$ has an endpoint $a\in\{\min A,\max A\}$ such that
-\begin{equation}\label{eq:ep10}
-T(A)-T(A\setminus\{a\})\le10(|A|-1).
-\end{equation}
-\end{assertion}
-```
-
-```latex
 \begin{assertion}[H10]\label{open:h}
 Every finite integer set $A$ admitting a proper two-coloring of $V(A)$ satisfies $T(A)\le10M(A)$.
 \end{assertion}
 ```
+
+## EP10 is false
+
+The [endpoint counterexamples](../research/dec13_diagonal/README.md) disprove the EP10 assertion recorded in the manuscript. Even with equal parallel inputs on every source corner, there are sets of $6r^2+2$ marks on which deleting either endpoint destroys $2r^3$ corners. This rules out every constant in place of ten. H10, which concerns the total number of corners, remains open.
 
 ## Excluded shortcuts
 

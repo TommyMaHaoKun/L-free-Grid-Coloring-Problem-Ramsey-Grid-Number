@@ -66,6 +66,6 @@ This index points to the current mathematical manuscript. Open assertions are un
 | theorem | General bound from the external corners theorem | [thm:general](../manuscript/main.tex#L2593) |
 | lemma | Exact endpoint deletion | [lem:deletion](../manuscript/main.tex#L2674) |
 | lemma | A sharp restricted endpoint bound | [lem:anchor](../manuscript/main.tex#L2685) |
-| assertion | EP10 | [open:ep](../manuscript/main.tex#L2716) |
+| [Counterexample](../research/dec13_diagonal/README.md) | EP10 | [open:ep](../manuscript/main.tex#L2716) |
 | assertion | H10 | [open:h](../manuscript/main.tex#L2722) |
 | proposition | Conditional endpoint reduction | [prop:peel](../manuscript/main.tex#L2726) |
