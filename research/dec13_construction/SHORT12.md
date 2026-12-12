@@ -48,8 +48,9 @@ Write a site in coordinates $(x-y,y,10-x)$, with sum ten. Each
 triple results from adding $h$ to one coordinate at a time from
 a common base of sum $10-h$. Let the score of a face be the sum of
 the weights of the rainbow triples whose base has a zero in that
-coordinate. A triple can contribute to two faces. Each face score
-is at most the total score.
+coordinate. A triple with two zero coordinates contributes to both
+faces, and the step-ten triple contributes to all three. Each face
+score is at most the total score.
 
 Suppose the total is at most $B$. Up to permuting the axes,
 a face with maximal score $e$ can be chosen to be the third.
