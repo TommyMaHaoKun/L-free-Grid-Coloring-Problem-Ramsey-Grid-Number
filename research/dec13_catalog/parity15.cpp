@@ -17,14 +17,14 @@ using Byte=unsigned char;
 constexpr int K=13;
 constexpr int perm[6][3]={{0,1,2},{0,2,1},{1,0,2},{1,2,0},{2,1,0},{2,0,1}};
 int mark,rate,bound;
-bool zero=false;
+bool zero=false,tight=false;
 // Upper bound on each side count if there are AT LEAST E marked rainbows.
 int cap(int E){
  if(zero)return 0;
  int limit=bound-20-rate*E;
  if((mark&84)==84)limit=min(limit,bound-20-min(rate,2));
  if((mark&1108)==1108)limit=min(limit,bound-22);
- return limit;
+ return tight?min(2,limit):limit;
 }
 int idx(int x,int y){return x*(x+1)/2+y;}
 int pos(int x,int y){return x*x/4+y;} // x even only
@@ -318,6 +318,8 @@ long long weighted(){
  // Choosing the two lowest marked costs forces at least 2E in
  // the full triangle for either seed with E marked rainbows.
  int budget=(bound-20)/rate;
+ // With rate one, this mode addresses S>=22 only.
+ if(tight)budget=rate==1?3:2;
  assert(budget<=4);
  prepare(budget/2);
  printf("words %zu\n",words.size());fflush(stdout);
@@ -345,6 +347,12 @@ long long weighted(){
 }
 
 int main(int argc,char**argv){
+ if(argc==3&&!strcmp(argv[1],"--tight")){
+  tight=true;mark=1108;rate=atoi(argv[2]);
+  assert(rate==1||rate==2);
+  bound=rate==1?25:27;
+  return weighted()!=0;
+ }
  if(argc==3&&!strcmp(argv[1],"--zero")){
   zero=true;mark=0;rate=1;bound=atoi(argv[2]);
   assert(bound>=20&&bound<=32);
@@ -358,6 +366,6 @@ int main(int argc,char**argv){
   assert(bound<=23||((mark&84)==84&&bound-3*rate<=23));
   return weighted()!=0;
  }
- fprintf(stderr,"Use --zero B or --weight mask rate B\n");
+ fprintf(stderr,"Use --zero B, --tight rate or --weight mask rate B\n");
  return 2;
 }

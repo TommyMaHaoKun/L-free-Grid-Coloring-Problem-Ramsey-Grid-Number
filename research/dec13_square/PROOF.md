@@ -44,11 +44,11 @@ At order 15 use the [two sharp extension costs](../dec13_catalog/EIGHTEEN.md).
 At order 14 write $N_h$ for the number of rainbow triples of local leg
 $h$. The [weighted order-14 tests](../dec13_catalog/WEIGHTS.md) prove
 
-$
+$$
 R_{14}+N_2\ge20,\quad
 3R_{14}+2(N_2+N_4)\ge60,\quad
 R_{14}+N_2+N_4\ge21.
-$
+$$
 
 For the first two, count the marked legs in every coloring through
 19 rainbows. The third also needs the exclusion of $R_{14}=20$

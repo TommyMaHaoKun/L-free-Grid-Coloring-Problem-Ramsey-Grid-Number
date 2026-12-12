@@ -7,10 +7,10 @@ $A=N_2+N_4+N_6$ and $B=A+N_{10}$.
 **Theorem (computer-assisted).** The following inequalities hold.
 
 $$
- R+A\ge25,\qquad R+2A\ge27.
-$
+ R+A\ge25,\qquad R+2A\ge27,\qquad R+2B\ge28.
+$$
 
-Since $A\le B$ the same bounds hold with $B$ in place of $A$.
+The first inequality also gives $R+B\ge25$.
 
 ## Side counts
 
@@ -37,6 +37,21 @@ $$
 $$
 For $E=B$ also take the minimum with $L-22$ by the order-14 weighted
 bound. In every test $R\ge20$ by the same extension costs.
+
+## A sharper side count
+
+To prove the last bound suppose $R+2B\le27$. Since $R+B\ge25$,
+we have $B\le2$. At $B=0$ we have $R\le27$, so every subtriangle
+has at least 27 rainbows by the
+[weighted extension costs](EXTENSION_COSTS.md#consequences).
+Hence no rainbow meets a side. At $B\ge1$ we have $R\le25$ and
+each subtriangle has $R_{14}+2B_{14}\ge25$ by the same proof.
+Each side can therefore meet at most two rainbows. In
+`--tight 2` mode use these limits $B\le2$ and $F\le2$
+in addition to the general bounds above. The mode `--tight 1`
+uses $L=25$, $B\le3$ and the same side limit of two. It tests the
+remaining possibility $R+B\le25$ with $R\ge22$, where the
+bounds follow by the first line of the extension result.
 
 ## Choosing two subtriangles
 
@@ -113,6 +128,7 @@ g++ -O3 -std=c++17 -mpopcnt parity15.cpp -o parity15
 ./parity15 --weight 1108 1 24
 ./parity15 --weight 84 2 26
 ./parity15 --weight 84 1 24
+./parity15 --tight 2
 ```
 
 | Mask | Surcharge | Budget | Pairs with palette | After bit tests | Search nodes | Completions |
@@ -123,3 +139,4 @@ g++ -O3 -std=c++17 -mpopcnt parity15.cpp -o parity15
 | 1108 | 1 | 24 | 3814287630 | 16393780 | 1098684958 | 0 |
 | 84 | 2 | 26 | 3292585368 | 46890631 | 983289477 | 0 |
 | 84 | 1 | 24 | 6666467892 | 30289725 | 1257962613 | 0 |
+| 1108 | 2 | 27 | 1237585758 | 12242066 | 190706345 | 0 |
