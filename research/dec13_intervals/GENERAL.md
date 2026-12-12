@@ -7,6 +7,8 @@ $$
  \qquad Q=Q_{k-2}.
 $$
 
+See also the [stronger lag bounds](LAGS.md) for all $k\ge4$.
+
 **Theorem.** The directed equal-leg L satisfies
 $$
  R_k\le\left\lfloor Q^2+\frac75Q^{3/2}\right\rfloor .

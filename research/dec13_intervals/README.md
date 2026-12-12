@@ -1,5 +1,9 @@
 # Centered intervals for four colors
 
+The [positive semidefinite lag bound](LAGS.md) sharpens the four-color
+upper bound to **21,651,748** and gives new bounds at every larger
+palette size.
+
 **Theorem.** Every coloring of the entire square of side **21,651,754**
 with at most four colors has a monochromatic directed equal-leg L.
 

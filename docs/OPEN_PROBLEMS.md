@@ -2,7 +2,7 @@
 
 The [three-color proof](../research/dec13_square/README.md) gives 21 through 107. A proper side-21 construction and a universal contradiction on side 106 remain open.
 
-The exact four-color number remains open between 39 and 21,651,754. The [centered-interval proof](../research/dec13_intervals/README.md) uses a lower bound on every nested interval of diagonal indices. Can simultaneous restrictions on the 24 Golomb sets improve the last inequality?
+The exact four-color number remains open between 39 and 21,651,748. The [positive semidefinite lag proof](../research/dec13_intervals/LAGS.md) uses a lower bound on every nested interval of diagonal indices. Can simultaneous restrictions on the 24 Golomb sets improve the last inequality?
 
 Prioritization see [Short-term vs. Long-term Roadmap](ROADMAP.md): Advance and solve R3 first, and then systematically study R4. These source realms are candidate routes, not destinations that must all be proven.
 
