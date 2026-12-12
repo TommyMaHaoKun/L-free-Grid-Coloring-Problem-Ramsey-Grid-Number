@@ -35,11 +35,11 @@ $$U_m=\binom m3-3\sum_{k=1}^{m-1} B(k)
 ## The lower bounds on one triangle
 
 Write $R_m$ for its rainbow count. At any step the basic guarantees
-for $m=10,11,12,13,14,15$ are $1,3,6,11,17,18$ respectively.
+for $m=10,11,12,13,14,15$ are $1,3,6,11,17,19$ respectively.
 For orders 10 to 13 use the [earlier finite inputs](SIDE135.md#local-results-used)
 and [small supports at order 10](../dec04_t10_profiles/HANDOFF.md).
 At order 14 use the [sharp minimum](../dec13_catalog/MINIMUM.md).
-At order 15 use the [extension bound](../dec13_catalog/ATTAINMENT.md).
+At order 15 use the [two sharp extension costs](../dec13_catalog/EIGHTEEN.md).
 
 The following stronger counts apply separately at each origin.
 
@@ -52,9 +52,9 @@ The following stronger counts apply separately at each origin.
   $i\ge7d$ and $j+17d<n$. Order 13 has at least 13 at even step, or
   when $n\ge19d$, or when $i\ge6d$ and $j+17d<n$. The reasons are
   given in the [local inputs](SIDE135.md#local-results-used).
-* Order 14 has at least 18 when $\max(i,j)+17d<n$, when
+* Order 14 has at least 19 when $\max(i,j)+17d<n$, when
   $\min(i,j)\ge5d$, or when $i\ge5d$ and $j+17d<n$.
-  These cases follow from the [two anchored exclusions](../dec13_catalog/INSIDE.md).
+  These cases follow from the [two anchored exclusions](../dec13_catalog/EIGHTEEN.md).
 
 For a vector of nonnegative integer weights $w$, a count of at least
 $r$ gives a weighted score at least the sum of the $r$ smallest entries.
@@ -83,8 +83,8 @@ $$
 These remain valid with $R=R_{15}$, since any indicated subtriangle
 lies in an order-14 subtriangle. Indeed the nonnegative margins of the
 inner copy sum to $15-s>0$ for order $s<14$, so decrease a positive
-margin by one to enclose it. Additionally $R_{15}+8R_{14}\ge162$
-for each of the three order-14 subtriangles. One can sum any such
+margin by one to enclose it. Additionally $R_{15}+8R_{14}\ge162$ and
+$2R_{15}+7R_{14}\ge171$ for each order-14 subtriangle. One can sum any such
 inequality over all positions of the same inner order. If the
 result is $v\cdot r\ge k$, with $v$ positive, then
 $w\cdot r\ge\lceil k\min_e(w_e/v_e)\rceil$ by integrality.
@@ -101,13 +101,38 @@ and the
 of the copies can have fewer than $q$ rainbows. For individual floors
 $r_a$, a valid total floor is
 $q(t-1)+\min(q,\min_a r_a)$. The certificates may use a smaller
-threshold and cap the last term at $q-1$ at order 13.
+threshold and cap the last term at $q-1$ at order 13 or at 18 at order 14.
 
 For an order-11 group carrying the extra flag 1, omit the unique
 step-nine triple in each copy. The
 [outermost-triple exclusion](../dec13_rainbows/README.md#omitting-the-outermost-triple-at-order-11)
 gives a total of at least $6(t-1)+3$ on the remaining triples. This
 allows lower prices to avoid overcounting rare long steps.
+
+At order 11 the [discounted pair tests](../dec13_rainbows/EXTENSIONS.md)
+also give the following bounds with $q=6$. The weights apply to
+legs in local coordinates. With $t$ copies the total score is at
+least $(t-1)H+B$.
+
+| Flag | Leg 9 | Leg 8 | Leg 7 | Shorter legs | $H$ | $B$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0 | 1 | 1 | 1 | 6 | 3 |
+| 2 | 3 | 4 | 5 | 6 | 36 | 16 |
+| 3 | 2 | 2 | 3 | 4 | 24 | 10 |
+| 5 | 1 | 2 | 2 | 3 | 18 | 8 |
+| 7 | 0 | 1 | 1 | 1 | 6 | 4 |
+
+For flag 2 take two thirds of discount $(6,6,3)$ and one third of
+$(12,0,0)$ in units of twelve, reduce the leg-nine discount from
+eight to six, and divide all weights by two. Flags 3 and 5 scale
+the discounts $(6,6,3)$ and $(8,4,4)$ respectively. Flag 7 uses
+the stronger pair bound when a copy has reduced count three.
+
+At order 12 flag 1 uses the [two-threshold bound](../dec13_rainbows/EXTENSIONS.md#order-12)
+with $q=10$. Put $b=\min(10,\min_a r_a)$. The last term improves
+from $b$ to $\max(b,\min(8,b+t-1))$. Indeed, if any copy has at
+most seven rainbows, all the others have at least eleven. Otherwise
+the exceptional copy contributes at least eight.
 
 ## Integer certificate
 
@@ -121,7 +146,7 @@ no groups. Initialize $J=C=0$ and $A_e=0$ for every physical triple.
    on the placement and its reflection.
 2. A group $[m,d,\text{origins},p,q]$, optionally with one final flag,
    contributes twice $p$ times its certified total floor to $J$. Add
-   $p$ for every included triple of every placement and its reflection.
+   $p$ times the specified weight for every triple of every placement and its reflection.
 3. Each upper placement $[d,i,j,m,p]$ contributes $pU_m$ to $C$ and
    subtracts $p$ on every triple of this placement. There is no
    implicit reflection on upper placements.

@@ -66,8 +66,8 @@ def extension_vectors(m):
            13:[(11,19),(12,17),(13,17),(14,17)]}
     for_size = {11:[(1,1),(2,3),(2,1)],12:[(1,1),(2,1)],13:[(1,2),(2,1)]}
     if m==15:
-        tab[14] = [(17,26),(18,18)]
-        for_size[14] = [(1,8)]
+        tab[14] = [(17,26),(18,24),(19,19)]
+        for_size[14] = [(1,8),(2,7)]
     pool = []
     for s in tab:
         for p,q in for_size[s]:
@@ -114,9 +114,9 @@ def check(name):
     for m,d,x,y,b,p,j,r in rows:
         assert all(type(a) is int for a in (m,d,x,y,b,p,j,r))
         assert p>0 and d>0 and min(x,y)>=0 and max(x,y)+(m-2)*d<n
-        allowed = {10:1,11:3,12:6,13:11,14:17,15:18}[m]
+        allowed = {10:1,11:3,12:6,13:11,14:17,15:19}[m]
         if m==14 and (max(x,y)+17*d<n or min(x,y)>=5*d or (x>=5*d and y+17*d<n)):
-            allowed = 18
+            allowed = 19
         if m==12 and d%2==0:
             allowed = 7
         if m==12 and x-7*d>=0 and y+17*d<n:
@@ -141,8 +141,16 @@ def check(name):
             planes[h][v][u] += z*p
             planes[h][n-1-u-h][n-1-v-h] += z*p
     for m,d,origins,p,h,*opt in groups:
-        keep = not opt
-        assert keep or (opt==[1] and m==11 and h==6)
+        minimum,normal = 0,1
+        discount = {}
+        if m==11 and opt:
+            assert h==6 and len(opt)==1
+            minimum,normal,discount = {
+                1:(3,1,{9:1}), 2:(16,6,{9:3,8:2,7:1}),
+                3:(10,4,{9:2,8:2,7:1}), 5:(8,3,{9:2,8:1,7:1}),
+                7:(4,1,{9:1})}[opt[0]]
+        else:
+            assert not opt or (m==12 and opt==[1] and h==10)
         assert all(type(v) is int for v in (m,d,p,h)) and p>0
         assert h in range(1,{11:6,12:10,13:15,14:19}[m]+1)
         assert len(origins)>=2
@@ -155,7 +163,7 @@ def check(name):
                 assert not a or not b or a==b
                 limit = d-1
                 if m==14:
-                    limit = 8*d-1 if h==19 else 10*d
+                    limit = 9*d if h==19 else 10*d
                 assert 0<max(abs(a),abs(b))<=limit
             r = {11:3,12:6,13:11,14:17}[m]
             if d%2==0 and m==12:
@@ -169,15 +177,17 @@ def check(name):
             if m==14 and (min(x,y)>=5*d or (x+17*d<n and y+17*d<n)
                           or (y+17*d<n and x>=5*d)):
                 r = 18
-            least = min(least,r) if keep else 3
+            least = min(least,r)
             for a,t,c in triples(m):
-                if not keep and (a,t,c)==(0,0,0):
-                    continue
-                z = d*(m-2-a-t-c)
+                leg = m-2-a-t-c
+                price = p*(normal-discount.get(leg,0))
+                z = d*leg
                 u,v = x+d*(a+t),y+d*t
-                planes[z][v][u] += p
-                planes[z][n-1-u-z][n-1-v-z] += p
-        lower += 2*p*(h*(len(origins)-1)+least)
+                planes[z][v][u] += price
+                planes[z][n-1-u-z][n-1-v-z] += price
+        if m==12 and opt and least<8:
+            least = min(8,least+len(origins)-1)
+        lower += 2*p*(normal*h*(len(origins)-1)+(minimum or least))
     for d,x,y,m,p in caps:
         assert all(type(t) is int for t in (m,d,x,y,p))
         assert min(d,p)>0 and min(x,y)>=0 and max(x,y)+(m-2)*d<n
@@ -196,4 +206,4 @@ def check(name):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
-    check(sys.argv[1] if len(sys.argv)>1 else "side114.json.xz")
+    check(sys.argv[1] if len(sys.argv)>1 else "side113.json.xz")

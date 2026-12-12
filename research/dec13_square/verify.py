@@ -10,7 +10,7 @@ import lzma
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-BASE = {10:1, 11:3, 12:6, 13:11, 14:17, 15:18}
+BASE = {10:1, 11:3, 12:6, 13:11, 14:17, 15:19}
 CUTOFF = {11:6, 12:9, 13:12, 14:17}
 # (inner order, outer coefficient, inner coefficient, guaranteed sum)
 RAYS = [(13,1,2,41), (12,1,1,25), (11,1,1,22), (11,2,3,49),
@@ -81,7 +81,7 @@ def threshold(n,m,d,x,y):
         if m==13 and max(min(x,y),edge-max(x,y))>=6*d:
             r = 15
     if m==14 and (max(min(x,y),edge-max(x,y))>=5*d or (x>=5*d and y+17*d<n)):
-        r = 18
+        r = 19
     return r
 
 
@@ -89,7 +89,7 @@ def threshold(n,m,d,x,y):
 def rays(m):
     x,y,h = geometry(m)
     out = []
-    for s,b,t,r in RAYS+([(14,1,8,162)] if m==15 else []):
+    for s,b,t,r in RAYS+([(14,1,8,162),(14,2,7,171)] if m==15 else []):
         vecs = []
         for i in range(m-s+1):
             for j in range(m-s-i+1):
@@ -150,10 +150,10 @@ def replay(n,rows,patterns,caps,groups=()):
         charged[H,X,Y] += p*w
         charged[H,n-1-Y-H,n-1-X-H] += p*w
     for m,d,origins,p,high,*tail in groups:
-        assert tail in ([],[1])
-        omit = bool(tail)
-        if omit:
-            assert m==11 and high==6
+        assert tail in ([],[1],[2],[3],[5],[7])
+        code = tail[0] if tail else 0
+        if code:
+            assert (m==11 and high==6) or (m==12 and high==10 and code==1)
         assert all(type(v) is int for v in (m,d,p,high)) and p>0 and d>1
         assert BASE[m]<high<={11:6,12:10,13:15,14:19}[m]
         assert len(origins)==len(set(map(tuple,origins)))>=2
@@ -162,24 +162,29 @@ def replay(n,rows,patterns,caps,groups=()):
         a,b = zip(*origins)
         delta = max(max(a)-min(a),max(b)-min(b))
         if m==14:
-            assert delta<8*d if high==19 else delta<=10*d
+            assert delta<=9*d if high==19 else delta<=10*d
         else:
             assert delta<d
         assert min(len(set(z)) for z in (a,b,[i-j for i,j in origins]))==1
-        least = min(high-1 if m==13 else high,high,min(threshold(n,m,d,i,j) for i,j in origins))
-        if omit:
-            least = 3
-        lower += 2*p*(high*(len(origins)-1)+least)
-        safety += 2*p*len(origins)
-        assert safety<2**62
+        least = min(high-1 if m==13 else (18 if m==14 else high),high,min(threshold(n,m,d,i,j) for i,j in origins))
         x,y,h = geometry(m)
-        if omit:
-            x,y,h = geometry(m)[:,h!=9]
-            assert len(x)==164
+        weight = 1
+        scale = 1
+        if m==11 and code:
+            # Weights of legs 9, 8, 7, then all shorter legs.
+            outer,second,third,scale = {1:(0,1,1,1), 2:(3,4,5,6), 3:(2,2,3,4),
+                                        5:(1,2,2,3), 7:(0,1,1,1)}[code]
+            least = 2*scale+second+int(code==7)
+            weight = np.select([h==9,h==8,h==7],[outer,second,third],default=scale)
+        if m==12 and code:
+            least = max(least,min(8,least+len(origins)-1))
+        lower += 2*p*(scale*high*(len(origins)-1)+least)
+        safety += 2*p*scale*len(origins)
+        assert safety<2**62
         for i,j in origins:
             X,Y,H = i+d*x,j+d*y,d*h
-            charged[H,X,Y] += p
-            charged[H,n-1-Y-H,n-1-X-H] += p
+            charged[H,X,Y] += p*weight
+            charged[H,n-1-Y-H,n-1-X-H] += p*weight
     for d,i,j,m,p in caps:
         assert all(type(z) is int for z in (d,i,j,m,p))
         assert m>=3 and d>=1 and p>0 and min(i,j)>=0 and max(i,j)+d*(m-2)<n
@@ -204,4 +209,4 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Use Python without -O")
     import sys
-    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side114.json.xz"))
+    replay(*read(sys.argv[1] if len(sys.argv)>1 else "side113.json.xz"))

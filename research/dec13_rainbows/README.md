@@ -38,6 +38,11 @@ copy to incur the largest possible loss. This also applies to a
 subset of the origins. Weighting and adding these inequalities requires
 counting every physical corner with its accumulated weight.
 
+The [additional pair bounds](EXTENSIONS.md) permit different thresholds
+in two copies and discount the three longest legs at order 11. The
+[fringe enumeration](FRINGE.md) checks the higher rainbow counts for
+those discounts.
+
 ## A finite patch independent of the two distances
 
 For the horizontal case translate the first origin to $(0,0)$. The

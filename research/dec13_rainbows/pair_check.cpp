@@ -291,7 +291,103 @@ static Batch compatible(Batch mask, const Query *q, const Table *t, int n) {
     return mask;
 }
 
+// For the larger catalogs, keep one palette per word in memory and
+// construct the relative palettes and geometric images in small blocks.
+// In the reflected case the right-hand word uses (x,y) -> (k-x+y,y).
+// A prefix of 'skip' words may already have been tested against itself.
+static int blocks(bool reflected) {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int m,n,b;
+    if (!(cin>>m>>n>>b) || m<11 || m>14 || n<1 || n>2000000 || b<0 || b>2000000)
+        return 2;
+    if (reflected ? b>=n : b==0) return 2;
+    const int k=m-2, cells=m*(m-1)/2, skip=reflected ? b : 0;
+    vector<Word> raw(n), seeds(reflected ? 0 : b);
+    const vector<Word> &right=reflected ? raw : seeds;
+    const int len=int(right.size());
+    for (auto group:{&raw,&seeds}) for (auto &w:*group) {
+        string s;
+        if (!(cin>>s) || int(s.size())!=cells || s.find_first_not_of("012")!=string::npos)
+            return 2;
+        for (int i=0;i<cells;i++) w[i]=s[i]-'0';
+    }
+
+    const auto gates=tests(k,!reflected || m!=11,0);
+    const int num=int(gates.size()), chunk=32768;
+    vector<Table> tables(num);
+    vector<Word> block(256);
+    Patch small(k,1,true,0), large(k,2,true,0);
+    long long checked=0,passed=0,refined=0,left=0;
+    for (int base=skip;base<n;base+=chunk) {
+        int stop=min(n,base+chunk);
+        vector<Query> queries(size_t(stop-base)*num);
+        vector<Word> lhs(stop-base);
+        for (int i=base;i<stop;i++) {
+            auto &w=lhs[i-base];
+            for (int t=0;t<cells;t++) w[t]=1<<raw[i][t];
+            prepare(w,gates,queries.data()+size_t(i-base)*num);
+        }
+        int image=0;
+        array<int,3> roles=reflected ? array<int,3>{2,1,0} : array<int,3>{0,1,2};
+        do {
+            int index[91]{};
+            for (int i=0;i<=k;i++) for (int j=0;j<=i;j++) {
+                int t[3]={i-j,j,k-i};
+                index[idx(i,j)]=idx(k-t[roles[2]],t[roles[1]]);
+            }
+            array<int,3> p={1,2,4};
+            do {
+                for (int off=0;off<len;off+=256) {
+                    int size=min(256,len-off);
+                    // Without a prefix take i <= j. With a tested prefix
+                    // take j <= i so that the first word is a new one.
+                    if (reflected && (skip ? off>=stop : off+size<=base)) continue;
+                    for (int j=0;j<size;j++) for (int t=0;t<cells;t++)
+                        block[j][t]=p[right[off+j][index[t]]];
+                    Batch available=build(block.data(),size,cells,gates,tables.data());
+                    for (int i=base;i<stop;i++) {
+                        int lo=0,hi=size;
+                        if (reflected && skip) hi=min(size,i-off+1);
+                        if (reflected && !skip) lo=max(0,i-off);
+                        if (lo>=hi) continue;
+                        checked+=hi-lo;
+                        auto keep=compatible(available,queries.data()+size_t(i-base)*num,
+                                             tables.data(),num);
+                        for (int z=0;z<4;z++) for (int t=0;keep[z];t++,keep[z]>>=1) {
+                            if (!(keep[z]&1)) continue;
+                            int j=z*64+t;
+                            if (j<lo || j>=hi) continue;
+                            ++passed;
+                            const Word &a=lhs[i-base], &c=block[j];
+                            if (m!=11 && !small.keep(a,c,400)) continue;
+                            ++refined;
+                            if (!large.keep(a,c,m==11 ? 1000 : 10000)) continue;
+                            ++left;
+                            cout<<i<<' '<<image*len+off+j<<'\n';
+                        }
+                    }
+                }
+                ++image;
+            } while (next_permutation(p.begin(),p.end()));
+        } while (!reflected && next_permutation(roles.begin(),roles.end()));
+        if (image!=(reflected ? 6 : 36)) return 2;
+    }
+    long long expected=reflected ? 3LL*(1LL*n*(n+1)-1LL*skip*(skip+1)) : 36LL*n*len;
+    if (checked!=expected) return 2;
+    cerr<<"T"<<m<<" words="<<n<<" right="<<len<<" pairs="<<checked
+        <<" passed="<<passed<<" refined="<<refined<<" residual="<<left;
+    small.report();
+    large.report();
+    cerr<<'\n';
+    cout.flush();
+    return cout ? 0 : 2;
+}
+
+
 int main(int argc, char **argv) {
+    if (argc==2 && string(argv[1])=="--reflect") return blocks(true);
+    if (argc==2 && string(argv[1])=="--cross") return blocks(false);
     bool classic=argc==2 && string(argv[1])=="--classic";
     bool outer=argc==3 && string(argv[1])=="--outer";
     if (argc>2 && !outer) return 2;
