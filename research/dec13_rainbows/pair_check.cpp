@@ -239,6 +239,7 @@ static void prepare(const Word &left, const vector<Gate> &gates, Query *q) {
     for (const Gate &gate:gates) {
         int h=0;
         for (auto [i,j]:gate.positions) {
+            if (!fixed(left[i])) { ++h; continue; }
             int c=left[i]==1 ? 0 : left[i]==2 ? 1 : 2;
             q->index[c][h/6] |= 1<<(h%6);
             ++h;
@@ -254,6 +255,7 @@ static Batch build(const Word *right, int n, int cells,
         U64 bit=U64(1)<<(b%64);
         available[b/64]|=bit;
         for (int j=0;j<cells;j++) {
+            if (!fixed(right[b][j])) continue;
             int c=right[b][j]==1 ? 0 : right[b][j]==2 ? 1 : 2;
             occupied[j][c][b/64]|=bit;
         }
@@ -292,17 +294,19 @@ static Batch compatible(const Batch &available, const Query *q, const Table *t, 
     return mask;
 }
 
+#ifndef PAIR_CHECK_LIBRARY
 // For the larger catalogs, keep one palette per word in memory and
 // construct the relative palettes and geometric images in small blocks.
 // In the reflected case the right-hand word uses (x,y) -> (k-x+y,y).
 // A prefix of 'skip' words may already have been tested against itself.
-static int blocks(bool reflected) {
+static int blocks(bool reflected, int q = 0) {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     int m,n,b;
     if (!(cin>>m>>n>>b) || m<11 || m>14 || n<1 || n>2000000 || b<0 || b>2000000)
         return 2;
     if (reflected ? b>=n : b==0) return 2;
+    if (q<0 || q>7 || (q && (!reflected || m!=14))) return 2;
     const int k=m-2, cells=m*(m-1)/2, skip=reflected ? b : 0;
     vector<Word> raw(n), seeds(reflected ? 0 : b);
     const vector<Word> &right=reflected ? raw : seeds;
@@ -314,11 +318,11 @@ static int blocks(bool reflected) {
         for (int i=0;i<cells;i++) w[i]=s[i]-'0';
     }
 
-    const auto gates=tests(k,!reflected || m!=11,0);
+    const auto gates=tests(k,!reflected || m!=11,q);
     const int num=int(gates.size()), chunk=32768;
     vector<Table> tables(num);
     vector<Word> block(256);
-    Patch small(k,1,true,0), large(k,2,true,0);
+    Patch small(k,1,true,q), large(k,2,true,q);
     long long checked=0,passed=0,refined=0,left=0;
     for (int base=skip;base<n;base+=chunk) {
         int stop=min(n,base+chunk);
@@ -388,6 +392,7 @@ static int blocks(bool reflected) {
 
 int main(int argc, char **argv) {
     if (argc==2 && string(argv[1])=="--reflect") return blocks(true);
+    if (argc==3 && string(argv[1])=="--reflect") return blocks(true,stoi(argv[2]));
     if (argc==2 && string(argv[1])=="--cross") return blocks(false);
     bool classic=argc==2 && string(argv[1])=="--classic";
     bool outer=argc==3 && string(argv[1])=="--outer";
@@ -451,3 +456,4 @@ int main(int argc, char **argv) {
     cout.flush();
     return cout ? 0 : 2;
 }
+#endif

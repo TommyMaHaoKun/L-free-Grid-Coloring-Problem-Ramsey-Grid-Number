@@ -200,6 +200,78 @@ choices reaching $H_t$. A tuple $(h,a,b,c)$ adds one unit on all
 triples of step $h$ with sorted shape $(a,b,c)$. Repeated tuples add
 their contributions.
 
+## A threshold of 21
+
+**PROVED, computer-assisted.** If $0<s<d$ then at least one of the
+two order-14 copies has 21 or more rainbows. On a line of $k$ copies
+of span at most $5d$,
+$$
+ \sum_i R_i\ge 21k-4 .
+$$
+Indeed any pair of counts below 21 must be at distance $d$ or $4d$
+and have sum at least 38. Three distinct points on a line cannot
+have all three distances in $\{d,4d\}$. Hence at most two counts
+are below 21. A single low count costs at most $21-17=4$ and two
+cost at most $42-38=4$.
+
+Use the [list at 20](../dec13_catalog/t14_20.json.xz) of 22,697 classes,
+which adds 136,182 oriented words to the previous 22,284. With $n=158{,}466$
+and $p=22{,}284$, only pairs involving at least one new word need
+testing. For open intervals $ad<s<(a+1)d$, use
+[reversal on the clipped region](EXTENSIONS.md#counting-pairs-up-to-reversal).
+Indeed for every $a$ the map
+$(x,y)\mapsto (12d+s-x+y,y)$ exchanges the two triangles and preserves
+the clipped region $0\le y\le12d,\ y\le x\le12d+s$. Thus one order
+suffices even if the formal patch need not be invariant under reversal.
+There are $3(n(n+1)-p(p+1))=73{,}845{,}098{,}046$ tests per interval.
+
+| $a$ | Reach radius one | Reach radius two |
+|---:|---:|---:|
+| 0 | 1,369,820 | 0 |
+| 1 | 1,955,734 | 0 |
+| 2 | 1,725,001 | 0 |
+| 3 | 3,506,393 | 0 |
+| 4 | 7,104,264 | 0 |
+
+All fail on the clipped patch. For integer displacements, repeat the
+overlap and propagation check above on the entire list. The counts
+of compatible overlaps at shifts one through five are $108, 0, 0, 8, 106$.
+After propagation only the following ordered pairs of counts remain.
+
+| $s/d$ | $(R_1,R_2)$ | Pairs |
+|---:|---|---:|
+| 1 | $(18,20)$ | 1 |
+| 1 | $(19,19)$ | 6 |
+| 1 | $(19,20)$ | 12 |
+| 1 | $(20,18)$ | 1 |
+| 1 | $(20,19)$ | 12 |
+| 1 | $(20,20)$ | 76 |
+| 4 | $(20,20)$ | 2 |
+
+### Combining the two thresholds
+
+For more general lines of span at most $8d$ we can use separate
+bounds on $\min(R_i,20)$ and $\mathbf{1}_{R_i\ge21}$. The earlier
+line bound through 19 still gives
+$\sum_i\min(R_i,20)\ge20k-3$ because the proof only counts losses
+below 20. The [additional marks](BONUS.md) are valid for this
+clipped score by the same argument. In each subinterval of span less
+than $d$, all but at most one count contribute one to the indicator.
+In particular, if $w$ such subintervals cover the origins,
+$$
+ \sum_i R_i\ge21k-3-w .
+$$
+Similarly, in any interval of span at most $5d$ at most two
+indicators are zero. If the selected origins avoid distances $d$ and
+$4d$ then at most one is zero.
+
+One cover is obtained by starting an interval at the leftmost
+uncovered origin and including all origins at distance less than $d$
+to its right, then repeating. The indicator inequalities may also
+be added with nonnegative weights provided each indicator is charged
+within its own coefficient. This accounting is separate from that
+for the clipped score because their sum is at most $R_i$.
+
 ## Reproduction
 
 Use Python 3 and a C++17 compiler from this directory.
@@ -221,3 +293,8 @@ weight vectors. Omitting `--wide` checks the individual floors and the
 short interval $0<s<d$.
 
     python -B order14_high.py ./pair_check --cost26 --wide
+
+After checking the list at 20, verify the new pair threshold.
+Omit `--wide` to check only $0<s<d$.
+
+    python -B twenty_pairs.py ./pair_check --wide

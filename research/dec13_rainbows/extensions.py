@@ -391,13 +391,17 @@ def finish(m, words, right, rows, first=0, last=None):
                        input=raw, check=True)
 
 
-def run(exe,m,words,right):
+def run(exe,m,words,right,shift=0):
     reflected = isinstance(right,int)
     mode = "--reflect" if reflected else "--cross"
     n = len(words)
     b = right if reflected else len(right)
     expected = 3*(n*(n+1)-b*(b+1)) if reflected else 36*n*b
-    with subprocess.Popen([exe,mode], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    cmd = [exe,mode]
+    if shift:
+        assert 1<=shift<=7 and m==14 and reflected
+        cmd.append(str(shift))
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, text=True) as proc:
         proc.stdin.write(f"{m} {n} {b}\n")
         for group in ([words] if reflected else [words,right]):
@@ -461,8 +465,13 @@ def run(exe,m,words,right):
         for i,j in rows:
             digest.update(f"{i} {j}\n".encode())
         assert (passed,pending,digest.hexdigest()) == audit[n]
-    finish(m, words, right, rows)
+    # The separate SAT fallback is for the unshifted interval.
+    if shift:
+        assert not rows
+    else:
+        finish(m, words, right, rows)
     print(f"PASS T{m} {total} representatives", flush=True)
+    return passed, refined, pending
 
 
 if __name__ == "__main__":
