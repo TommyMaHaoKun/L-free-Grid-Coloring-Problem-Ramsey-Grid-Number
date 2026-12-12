@@ -22,6 +22,16 @@ than $d$ in each coordinate.
 All four scores assign cost zero to local step seven. In particular
 $P$ is the total rainbow count with that step omitted.
 
+**Mixed scores.** Choose the score $F_i$ independently from
+$S,P,Q,V$ at each origin $i$. Write $b_i$ for its individual
+minimum and $q_i$ for its threshold, respectively $6,6,7,9$.
+At most one origin has $F_i<q_i$. Thus
+$$
+\sum_i F_i \ge \sum_i q_i-\max_i(q_i-b_i).
+$$
+For example, any mixture of $P$ and $Q$ pays at most one unit
+of loss in total.
+
 There are stronger individual bounds if a few triples receive one
 additional unit of weight. For each triple assign the key
 $$
@@ -95,25 +105,24 @@ bound without the marks.
 
 For the group claims apply the
 [two-copy patch](../dec13_rainbows/README.md#a-finite-patch-independent-of-the-two-distances)
-to each list. The patch for two horizontal origins works for
+to the union of all four lists. The union has 6,492 words.
+The patch for two horizontal origins works for
 every displacement strictly between zero and $d$. A normalized
 first word and every palette labeling of the second cover all
 cases. Early termination of a patch search retains the pair.
 The order-twelve tests give the following numbers of remaining
 ordered pairs.
 
-| List | Initially | Common exclusions | Radius one | Radius two |
-|---|---:|---:|---:|---:|
-| $S\le5$ | 17,667,936 | 18,762 | 3 | 0 |
-| $Q\le6$ | 1,710,936 | 2,801 | 0 | 0 |
-| $V\le8$ | 157,163,544 | 434,070 | 412 | 0 |
+| Initially | Common exclusions | Radius one | Radius two |
+|---:|---:|---:|---:|
+| 252,876,384 | 479,571 | 421 | 0 |
 
-The first row includes all pairs in the $P\le5$ list. The
+The
 [change of axes](../dec13_rainbows/NINE.md#compatibility-of-words)
 for vertical and diagonal lines preserves the local step of a triple,
 hence every score. At most one member of each group can belong to
-the corresponding list. Adding its minimum to $k-1$ copies at the
-first integer above the cutoff proves the group bounds.
+the union. Its score falls below its chosen threshold by at most
+$q_i-b_i$, which proves both the mixed and uniform bounds.
 
 ## Reproduction
 

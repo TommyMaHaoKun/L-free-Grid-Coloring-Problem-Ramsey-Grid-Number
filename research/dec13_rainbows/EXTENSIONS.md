@@ -426,6 +426,60 @@ through thirteen. The right-hand list is unchanged. Of the 3,579,538,912,992
 tests, 756,767,388 pass the bitset filter. The radius-one search
 rejects them all.
 
+### Allowing fourteen on the first copy
+
+**PROVED, computer-assisted.** If one copy has $R_{13}\le14$,
+every other copy on the line has $R_{13}\ge17$. Thus
+$$
+\sum_i R_i\ \ge\ \min(16k-1,17k-6).
+$$
+When all counts are at least 15, use the single possible exception
+to 16. Otherwise the lower count is at least 11 and every other
+count is at least 17. For conditional scores use
+$\min(B(15,16),B(11,17))$.
+
+It remains to check a copy with 14 against one with 16.
+There are 28,316 classes on the left and 3,912,167 on the right.
+The [grouped checker](batch13.cpp) tests all $6\cdot36=216$
+combinations of orientations and relative palettes per pair. It
+uses the same clipped triangle and reversal as above.
+
+### Testing many pairs together
+
+Split each list into blocks of at most 32,768 classes. In one block,
+greedily group similar words and make a binary tree on each group.
+Every leaf is an input word, and the checker verifies exact coverage
+of the input by the leaves. A node permits the union of its children's
+colors at each site separately. Thus rejecting a pair of nodes
+excludes every pair of leaves below them, even if some site choices
+cannot occur together.
+
+For each pair of root nodes first apply the ordinary three-color
+filter, using only sites with singleton color sets. For all remaining
+node pairs apply unit propagation on the clipped radius-one patch.
+Each bit position of a bitset corresponds to one pair. At a site
+write $U_c$ for the set of pairs forbidding color $c$. The set
+$U_1\cap U_2$ is forced to color zero unless already contradictory.
+Use cyclic permutations for colors one and two. If two sites of
+a triple are forced to color $c$, add their intersection to $U_c$
+at the third site. Reject a pair only when all three colors are
+forbidden at some site.
+
+Any number or order of these updates is valid. For speed the checker
+starts with triples containing two prescribed sites, then propagates
+on the two layers of possible completions before making two passes
+over all triples. For each unresolved pair of nodes, split one
+nontrivial node and retain **both** child pairs. When both are leaves,
+apply the earlier backtracking searches at radii one and two.
+The following counts sum over every block pair.
+
+| Left count | Leaf pairs before grouping | Root pairs | Pass first filter | Node pairs processed | Reach leaf search | Reach radius two |
+|---:|---:|---:|---:|---:|---:|---:|
+| 14 | 23,927,814,886,752 | 189,890,448,768 | 391,056,999 | 737,619,213 | 24,918,275 | 0 |
+
+No pair survives. The checker streams the right list and retains
+no archive of pair tests.
+
 ## Reproduction
 
 From this directory, with GCC, Python 3.11 and python-sat, first
@@ -454,12 +508,14 @@ The following commands check the additional cases.
     python -B extensions.py ./pair_check deep13
     python -B cross13.py ./pair_check --maximum ./maximum
     python -B cross13.py ./pair_check --maximum ./maximum --cut 13
+    g++ -O3 -std=c++17 batch13.cpp -o batch13
+    python -B batch13.py ./batch13 14 --maximum ./maximum
 
 The order-12 comparison regenerates every class and compares it up to
 symmetry with the supplied catalog. The order-11 test streams the
 extra words directly from the enumerator. For order 13, use the
 [catalog comparison](../dec13_catalog/ATTAINMENT.md#replay) and the
-last three commands. The checker stores one normalized word per orientation
-and processes left-hand batches of at most 32,768 and right-hand
-batches of at most 256. The asymmetric check uses NumPy for the
-catalog enumeration. Both checks keep the pair lists off disk.
+commands starting with the deep order-13 test.
+The asymmetric checks use NumPy for the catalog enumeration. The
+grouped test uses blocks of at most 32,768 representatives on each side
+and propagates 256 pairs in parallel. The pair lists stay off disk.

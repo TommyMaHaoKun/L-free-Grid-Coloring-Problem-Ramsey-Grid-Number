@@ -108,9 +108,10 @@ def check(counter, checker):
     assert Counter(NINE[key(*e)] for e in EDGES) == {0: 193, 1: 24, 2: 3}
     for r in v.values():
         assert score(V, r) + sum(NINE[k] for k in r) >= 9
+    union = sorted(short.keys() | q.keys() | v.keys())
+    assert len(union) == 6492
     if checker:
-        for words in (short, q, v):
-            pairs(checker, words)
+        pairs(checker, union)
 
 
 if __name__ == "__main__":
