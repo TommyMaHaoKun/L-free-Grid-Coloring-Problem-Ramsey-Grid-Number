@@ -25,12 +25,12 @@ specifies the local inequalities used by the certificates.
 ## Binary strict sources
 
 - [Classification of complete sumsets](../research/dec13_products/README.md) including collapsed cubes and the sharp three-summand obstruction.
-- [Complete direct sums](../research/dec13_products/ENERGY.md) satisfy $T\le4M-4n$ and $M<9L$ under the stated separation hypothesis.
+- [Complete direct sums](../research/dec13_products/ENERGY.md) satisfy [an energy bound](../research/dec13_products/COUPLING.md) of $12E\le115n^2-180n$ and [a packing bound](../research/dec13_products/PACKING.md) of $3M<16L$ under the stated separation hypothesis.
 - [Endpoint deletion](../research/dec13_diagonal/README.md) disproves EP10 even when all corners force their bends.
 
 ## December 4 checkpoint
 
-The full-square intervals at this checkpoint were $21 \le R_3 \le 138$ and $39 \le R_4 \le 21{,}927{,}256$. [Bounds and exact replay](../research/dec04_frontier/HANDOFF.md) ? [Branches, PRs and merge commits](../research/dec04_frontier/PUBLICATION_LEDGER.md) ? [Source toolkit](../research/dec04_frontier/TOOLKIT.md)
+The full-square intervals at this checkpoint were $21 \le R_3 \le 138$ and $39 \le R_4 \le 21{,}927{,}256$. [Bounds and exact replay](../research/dec04_frontier/HANDOFF.md) · [Branches, PRs and merge commits](../research/dec04_frontier/PUBLICATION_LEDGER.md) · [Source toolkit](../research/dec04_frontier/TOOLKIT.md)
 
 ## Earlier verified research
 

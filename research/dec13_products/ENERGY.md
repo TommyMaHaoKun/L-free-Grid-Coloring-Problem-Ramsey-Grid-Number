@@ -11,6 +11,10 @@ For $n=bc$, $M=\binom n2$ and $L=\max A-\min A$ one has
 $$
 E(A)\le10n^2-25n,\qquad T(A)\le4M-4n,\qquad M<9L.
 $$
+Two further results improve these estimates. A [packing argument](PACKING.md)
+gives $3M<16L$, and [coupling the three partitions](COUPLING.md)
+gives $12E(A)\le115n^2-180n$.
+
 The [previous complete direct sum estimate](../../manuscript/main.tex#L1462)
 was $T\le23M/4$ and $M\le25L/2$ under the scale separation condition.
 

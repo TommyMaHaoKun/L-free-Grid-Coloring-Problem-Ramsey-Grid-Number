@@ -35,6 +35,7 @@ proof before applying a result to a different source or domain.
 - For properly two-colorable six-mark strict sources, the maximum is $`T=16,E=130`$. Equality types are translations, positive integer dilations, and reflections of $`\{0,1,2,3,4,6\}`$.
 - A non-arithmetic set of $`n\ge3`$ marks satisfies $`T\le\binom{n}{3}-(n-2)`$, with energy deficit $`4(n-2)`$.
 - Complete arithmetic products, [complete direct sums](research/dec13_products/ENERGY.md), and paired translates have energy bounds $9n^2-15n$, $10n^2-25n$, and $22n^2-41n$ under their respective hypotheses.
+- In the separated direct-sum case, [coupled partitions](research/dec13_products/COUPLING.md) also give $12E\le115n^2-180n$, and [difference packing](research/dec13_products/PACKING.md) gives $3M<16L$.
 - The two-distance representation gives $`T\le6M,M\le13L`$. If each midpoint has at most three long pairs, $`T\le2M,M\le5L`$; the coefficient two is asymptotically optimal.
 - The graph encoding $`A_G=\{5^i+5^j:ij\in E(G)\}`$ satisfies $`T(A_G)=2C_4(G)`$, counting four-cycles with chords allowed. Complete graphs force any universal coefficient to be at least two.
 - A construction containing no injective five-dimensional cube has $`E\ge\tfrac12n^{73/26}`$. No proper binary source coloring is claimed for this construction.

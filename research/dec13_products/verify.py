@@ -26,7 +26,7 @@ def triples(n):
             for c in combinations(range(n), 3)]
 
 
-def symbolic(points, *, forbid=(), positive=(), compare=False, unmatched=False):
+def symbolic(points, *, forbid=(), positive=(), compare=False, unmatched=False, variables=None):
     points = sorted(points)
     assert len(set(points)) == len(points)
     indices = range(len(points))
@@ -89,6 +89,8 @@ def symbolic(points, *, forbid=(), positive=(), compare=False, unmatched=False):
                     clauses.append([sign[neg(u)], sign[v]])
     clauses.extend([-zero[v]] for v in forbid)
     clauses.extend([sign[v]] for v in positive)
+    if variables is not None:
+        variables.update(names)
     return clauses
 
 

@@ -25,7 +25,10 @@ sums of three distinct members of a seven-element set cannot lie in
 a properly colored source, even after translation and even if some of
 the sums coincide. Six members are possible.
 
-The [energy corollary](ENERGY.md) improves the bound for complete direct sums.
+For complete separated sums the [factor bounds](ENERGY.md), [coupled
+partitions](COUPLING.md) and [difference packing](PACKING.md) give
+$12E(A)\le115n^2-180n$ and $3\binom n2<16L$, where $n=|A|$
+and $L$ is the diameter.
 
 ## Finite reduction
 
