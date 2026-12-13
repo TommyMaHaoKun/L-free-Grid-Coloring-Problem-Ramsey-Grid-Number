@@ -14,7 +14,8 @@ $$
 In particular $n\le(2+o(1))L^{2/3}$ as $L$ tends to infinity.
 The [sharper estimate](#a-sharper-asymptotic-constant) below improves
 the leading coefficient to $8/5$. An [incidence matrix and Fourier estimate](MOMENTS.md)
-reduces it further to $1.57$.
+reduces it to $1.57$, and the [mixed-length inequality](BALANCE.md)
+gives $1.55$.
 
 The [endpoint counterexamples](README.md) include an all-forcing
 family for which no constant times $n$ bounds the loss of corners at

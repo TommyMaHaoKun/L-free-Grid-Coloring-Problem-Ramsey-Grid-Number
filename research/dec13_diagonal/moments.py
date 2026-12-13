@@ -19,7 +19,7 @@ C = A*A+B*B/55+2*B*(16-signal)*peak/55
 j0,j1,j2 = K*a-C,K*(b-c/2),K*c/2
 
 
-def kernel():
+def kernel(threshold=T,rate=rho):
     assert len(P)==len(H)==17
     assert (gamma+Q(5,2))**2<8
     assert 35**2*27>128**2*2
@@ -28,7 +28,7 @@ def kernel():
         w,p,h = Q(i,8),P[i]*scale,H[i]*scale
         assert p*p+h*h<=2*w and 0<=p<=peak
         slack = p-a-b*(w-1)+c*(w-1)**2-c/256
-        assert K*T*slack>=16*max(0,rho*(2-w)-1), (i,float(slack))
+        assert K*threshold*slack>=16*max(0,rate*(2-w)-1), (i,float(slack))
         for j in range(17):
             assert (p*P[j]-h*H[j])*scale<=2-abs(w-Q(j,8))
     assert 4*j1>8*rho*Q(7,2)/T
