@@ -2,7 +2,7 @@
 
 **PROVED, computer-assisted.** In a proper three-coloring of a square
 of side 19, the triangle $T_{13}$ at offset $(0,0)$ contains at least
-**16** rainbow triples. The same conclusion holds at offsets $(7,7)$
+**17** rainbow triples. The same conclusion holds at offsets $(7,7)$
 and $(7,0)$.
 
 A translated copy of step $d$ at $(x,y)$ in a square of side $n$
@@ -13,6 +13,9 @@ $$
 \min(x,y)\ge7d,\qquad
 x\ge7d\ \text{and}\ y+18d<n.
 $$
+
+The first test through fifteen gives the bound 16. The final section
+covers the remaining classes at sixteen.
 
 ## Starting words
 
@@ -175,3 +178,23 @@ to the classes with $U\le1$.
 
 The [next weighted test](UNIT19.md) excludes equality at score 18, giving
 $R+U\ge19$ at all three offsets.
+
+## The remaining words at sixteen
+
+The unweighted conclusion strengthens to **$R\ge17$** at all three
+offsets. The preceding extension tests cover $R\le15$ and the
+127,010 classes with $R=16$ and $U\le1$. It remains to check the
+3,785,157 classes with $R=16$ and $U\ge2$. The SHA-256 of their
+concatenated sorted words is
+`35153d6a28b232f15411f54b16e8130112cc9b5ac79fe3c2c903601c820c9dfe`.
+
+The forward check tests 11,355,471 cyclic images in 1,938,766 groups
+and defers 216 images. The two square checks work with 432 words at
+$(0,0)$ and 1,296 at $(7,0)$. Both exclude every case, with
+362,958 and 520,912 verified additions respectively. Reflection gives the
+same conclusion at $(7,7)$.
+
+For the complete unweighted run, use the two unfiltered executables
+above and omit `--few`. The second worker is optional.
+
+    python -B forward.py ./forward --maximum ./maximum --workers 2
