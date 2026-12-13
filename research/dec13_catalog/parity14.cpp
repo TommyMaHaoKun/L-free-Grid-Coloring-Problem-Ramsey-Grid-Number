@@ -1,6 +1,7 @@
 // Order 14. Reject R <= 20, N_2 + N_4 + N_6 + N_10 <= 1.
 // With EXTENDED_PARITY, list colorings with R+4B <= 26 and B <= 1,
 // where B counts rainbows of steps 2,4,6,10.
+// With ZERO_MASK_7628, list R <= 23, D = 0. See ZERO14.md.
 // Site order is (x,y), 0 <= y <= x <= 12. See WEIGHTS.md.
 #include <algorithm>
 #include <cassert>
@@ -15,7 +16,12 @@
 
 using namespace std;
 using U = uint64_t;
-#ifdef EXTENDED_PARITY
+#if defined(EXTENDED_PARITY) && defined(ZERO_MASK_7628)
+#error Select only one parity profile
+#endif
+#ifdef ZERO_MASK_7628
+constexpr int limit=23, extraCost=0;
+#elif defined(EXTENDED_PARITY)
 constexpr int limit=26, extraCost=4;
 #else
 constexpr int limit=20, extraCost=0;
@@ -24,7 +30,11 @@ constexpr int permutations[6][3] = {
     {0,1,2}, {1,0,2}, {0,2,1}, {1,2,0}, {2,0,1}, {2,1,0}
 };
 constexpr bool marked(int h) {
+#ifdef ZERO_MASK_7628
+    return (7628>>h)&1;
+#else
     return h==2 || h==4 || h==6 || h==10;
+#endif
 }
 
 struct Seed {
@@ -32,6 +42,42 @@ struct Seed {
     unsigned char color[6][6];
 };
 vector<Seed> seeds;
+
+#ifdef ZERO_MASK_7628
+// For each odd leg, store the colors at the two fixed endpoints.
+// A bit represents an even-column starting site (x,y).
+struct Plane {
+    U byLeg[6][3]{};
+    void build(const Seed &s,int parity) {
+        for (int x=0; x<=10; x+=2) for (int y=0; y<=x; y++) {
+            int bit=x*x/4+y;
+            for (int h=1; x+h<=11; h+=2) {
+                int z=y+(y%2==parity?0:h);
+                int i=(x+h)/2, j=parity?(x+h-z)/2:z/2;
+                assert(0<=j && j<=i && i<6);
+                byLeg[h/2][s.color[i][j]]|=U(1)<<bit;
+            }
+        }
+    }
+};
+bool possible(const Plane &a,const Plane &b,const int *p) {
+    U ban[3]{};
+    for (int t=0; t<6; t++) {
+        const U *x=a.byLeg[t];
+        U y[3];
+        for (int c=0; c<3; c++) y[p[c]]=b.byLeg[t][c];
+        for (int c=0; c<3; c++) {
+            ban[c]|=x[c]&y[c];
+            if (marked(2*t+1)) {
+                int u=(c+1)%3,v=(c+2)%3;
+                ban[c]|=(x[u]&y[v])|(x[v]&y[u]);
+            }
+        }
+        if (ban[0]&ban[1]&ban[2]) return false;
+    }
+    return true;
+}
+#endif
 
 // Generate T7 without marked rainbows, normalizing by first occurrence.
 void generate(int x, int y, int used, Seed &s) {
@@ -67,8 +113,12 @@ U diagonal[13], marks[13];
 // and (x-j+i,i), respectively. Bit 16*c+i records the color c.
 void extend(int x, int j, int budget, int markedBudget, U column) {
     if (x==14) {
-#ifdef EXTENDED_PARITY
+#if defined(EXTENDED_PARITY) || defined(ZERO_MASK_7628)
+#ifdef ZERO_MASK_7628
+        printf("%d 0 ",limit-budget);
+#else
         printf("%d %d ",limit-budget,1-markedBudget);
+#endif
         for (int u=0; u<13; u++)
             for (int v=0; v<=u; v++) putchar('0'+color[u][v]);
         putchar('\n');
@@ -119,7 +169,8 @@ void solve(const Seed &a, const Seed &b, const int *p) {
         v[0]=v[1]=v[2]=0;
         for (int h=1; x+h<=11; h+=2) {
             int u=color[x+h][i], t=color[x+h][i+h];
-            v[(6-u-t)%3]+=u==t ? 128 : 1;
+            // A marked odd leg occurs only in the D=0 profile.
+            v[(6-u-t)%3]+=(u==t || marked(h)) ? 128 : 1;
         }
         int least=min(v[0],min(v[1],v[2]));
         budget-=least;
@@ -129,21 +180,43 @@ void solve(const Seed &a, const Seed &b, const int *p) {
     for (auto &v:diagonal) v=0;
     for (int x=1; x<=11; x+=2) for (int y=0; y<=x; y++)
         diagonal[x-y]|=U(1)<<(y+16*color[x][y]);
+#ifdef ZERO_MASK_7628
+    extend(0,0,budget,0,0);
+#else
     extend(0,0,budget,1,0);
+#endif
 }
 
 int main() {
     Seed s{};
     generate(0,0,0,s);
+#ifdef ZERO_MASK_7628
+    assert(seeds.size()==24123);
+    vector<Plane> first(seeds.size()),second(seeds.size());
+    for (size_t i=0; i<seeds.size(); i++) {
+        first[i].build(seeds[i],0);
+        second[i].build(seeds[i],1);
+    }
+#else
     assert(seeds.size()==2985);
+#endif
     for (int j=0; j<13; j++) for (int i=0; i<j; i++)
         if (marked(j-i)) marks[j]|=U(0x100010001)<<i;
     // Reflection (x,y) -> (x,x-y) exchanges the two seeds.
     for (size_t i=0; i<seeds.size(); i++)
         for (size_t j=i; j<seeds.size(); j++)
-            for (const auto &p:permutations) solve(seeds[i],seeds[j],p);
+            for (const auto &p:permutations) {
+#ifdef ZERO_MASK_7628
+                if (!possible(first[i],second[j],p)) continue;
+#endif
+                solve(seeds[i],seeds[j],p);
+            }
+#ifdef ZERO_MASK_7628
+    assert(pairsTested==180315846);
+#else
     assert(pairsTested==3LL*2985*2986);
-#ifdef EXTENDED_PARITY
+#endif
+#if defined(EXTENDED_PARITY) || defined(ZERO_MASK_7628)
     fprintf(stderr,"pairs %lld, nodes by even column",pairsTested);
     for (int x=0; x<=12; x+=2) fprintf(stderr," %lld",visits[x]);
     fputc('\n',stderr);
