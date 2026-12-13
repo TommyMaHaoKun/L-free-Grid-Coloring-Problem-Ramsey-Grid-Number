@@ -163,3 +163,34 @@ Thus the 256 positive integer pivots certify positive definiteness.
 Run the integer check with Python 3.
 
     python -B kernel_bins.py
+
+## Simultaneous bounds with the mixed gap count
+
+Let $A$ be the normalized number of missing orders as in
+[the incidence calculation](PACKETS.md#separating-the-missing-triangles).
+The same method proves
+$$
+ m\le J-2A+o(1),\qquad
+ J-2A+\lambda J+\beta d^2\le C+o(1)
+$$
+with the following choices. In each row use the clipped function
+$c(z)=\max(-1,\min(1,r(2z-1)))$.
+
+| $\lambda$ | $r$ | $\beta$ | $C$ | $\sum_i D_i$ | $B$ |
+|---:|---:|---:|---:|---:|---:|
+| 0 | $3/2$ | $0.28$ | $0.63773$ | 2,385,586 | 276,545,900,992,720 |
+| $0.3$ | $7/4$ | $0.35$ | $0.83921$ | 5,813,006 | 335,599,381,618,680 |
+| 1 | $5/2$ | $0.40$ | $1.32220$ | 17,104,771 | 475,625,031,570,217 |
+| 2 | $4$ | $0.40$ | $2.03077$ | 37,978,273 | 683,397,007,957,242 |
+
+Indeed, the sum of the weights divided by $L^2$ is at most $A+o(1)$,
+because every mixed pair missing an order is counted at least once
+in $A$. Thus the same argument bounds $J-2A$ in place of $m$.
+Add $\lambda J$ by adding $\lambda(1+3P)$ to the kernel throughout.
+The constant $5/8$ in (3) becomes $5(1+\lambda)/8$. Each $r\ge1$
+retains the same variation bounds for the clipped terms, while
+the variation of the step increases by $3\lambda$. The first term
+in (4) therefore changes from $9/n$ to $(9+3\lambda)/n$.
+The checker verifies all four sets of shifts with
+
+    python -B kernel_bins.py --joint
