@@ -251,3 +251,88 @@ also gives
 $$
  A\ge \frac{(1+\lambda)J-c+\beta d^2}{2}.
 $$
+
+## Counting a missing pair only once
+
+Write $A_1,A_2$ for the numbers of mixed gap pairs missing exactly
+one order and both orders respectively, divided by $L^2$. Put
+$M=A_1+A_2$ in this section. Then $A=A_1+2A_2$,
+$D/L^2=p_0-M$ and
+$$
+ m\le J-2M=m+2(A_2+B)
+$$
+between limits. Every [clipped weight bound](KERNEL_BINS.md)
+remains valid with $J-2M$ in place of $J-2A$, since the total
+weight outside the groups of four is at most $ML^2+o(L^2)$.
+
+Let $e=E/L^2$ for the [shorter-sums count](#counting-the-shorter-sums).
+We have the sharper bounds
+$$
+\begin{aligned}
+ L^{-2}\sum_{ij}P_{ij}Q_{ij}
+   &\le e-\frac{p_0}2+\frac M2+o(1),\\
+ S&\ge 2s+3m-2J-4e+3M+A_2 .
+\end{aligned}
+\tag{6}
+$$
+The first uses the exact value of $D$ above. For the second use
+$$
+ K(4-K)-N(4-N)=(K-N)(4-K-N).
+$$
+Each missing incidence therefore costs $4-K-N$ at its entry.
+If just one order is missing, the other order contributes at both
+entries of this triangle, so $N\ge1$ there. As $K\ge3,2$
+respectively, the two costs are at most zero and one. If both
+orders are missing their combined cost is at most six as before.
+A missing triangle from $T$ still costs at most six. Hence
+$$
+\begin{aligned}
+ S &\ge 3s+3p_0-4e-2M-A_1-6A_2-6B\\
+   &= 2s+3m-2J-4e+3M+A_2,
+\end{aligned}
+$$
+using $J-m=2(A_1+2A_2+B)$. As in (5), the right side of (6)
+for $S$ enters the lower bound for $G$ multiplied by $h$.
+
+### Charging the two incidence slots together
+
+A further improvement is
+$$
+ S\ \ge\ 2s+3m-2J-4e+4M+2A_2.
+ \tag{7}
+$$
+To check it, charge a loss at each entry according to the following
+table. A direct pair of slots comes from $P=1$, a pair obtained by
+subtraction comes from $Q=1$, and a single slot from $T$ occurs
+when $Q=0$.
+
+| Slots | None missing | One missing | Two missing |
+|---|---:|---:|---:|
+| Direct pair | 0 | $-1$ | 0 |
+| Pair obtained by subtraction | 0 | 1 | 4 |
+| Single slot | 0 | 3 | |
+
+At each entry the total charge is at least $K(4-K)-N(4-N)$.
+
+* If $K=1$ or $2$, only the single slot or the pair obtained by
+  subtraction occurs, and the table gives equality.
+* If $K=3$, the entry has a direct pair and one single slot.
+  With the single slot present, losing zero, one or two members
+  of the direct pair costs $0,-1,0$. With it absent the costs are
+  $-1,0,3$, bounded above by $3,2,3$ respectively.
+* If $K=4$, the cost is always nonpositive. The only negative
+  total charge occurs when just one direct slot is missing and
+  the other pair is intact. Here the cost is $-3$.
+
+For a mixed gap pair missing one order, the charges $-1$ and $1$
+cancel. For one missing both orders they sum to four. A missing
+triangle of $T$ contributes six. Thus
+$$
+ S\ge 3s+3p_0-4e-2M-4A_2-6B
+   = 2s+3m-2J-4e+4M+2A_2 .
+$$
+In particular, if $J-2M\le C$ then
+$$
+ S\ge 2s+3m-2(C+9/26),
+$$
+since $e\le9/52$.
