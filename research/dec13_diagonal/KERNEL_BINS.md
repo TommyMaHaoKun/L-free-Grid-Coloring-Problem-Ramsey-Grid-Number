@@ -194,3 +194,34 @@ in (4) therefore changes from $9/n$ to $(9+3\lambda)/n$.
 The checker verifies all four sets of shifts with
 
     python -B kernel_bins.py --joint
+
+## Including the shorter sums
+
+Let $e=E/L^2$ with $E$ from the
+[shorter-sums count](PACKETS.md#counting-the-shorter-sums).
+The same proof gives
+$$
+ J-2A+\lambda(J+2e)+\beta d^2\le C+o(1)
+$$
+with the following parameters.
+
+| $\lambda$ | $r$ | $\beta$ | $C$ | $\sum_i D_i$ | $B$ |
+|---:|---:|---:|---:|---:|---:|
+| 0 | $31/20$ | $0.34$ | $0.64085$ | 3,178,415 | 278,852,333,360,573 |
+| $0.05$ | $5/3$ | $0.34$ | $0.68929$ | 4,328,552 | 298,087,512,772,113 |
+| $0.3$ | $2$ | $0.34$ | $0.93399$ | 10,742,888 | 382,104,777,006,176 |
+| 1 | $3$ | $0.33$ | $1.63963$ | 33,949,200 | 614,436,667,379,272 |
+| 2 | $4$ | $0.31$ | $2.67153$ | 73,236,591 | 929,156,059,839,918 |
+
+Now add the kernel
+$$
+ \lambda\big(1+3P+2\mathbf 1_{2a+b\le1}
+                     +2\mathbf 1_{a+2b\le1}\big).
+$$
+The two new indicators each have integral $1/4$ and variation at
+most one in each variable. Use $(5+7\lambda)/8$ in place of $5/8$
+in (3), and $(9+7\lambda)/n$ in place of $9/n$ in (4).
+Neither new indicator has a boundary at a midpoint since the
+midpoint numerators are odd over a common even denominator.
+
+    python -B kernel_bins.py --shorter
