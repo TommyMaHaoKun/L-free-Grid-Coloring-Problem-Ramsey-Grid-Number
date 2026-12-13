@@ -819,8 +819,52 @@ def verify(source, bib_text=None):
     results["graph_encoded_sources"]["midpoint_theorem_present_in_input_source"] = r"\label{thm:midpoint-three}" in source
     assert results["graph_encoded_sources"]["graph_theorem_present_in_input_source"]
     assert results["graph_encoded_sources"]["midpoint_theorem_present_in_input_source"]
+    results["printed_grid_witnesses"] = verify_printed_grids(source)
     results["source_reference_keys"] = verify_source_references(source, bib_text)
     return results
+
+
+def verify_printed_grids(source):
+    """Read the three new coloring witnesses directly from the typeset source."""
+    start = source.index(r"\label{subsec:cwitness}")
+    block = source[start:source.index(r"\subsection", start)]
+    board = {}
+    for a, left, b, right in re.findall(r"(?m)^(\d+)&([012]{21})&(\d+)&([012]{21})", block):
+        board[int(a)], board[int(b)] = left, right
+    assert sorted(board) == list(range(20))
+    square_word, = re.findall(r"(?m)^([0123]{75})$", block)
+    start = source.index(r"\label{lem:singlecounts}")
+    triangle = source[start:source.index(r"\end{proof}", start)]
+    digits = "".join(re.findall(r"(?m)^([012]{45,46})", triangle))
+    assert len(digits) == 91
+
+    def check(cells):
+        count = rainbows = 0
+        xmax = max(i for i, _ in cells)
+        for (x, y), first in cells.items():
+            for h in range(1, 1 + xmax - x):
+                if (x+h, y) in cells and (x+h, y+h) in cells:
+                    colors = {first, cells[x+h, y], cells[x+h, y+h]}
+                    assert len(colors) > 1, (x, y, h)
+                    count += 1
+                    rainbows += len(colors) == 3
+        return count, rainbows
+
+    rectangle = {(x, y): v for x, line in board.items() for y, v in enumerate(line)}
+    four = {(x, y): square_word[x+y] for x in range(38) for y in range(38)}
+    tri = {(x, y): digits[x*(x+1)//2+y] for x in range(13) for y in range(x+1)}
+    assert check(rectangle)[0] == 2660
+    assert check(four)[0] == 17575
+    assert check(tri) == (364, 17)
+    aps = 0
+    for h in range(1, 38):
+        for s in range(75-2*h):
+            assert len({square_word[s+i*h] for i in range(3)}) >= 2
+            aps += 1
+    assert aps == 1369
+    return {"20_by_21_triples": 2660, "38_by_38_triples": 17575,
+            "word_progressions": aps, "T14_triples": 364, "T14_rainbows": 17,
+            "monochromatic_triples": 0}
 
 
 def main():
@@ -847,7 +891,7 @@ def main():
                               "dependencies": "Python standard library only"},
               "limitations": ["Finite enumerations do not certify proofs for arbitrary sets or generators.",
                               "This newly written verifier is not an unavailable original SAT pipeline.",
-                              "No open assertion is proved and no unconditional Ramsey bound is claimed.",
+                              "The full-square upper bounds have separate verifiers documented in README_verification.md.",
                               "New B_r examples are tested at r=4,6,8,10; the all-r statement uses its proof.",
                               "No literature priority or external citation audit is performed.",
                               "Graph enumeration covers all labeled graphs through five vertices and seven six-vertex examples; arbitrary graphs use their proof.",

@@ -1,20 +1,20 @@
 {
   "verifier_description": "New independent finite-certificate validator",
   "source_file": "main.tex",
-  "source_sha256": "c62736f777c78548ef827bd50f9a383d2c97e78ba051dd12d652e57a2b8110b8",
+  "source_sha256": "2bbc3ab01bfa4fccfaca30b82fb141886e0e61d2f5c6d7a0cf3483659cb77c8a",
   "bibliography_file": "references.bib",
   "bibliography_sha256": "d3ff5a4d0fa14f61f24dd8d729615254676934bd95a1def93c35e3ec55e98036",
-  "verifier_sha256": "2c3a01fa06babb4dc52c94350ea44e9de3a750f54734c9b1e5fadc47abe27e07",
-  "timestamp_utc": "2026-11-05T15:55:40.618578+00:00",
+  "verifier_sha256": "13abd182cfa861e3577374988b24e3acdb2075eeda60d0dcb7cd03a5d95d4b5e",
+  "timestamp_utc": "2026-12-13T00:57:43.471511+00:00",
   "environment": {
-    "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 16:37:03) [MSC v.1929 64 bit (AMD64)]",
-    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.11.6 (tags/v3.11.6:8b6ee5b, Oct  2 2023, 14:57:12) [MSC v.1935 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26300-SP0",
     "dependencies": "Python standard library only"
   },
   "limitations": [
     "Finite enumerations do not certify proofs for arbitrary sets or generators.",
     "This newly written verifier is not an unavailable original SAT pipeline.",
-    "No open assertion is proved and no unconditional Ramsey bound is claimed.",
+    "The full-square upper bounds have separate verifiers documented in README_verification.md.",
     "New B_r examples are tested at r=4,6,8,10; the all-r statement uses its proof.",
     "No literature priority or external citation audit is performed.",
     "Graph enumeration covers all labeled graphs through five vertices and seven six-vertex examples; arbitrary graphs use their proof.",
@@ -1455,9 +1455,17 @@
       "graph_theorem_present_in_input_source": true,
       "midpoint_theorem_present_in_input_source": true
     },
+    "printed_grid_witnesses": {
+      "20_by_21_triples": 2660,
+      "38_by_38_triples": 17575,
+      "word_progressions": 1369,
+      "T14_triples": 364,
+      "T14_rainbows": 17,
+      "monochromatic_triples": 0
+    },
     "source_reference_keys": {
-      "labels_checked": 186,
-      "references_checked": 242,
+      "labels_checked": 219,
+      "references_checked": 290,
       "duplicate_labels": [],
       "undefined_references": [],
       "citation_keys_used": 21,
@@ -1515,6 +1523,10 @@
     },
     {
       "check": "graph_encoded_sources",
+      "status": "passed"
+    },
+    {
+      "check": "printed_grid_witnesses",
       "status": "passed"
     },
     {

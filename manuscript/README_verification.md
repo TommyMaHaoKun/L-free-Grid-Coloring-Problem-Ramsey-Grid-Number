@@ -88,6 +88,42 @@ any delivered source, bibliography, or verifier file.
   keys against `references.bib` when supplied. These checks concern key
   integrity, not bibliographic accuracy or research priority.
 
+## Whole-square proofs and additional appendices
+
+The manuscript validator reads the printed 20 by 21 rectangle, the four-color
+word of length 75 and the order-fourteen triangle from the TeX source. It
+checks all 2,660, 17,575 and 364 directed triples, respectively, together
+with all 1,369 progressions in the word.
+
+From the repository root run these checks with assertions enabled.
+
+~~~sh
+python -B research/dec13_square/verify.py side101.json.xz
+python -B research/dec13_square/independent.py side101.json.xz
+python -B research/dec13_intervals/lags.py
+python -B research/dec13_intervals/compositions.py
+python -B research/dec13_diagonal/kernel_bins.py
+python -B research/dec13_diagonal/color_charge.py
+~~~
+
+The two side-101 calculations read the same local inequalities and share the
+[extra-weight checker](../research/dec13_rainbows/bonus.py). Both must give
+a strictly positive difference of 4,919,429,431,452. The first uses NumPy.
+The [local proof index](../research/dec13_square/README.md#reproduction)
+lists the separate enumerations and patch tests that justify the inputs.
+The [stronger order-ten line theorem](../research/dec13_construction/LINE10.md)
+has its own C++17 replay. The square bound uses the earlier half-step estimate.
+
+The [lag argument](../research/dec13_intervals/LAGS.md) uses exact rational
+arithmetic for four and five colors. The last two programs check the matrix
+and polynomial estimates in the [all-forcing proof](../research/dec13_diagonal/COLOR_CHARGE.md).
+The [sumset classification](../research/dec13_products/README.md),
+[energy tests](../research/dec13_products/COUPLING.md),
+[difference packing](../research/dec13_products/PACKING.md),
+[joint boundary counts](../research/dec13_boundary/README.md) and
+[extension results](../research/dec13_construction/HANDOFF.md)
+give the commands and dependencies for their finite parts.
+
 ## Limits
 
 Finite checks do not certify proofs for arbitrary sets, weights, graphs, or
@@ -96,9 +132,9 @@ the direct-sum bound, the two-distance coefficient six, and the midpoint-three
 coefficient two, rely on their mathematical proofs. Tests on small instances
 do not establish their optimality.
 
-The validator proves no open assertion and claims no new unconditional Ramsey
-bound. The 459/455 arithmetic does not restore the local rainbow premises,
-which the printed colorings refute. Verification of a positive `P_z` correction
+The 459/455 arithmetic concerns local rainbow premises refuted by the printed
+colorings. The proof for side 101 uses the separate inequalities and certificate
+listed above. Verification of a positive `P_z` correction
 does not supply an example in which the `D_z` correction changes which branch
 is smaller. No such example is claimed here.
 

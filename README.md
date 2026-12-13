@@ -15,6 +15,14 @@ The verified literature comparison is $`21\le R_3\le493`$; see
 [known results](literature/KNOWN_RESULTS.md) for versions and hypotheses.
 Research-checkpoint improvements must be read with their explicit dependencies.
 
+## Manuscript and proof data
+
+[The manuscript](manuscript/main.tex) includes the unconditional whole-square
+bounds, the explicit lower-bound colorings, the endpoint counterexample,
+the all-forcing span theorem, the sumset classification and side-21 reductions.
+The [verification guide](manuscript/README_verification.md#whole-square-proofs-and-additional-appendices)
+links each finite argument to its data and checks.
+
 ## Current mathematical results
 
 Each statement retains the hypotheses in its linked theorem. Consult the
@@ -22,6 +30,10 @@ proof before applying a result to a different source or domain.
 
 - The verified research intervals are $21 \le R_3(\mathcal L) \le 101$ and $39 \le R_4(\mathcal L) \le 21{,}651{,}748$. The four-color upper bound applies to the entire square. [Four-color proof and two verifiers](research/dec13_intervals/LAGS.md) · [Three-color proof and two verifiers](research/dec13_square/README.md) · [Publication ledger](research/dec04_frontier/PUBLICATION_LEDGER.md)
 
+- [Larger palettes](research/dec13_intervals/LAGS.md). The same interval argument gives $R_5(\mathcal L)\le3{,}240{,}085{,}363{,}691{,}131{,}768$ and an explicit bound for every $k\ge6$.
+- [All-forcing span bound](research/dec13_diagonal/COLOR_CHARGE.md). Proper binary sources whose parallel inputs agree in every corner satisfy $\limsup |A|/L^{2/3}<1.496$ as their span tends to infinity.
+- [Complete sumsets](research/dec13_products/README.md). Classification of the possible lists of factor sizes, including coincident sums, with stronger span and energy estimates for separated sums.
+- [Order-ten line counts](research/dec13_construction/LINE10.md). The six shortest steps contribute at least $3k-6$ rainbows across $k$ translates on a line of span less than the common step, and at least $3k-4$ under the stated separation conditions.
 - [Corner theorem](research/dec13_construction/CORNERS.md). Every proper coloring of the 413 cells with $y-x<14$ in the 21-square extends to the whole square. The same recurrence counts all proper squares through side eight.
 - [Joint upper bound](research/dec13_boundary/README.md). Three overlapping triangles cannot all attain their separate rainbow caps at orders 103, 106, 109, 112 and 115.
 - [Palette orbits](research/dec13_construction/PALETTE.md). In a proper 21-square, at most six rows or six columns can agree up to color permutations. Every contiguous 13-square in a proper 18-square has at least [three row and three column orbits](research/dec13_construction/ORBITS.md), with at least four on one axis.

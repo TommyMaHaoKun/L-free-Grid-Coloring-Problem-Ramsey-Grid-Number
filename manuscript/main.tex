@@ -13,7 +13,7 @@
 \newenvironment{revision}{\par\begingroup\ifshowrevisions\color{red}\fi}{\par\endgroup}
 \usepackage[margin=25mm,headheight=14pt,headsep=6mm,footskip=10mm]{geometry}
 \usepackage{microtype,booktabs,array,tabularx,longtable,enumitem,needspace}
-\renewcommand{\ttdefault}{pcr}
+\IfFileExists{t1pcr.fd}{\renewcommand{\ttdefault}{pcr}}{\renewcommand{\ttdefault}{lmtt}}
 \usepackage{tikz,adjustbox}
 \usetikzlibrary{arrows.meta,calc,patterns,positioning,shapes.geometric}
 \usepackage{caption,float,placeins,flafter,fancyhdr,xurl}
@@ -27,6 +27,7 @@
 \newtheorem{assertion}[theorem]{Open assertion}
 \newtheorem*{external}{External theorem}
 \newtheorem*{remark}{Remark}
+\newcommand{\proofasset}[2]{\href{https://github.com/TommyMaHaoKun/L-free-Grid-Coloring-Problem-Ramsey-Grid-Number/blob/research/r3-coupled-lines-20261213/research/dec13_#1}{\textcolor{blue!55!black}{#2}}}
 \newcommand{\Lconf}{\mathcal L}
 \newcommand{\Pconf}{\mathcal P}
 \newcommand{\Ttri}{\mathcal T}
@@ -66,38 +67,29 @@
 \begin{document}
 
 
+\begin{center}
+{\LARGE\bfseries Additive energy and color forcing in\\[3pt] directed L-grid Ramsey problems\par}
+\end{center}
 \section*{Abstract}
 \phantomsection\addcontentsline{toc}{section}{Abstract}
 \begin{revision}
-Two cells of the same color on the main diagonal of a grid force a third cell in a positive directed L to have another color. For an entire diagonal color class, all these restrictions must hold in a single coloring. We study their compatibility on the strict source
+A positive directed L consists of $(x,y),(x+d,y),(x+d,y+d)$ with $d>0$. Let $R_k(\Lconf)$ be the first side length for which every $k$-coloring of the square contains a monochromatic copy. We prove the unconditional bounds
 \[
-V(A)=\{(v,u):u,v\in A,\ u<v\}
+ \boxed{21\le R_3(\Lconf)\le101},\qquad
+ \boxed{39\le R_4(\Lconf)\le21\,651\,748}.
 \]
-of a finite integer set $A$. A proper two-coloring of $V(A)$ has no monochromatic triple $(x,y),(x+d,y),(x+d,y+d)$ with $d>0$.
+For three colors we compare guaranteed rainbow counts on intersecting triangles with upper bounds from equal-color pairs on lines. The computer-assisted proof adds inequalities on individual placements and groups of translates, accounting for the full multiplicity of each physical triple. An integer certificate gives a strict contradiction on the square of side $101$. We also give a proper $20$ by $21$ rectangle and a finite reduction of the side-$21$ extension problem.
 
-Let $n=|A|$, put $M(A)=\binom n2$, and let $T(A)$ count these directed corners. If $r_d(A)=|\{u\in A:u+d\in A\}|$, then
-\[
-T(A)=\sum_{d>0}\binom{r_d(A)}2,
-\qquad E(A)=2n^2-n+4T(A),
-\]
-where $E(A)$ is the additive energy. Thus repeated positive differences count the corner constraints. Bounding $T(A)$ would bound the number of mark pairs in terms of their span and hence constrain the original grid coloring. The difficulty is that several corners may share a completion cell, which must have the same color in all of them.
+For larger palettes we obtain a recurrence on nested sets of diagonal starts. A positive semidefinite quadratic form retains the contributions of the two ends of each interval. Explicit lag distributions give the four-color upper bound, the bound $R_5(\Lconf)\le3\,240\,085\,363\,691\,131\,768$ and a numerical estimate for every larger palette.
 
-The first main result is a joint collision count for two disjoint Golomb sets $B,C$, each having no repeated positive difference. Writing $S=B\sqcup C$ and $\rho=|\Delta B\cap\Delta C|$, we prove
-\[
-T(S)\le\min\{2M(S),\ M(S)+5\rho\},
-\]
-with additional corrections for unequal class sizes. The proof counts collisions between the classes. Applied to the inherited fibers of a properly colored source, these estimates give local bounds. A forcing graph on the source cells records the compatibility constraints at shared completions. Controlling these constraints across the whole source remains necessary for a global bound.
+For a diagonal color class $A$, every cell in $V(A)=\{(v,u):u,v\in A,\ u<v\}$ must avoid its color. The number of corners in this strict source is $T(A)=\sum_{d>0}\binom{r_d(A)}2$, where $r_d(A)$ counts representations of $d$ as a difference. We prove joint collision estimates for two Golomb classes and study the consistency of the colors forced at shared completions. We determine the six-mark maximum $T=16$, classify the possible sizes of complete sumset factors, and exclude five-dimensional cubes even when subset sums coincide. For separated sums admitting proper binary sources we prove $3\binom{|A|}2<16L$ for span $L$.
 
-We resolve two finite instances of the compatibility problem. The known binary Sidon capacity seven in dimension four excludes every injective five-dimensional Boolean cube from a properly two-colored strict source. A coloring of all $120$ cells of every separated four-cube shows that dimension four is attainable. For six-mark sets admitting proper source colorings, the exact maxima are $T=16$ and $E=130$. Every maximizing set is a translate and positive integer dilation of $\{0,1,2,3,4,6\}$ or its reflection. The proof combines an endpoint deficit, a complete attainment coloring, and a classification of the equality cases.
-
-For several structured families, we obtain bounds for the whole source. Encoding graph edges as integers $5^i+5^j$ gives the exact identity $T(A_G)=2C_4(G)$, where four-cycles are unoriented and may have chords. Complete graphs show that any universal corner coefficient must be at least two. A separate probabilistic construction gives a family with no injective five-cubes for which no uniform linear corner bound holds. These sets are not shown to admit proper source colorings.
-
-Full coloring certificates and finite verification records accompany the proofs. A uniform linear bound for arbitrary proper sources remains open. The numerical Ramsey consequences require explicit additional assumptions and give no new unconditional numerical bound.
+Deleting either endpoint can lose $2r^3$ corners on $6r^2+2$ marks, disproving the proposed linear deletion bound. If parallel inputs agree in every corner of a proper binary source, we prove $\limsup |A|/L^{2/3}<1.496$ as $L$ tends to infinity. A uniform linear bound on $T(A)$ in terms of $\binom{|A|}2$ for arbitrary proper binary sources remains open.
 \end{revision}
 \medskip
 \noindent\textbf{Keywords:} Ramsey theory, lattice colorings, additive energy, Golomb rulers, Boolean cubes.
 \clearpage
-\pdfbookmark[0]{Contents}{semifinal-contents}
+\pdfbookmark[1]{Contents}{semifinal-contents}
 \tableofcontents
 \clearpage
 
@@ -132,7 +124,7 @@ The Golomb restriction controls each color class within a fiber. To count the wh
 
 In a Boolean cube, each generator produces the same difference at many starts. A capacity bound on these starts obstructs a proper coloring, but attainment requires a coloring of every source cell. We also determine the six-mark maximum by proving an upper bound and specifying a coloring that attains it. For structured families, arithmetic and geometric relations allow a global count. In particular, the graph encoding identifies repeated pair sums with pairs of perfect matchings and hence with four-cycles.
 
-The cube and six-mark results settle finite extremal questions. The structured estimates give linear bounds under their stated hypotheses. The random cube-free construction shows that cube exclusion alone cannot settle the general source problem. The forcing identity identifies the quantity that still needs a global bound. Until such a bound is proved, the numerical Ramsey consequences remain conditional.
+The cube and six-mark results settle finite extremal questions. The structured estimates give linear bounds under their stated hypotheses. The random cube-free construction shows that cube exclusion alone cannot settle the general source problem. The forcing identity identifies the quantity that still needs a global bound. The whole-square proofs in Sections~\ref{sec:square-bounds} and~\ref{sec:lag} bypass this open source problem.
 \end{revision}
 
 The density and Ramsey background comes from the corners theorem of Ajtai and Szemer\'edi~\cite{AS74} and the work of Graham and Solymosi~\cite{GS06}. For three colors, the cited bounds are $21\le R_3(\Lconf)\le493$~\cite{CCFGMS23,MSY25}. Lemma~\ref{lem:transpose} verifies the orientation transfer. The quantitative corners theorem of Jaber et al.~\cite{JLLOS25} yields a general asymptotic bound. Appendix~\ref{sec:general} proves the transfer to positive directed L's.
@@ -157,7 +149,7 @@ Classical energy maximum~\cite{Heg23}, source counts in Proposition~\ref{prop:co
 Classical simplex-edge and Johnson geometric configurations~\cite{Musin09,BSS12}
 & Sharp corner coefficient two under a midpoint-multiplicity condition, and the graph identity $T=2C_4(G)$, in Theorems~\ref{thm:midpoint-three} and~\ref{thm:graph-source}.\\[4pt]
 Diagonal reduction from square colorings to sources~\cite{CCFGMS23,MSY25}
-& Explicit span-to-Ramsey implications under open assumptions in Section~\ref{sec:conditional}. No unconditional numerical improvement.\\\bottomrule
+& Unconditional square bounds by rainbow incidence and centered intervals in Theorems~\ref{thm:square} and~\ref{thm:lag}. Separate conditional implications in Section~\ref{sec:conditional}.\\\bottomrule
 \end{tabularx}
 \end{table}
 
@@ -167,7 +159,7 @@ Detailed comparisons with the cited inputs appear in Appendix~\ref{app:provenanc
 \end{revision}
 
 \begin{revision}
-Section~\ref{sec:formalism} sets up the source counts and inherited colorings. Sections~\ref{sec:energy}--\ref{sec:structured} develop the joint count, the cube and forcing arguments, and structured sources. Section~\ref{sec:conditional} separates the span-to-Ramsey implications from their open assumptions. Appendices~\ref{app:verification}--\ref{app:rainbow-theory} collect the full finite certificates, structured examples, rainbow counting arguments, and SAT encoding. Appendix~\ref{sec:general} gives the transfer of the external corners theorem, Appendix~\ref{app:provenance} identifies the mathematical starting points, and Appendix~\ref{app:endpoint} records the endpoint-deletion route.
+Section~\ref{sec:formalism} sets up the source counts and inherited colorings. Sections~\ref{sec:energy}--\ref{sec:structured} develop the joint count, the cube and forcing arguments, and structured sources. Sections~\ref{sec:square-bounds} and~\ref{sec:lag} give the whole-square proofs. Section~\ref{sec:conditional} separates the span-to-Ramsey implications from their open assumptions. Appendices~\ref{app:verification}--\ref{app:rainbow-theory} collect the full finite certificates, structured examples, rainbow counting arguments, and SAT encoding. Appendix~\ref{sec:general} gives the transfer of the external corners theorem, Appendix~\ref{app:provenance} identifies the mathematical starting points, and Appendix~\ref{app:endpoint} disproves the proposed endpoint bound. Appendices~\ref{app:forced-span}--\ref{app:square-more} give the all-forcing estimate, the sumset classification, and boundary and extension results. Linked proof files contain the finite data and reproduction instructions.
 \end{revision}
 \FloatBarrier
 
@@ -1787,11 +1779,425 @@ Thus any uniform bound $T\le CM$ for properly two-colored strict sources require
 \begin{proof}
 Apply Theorem~\ref{thm:graph-source} to $K_r$. Each four-element vertex set contains three unoriented four-cycles, so $C_4(K_r)=3\binom r4$. Substituting $n_r=r(r-1)/2$ gives \eqref{eq:complete-graph-counts}. Every long-pair midpoint has three representations when $r\ge4$, and there are no long pairs when $r=3$. The family lies in the midpoint-three subclass, proving both coefficient claims.
 \end{proof}
-Sharpness for the local estimate in Theorem~\ref{thm:energy} would also require a two-Golomb partition of the whole mark set, which this construction does not supply. Appendix~\ref{app:structured-examples} records smaller examples and a span comparison. Appendix~\ref{app:endpoint} gives a separate endpoint-deletion route, whose iterative hypothesis remains open.
+Sharpness for the local estimate in Theorem~\ref{thm:energy} would also require a two-Golomb partition of the whole mark set, which this construction does not supply. Appendix~\ref{app:structured-examples} records smaller examples and a span comparison. Appendix~\ref{app:endpoint} gives a restricted endpoint-deletion lemma and a counterexample to its proposed generalization. The stronger estimates for separated sums appear in Theorem~\ref{thm:sumgap}.
+
+\section{Unconditional bounds on the full square}\label{sec:square-bounds}
+\begin{revision}
+\begin{theorem}[Three and four colors]\label{thm:square}
+For the directed configuration in \eqref{eq:directed-L},
+\[
+ 21\le R_3(\Lconf)\le101,\qquad 39\le R_4(\Lconf)\le21\,651\,748.
+\]
+The three-color upper bound is computer-assisted. The four-color upper bound follows from the interval argument in Section~\ref{sec:lag}. Neither requires a bound on the energy of an arbitrary proper source.
+\end{theorem}
+
+\subsection{Explicit lower certificates}\label{subsec:cwitness}
+Use zero-based coordinates. The following rectangle has $20$ rows indexed by $x$ and $21$ columns indexed by $y$. In each row read the digits from $y=0$ to $20$.
+\begin{center}\small
+\begin{tabular}{@{}r>{\ttfamily}l@{\qquad}r>{\ttfamily}l@{}}
+\toprule
+$x$&\normalfont Colors&$x$&\normalfont Colors\\\midrule
+0&221011101101101212122&10&021212100121002121102\\
+1&000010022010201210200&11&210102121000211120221\\
+2&211202211022012201002&12&102010020221101221100\\
+3&102102001220121002221&13&021210100212121002101\\
+4&021121012210121220002&14&210101022002120211021\\
+5&210020212122010120112&15&102221221010010102102\\
+6&102220102010212010121&16&102021021021021010220\\
+7&021100221201002021011&17&001210210210210212100\\
+8&210022100211210202202&18&010102102122102102021\\
+9&202211010102202110021&19&021102102100210210221\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each $1\le h\le19$, $0\le x<20-h$, $0\le y<21-h$, compare the row-$x$ digit at $y$ with the row-$(x+h)$ digits at $y,y+h$. The $2\,660$ comparisons give zero monochromatic triples. Restriction to the first twenty columns gives $R_3(\Lconf)>20$.
+
+For four colors let $c(x,y)=w_{x+y}$ on the square of side $38$, with the $75$ digits of $w$ in order starting at index zero,
+\begin{center}\small\ttfamily
+001223303002031103131233120221211003210122330300203110313123312022121100322
+\end{center}
+The three indices in a corner are $s,s+h,s+2h$. For $1\le h\le37$ and $0\le s\le74-2h$ all $1\,369$ such triples use at least two digits. This gives $R_4(\Lconf)>38$.
+
+\subsection{Comparing local counts on the same triples}
+Suppose that $S_n=\{0,\ldots,n-1\}^2$ has a proper three-coloring. Denote the indicator of three different colors on a physical triple $e$ by $r_e$. We place
+\[
+ T_m=\{(x,y):0\le y\le x\le m-2\}
+ \quad\text{by}\quad (x,y)\longmapsto(i+dx,j+dy),\qquad d\ge1.
+\]
+This is the strict triangle on $m$ marks after a shift of the first coordinate. Write $N_h$ for the number of rainbows of local step $h$, $R=\sum_hN_h$ and $S=\sum_{h=1}^6N_h$ on a placement. In this section $R_m^{*}$ denotes the count on an order-$m$ triangle, distinct from the Ramsey number $R_m(\Lconf)$.
+
+The upper bound is especially simple. Every unordered pair on a line of constant $x$, $y$ or $x-y$ determines one corner in $T_m$. Every bichromatic corner uses one equal pair, and a rainbow uses none. On $3a+b$ cells, $0\le b<3$, balancing the classes minimizes the equal pairs at $3\binom a2+ab$. Summing over the three families as in Lemma~\ref{lem:variance} gives
+\begin{equation}\label{eq:square-upper}
+ R\le U_m=\binom m2-(m-1)+\lfloor(m-1)/3\rfloor .
+\end{equation}
+
+\begin{lemma}[Weighted incidence comparison]\label{lem:incidence}
+Take any collection of valid lower inequalities $w\cdot r\ge b$ on single placements or groups, and any collection of upper bounds \eqref{eq:square-upper}. Multiply each by a nonnegative integer. Let $J$ and $C$ be the respective sums of the lower and upper right sides and $A_e$ the coefficient of $r_e$ in the lower left sides minus the upper left sides. Then
+\begin{equation}\label{eq:residual}
+ J\le C+\sum_e A_e r_e\le C+\sum_e(A_e)_+=V .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Subtract the upper inequalities from the lower ones, then use $0\le r_e\le1$ separately at each physical triple. All occurrences, including coincident images, contribute with multiplicity.
+\end{proof}
+
+\subsection{Finite local inequalities and their verification}\label{subsec:localchecks}
+The following proof uses finite enumerations. The \proofasset{square/README.md}{reproduction index} specifies the catalogs, patch checks, refutations and commands for each family. We give the recurrences and the deductions here. A catalog is used for exclusion only with its completeness argument.
+
+\paragraph{Enumerating a triangle.}
+Visit the cells in increasing $(x,y)$ order. On assigning $(x,y)$ test each pair $(x-h,y-h),(x,y-h)$ for $1\le h\le y$. Reject a third equal color. If all three colors differ, add the prescribed nonnegative cost of that triple and reject a branch exceeding the budget. Try every existing color and the next unused name. The last site of every corner is visited exactly once, so induction on the prefix proves that all feasible words occur up to a common palette change. The coordinates $(x-y,y,m-2-x)$ have fixed sum. A triple adds $h$ in each of the three positions in turn to the same base $(x-y,y,m-2-x-h)$. Thus all six permutations preserve the hypergraph. For asymmetric costs we restore every orientation before pricing.
+
+A faster recursion deletes a side meeting the most rainbows. If it meets at least two, a word of budget $B$ leaves a word of budget $B-2$ at order one smaller. Extend all smaller words back by a column, testing its new pairs as above. Otherwise assign the boundary under three side budgets of one and complete the interior. Induction starting with the full enumeration at order six covers both cases. The weighted variant keeps the actual charge of each newly completed triple and the three side charges.
+
+\begin{lemma}[Single-copy counts, computer-assisted]\label{lem:singlecounts}
+For orders ten through fifteen, the respective lower bounds on $R$ are $1,3,6,11,17,21$. The bound at order fourteen is sharp. In a proper square of side $19$ the three order-thirteen placements at $(0,0),(7,0),(7,7)$ of step one each have at least $17$ rainbows.
+\end{lemma}
+\begin{proof}
+The \proofasset{square/SIDE135.md}{small-order lists} give the first four floors. For order fourteen suppose $R\le16$. The boundary enumeration gives no word with every side meeting at most one rainbow. In the other case the order-thirteen counts of classes through fourteen rainbows are
+\[
+\begin{array}{c|rrrrr}
+ R&0\text{--}10&11&12&13&14\\\hline
+ \text{classes}&0&21&467&3\,748&28\,316 .
+\end{array}
+\]
+Restoring orientations gives $195\,312$ normalized words. No column extension stays within sixteen. The word below in lexicographic order has $17$ rainbow and $347$ bichromatic triples, proving sharpness.
+\begin{center}\small\ttfamily
+0010121100210220202121122000212120200011211111\linebreak
+010110001220010022220202002011122201201201220
+\end{center}
+The \proofasset{catalog/TWENTY.md}{extension test} gives at least $24$ in order fifteen whenever an order-fourteen subtriangle has at most $20$. Otherwise the count is already at least $21$.
+
+For the enclosing square, prescribe the smaller word and impose all remaining monochromatic exclusions on the larger patch. Initially each unprescribed site has three possible colors. Whenever two sites in a triple agree, delete their color from the third domain. Branch on every remaining possibility at a nonsingleton site, rejecting empty domains. Alternatively encode exactly one color per site and one negative clause per triple and color. In a refutation by reverse unit propagation, negating each added clause forces a conflict by unit propagation, so adding it preserves satisfiability. The final empty clause excludes the instance. A branch reaching a search limit stays on the list until a complete test settles it. The \proofasset{catalog/FORWARD.md}{three placements} exclude the $277\,741$ classes through fifteen, then the classes at sixteen. The $3\,912\,167$ classes at sixteen split into $127\,010$ with at most one unit rainbow and $3\,785\,157$ with at least two. The latter give $11\,355\,471$ cyclic orientations, using reflection for the other orientations in the triangle test. The $216$ deferred images are then tested in the enclosing squares. The global certificate needs only the floor sixteen there.
+\end{proof}
+
+\paragraph{From catalogs to prices.}
+For a placement at $(i,j)$ write $E_a$ for the condition
+$\max(i,j)+ad<n$ or $\min(i,j)\ge(a+2-m)d$, and $D_a$ for
+$i\ge(a+2-m)d$ and $j+ad<n$. These are the two opposite placements and the third placement inside a square of side $a+1$ in lattice units. Use the greatest applicable floor in the following table, together with Lemma~\ref{lem:singlecounts}.
+\begin{center}\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+$m$&Condition&Guaranteed inequalities\\\midrule
+11&$E_{17}$&$R\ge6$\\
+12&$E_{17}$, $D_{17}$, $2\mid d$, respectively&$R\ge10,8,7$ respectively\\
+13&$E_{17}$&$R\ge15$\\
+13&$D_{17}$ or $2\mid d$ or $n\ge19d$&$R\ge13$\\
+13&$E_{18}$ or $D_{18}$&$R\ge16,\ R+N_1\ge19$\\
+14&$E_{17}$ or $D_{17}$&$R\ge21,\ R+N_1\ge22$\\\bottomrule
+\end{tabular}
+\end{center}
+The tests prescribe the low-cost words in the indicated enclosing patches and use the extension recurrence above. For even $d$ one can also impose all intermediate half-step sites. The \proofasset{catalog/UNIT19.md}{unit-step tests} enumerate the remaining low-cost classes with a cap on $N_1$.
+
+Given a count floor $r$ and integer weights $w_e\ge0$, the cheapest $r$ entries give a lower bound. For a complete list through count $b$, take the minimum of the actual costs of all listed supports meeting $r$ and the sum of the cheapest $\max(r,b+1)$ entries. This partitions all possible words into two cases. The ordinary cutoffs for $m=10,\ldots,14$ are $2,6,9,12,17$. For weights invariant under all permutations of the base use also cutoffs $10,15,19$ at orders $12,13,14$, with $296\,559$, $277\,741$ and $3\,714$ classes. The unlisted cost is then bounded below by $(b+1)\min w_e$. For any valid inequality $v\cdot r\ge h$ with $v\ge0$, another integer lower bound is
+\[
+ \left\lceil h\min_{e:v_e>0}\frac{w_e}{v_e}\right\rceil .
+\]
+If an inequality has a list of exceptions, take the minimum with the cost of each possible exception in each orientation.
+
+\paragraph{The weighted inputs.}
+Write $A=N_2+N_4+N_6$, $B=A+N_{10}$ and $P=N_2+N_4$. The \proofasset{catalog/WEIGHTS.md}{weighted enumeration} and the \proofasset{catalog/PARITY.md}{order-fifteen check} give
+\[
+\begin{array}{c|l}
+14&R+N_2\ge20,\quad 3R+2P\ge60,\quad R+P\ge21,\\
+  &R+B\ge22,\quad R+B+P\ge24,\quad R+2B+P\ge25,\\
+15&R+A\ge25,\quad R+2A\ge27,\quad R+B\ge26,\quad R+2B\ge28 .
+\end{array}
+\]
+At order fourteen let $Q_\lambda=R+\lambda B$. The exceptional classes are counted as follows.
+\[
+ \begin{array}{c|rrrrr}
+  (\lambda,h)&(1,23)&(2,25)&(3,26)&(4,27)&(1,24)\\\hline
+  \#\{Q_\lambda<h\}&41&79&112&785&1\,064
+ \end{array}
+\]
+ For the first four tests it suffices to enumerate through $Q_1=22$ and $Q_4=26$. Outside these lists use $Q_1\ge23$ if $B\ge2$ and $Q_4\ge27$ if $B\le1$. The fifth test uses the \proofasset{catalog/TWENTYTHREE.md}{additional list through 23}. The \proofasset{rainbows/HALF.md}{half-step tests} exclude all five exception sets at even step. For $h=24$ the same holds under $E_{17}$ or $D_{17}$. For $h=23$ use also the \proofasset{catalog/PLACEMENTS.md}{placement tests} if $\max(i\bmod d,j\bmod d)+17d<n$ or if $i\ge4d$ and $j+16d<n$.
+
+For $m=14,15$ and any translated unit subtriangle of order $s$, put $R_s^*$ equal to its count. The \proofasset{square/SIDE124.md}{extension enumeration} gives the following rows $(s,a,b,h)$ for $aR+bR_s^*\ge h$,
+\[
+\begin{gathered}
+ (13,1,2,41),\ (12,1,1,25),\ (11,1,1,22),\ (11,2,3,49),\\
+ (13,2,1,46),\ (12,2,1,42),\ (11,2,1,39).
+\end{gathered}
+\]
+For order fifteen enclose the inner triangle in order fourteen by reducing a positive barycentric margin by one. Also use $(14,1,8,162)$, $(14,2,7,171)$, $(14,1,2,60)$ and $(14,1,1,42)$ at order fifteen. For these, the extension minima reduce the check to $(R_{14}^*,R)=(17,26),(18,24),(19,24),(20,24),(21,21)$, since every other pair dominates one listed pair. Summing a row over all inner placements preserves the inequality.
+
+At orders ten and eleven the short count $S$ has minimum one and two respectively. By the \proofasset{construction/SHORT.md}{lists at the minima}, adding one at each marked rainbow raises either floor by one. Write a key as the leg followed by the sorted digits of its base. The marked keys for order ten are
+$(1,124),(1,133),(1,223),(2,123),(3,005),(4,013),(4,112)$, and for order eleven they are $(2,124),(2,223)$. For order twelve the \proofasset{construction/SHORT12.md}{four scores} have coefficient strings on legs one through ten
+\[
+ 1111110000,\quad1111110111,\quad1121220122,\quad1132330233
+\]
+and minima $4,5,6,6$. The same recursion with extra marks on the last three scores gives floors $6,7,8$, and an alternative marking of the fourth gives nine. The linked table specifies the keys and multiplicities.
+
+\subsection{Why nearby triangles cannot attain their minima together}
+\paragraph{A finite patch for a continuous range of separations.}
+Consider horizontal origins separated by $s$ with $0<s<d$. Put $K=m-2$ and $\pi(i,u)=i(d-s)+us$. A site with formal coordinates $(i,u,j,v)$ maps to $(\pi(i,u),\pi(j,v))$. Choose
+\[
+ 0\le j\le i\le K,\quad 0\le v\le u\le K+1,\quad
+ v\le K,\quad |i-u|,|j-v|\le b,\qquad b=1,2 .
+\]
+The prescribed sites of the two words are $(i,i,j,j)$ and $(i,i+1,j,j)$. Impose every directed triple whose formal step $(a,c)$ has nonnegative entries, at least one positive, adding it first to $(i,u)$ and then to $(j,v)$. Its physical step $a(d-s)+cs$ is positive. The patch maps into the enclosing rectangle and into $0\le y\le x\le Kd+s$. Even when several sites have the same image, every physical solution pulls back to a formal solution. Thus exhaustive failure excludes the pair throughout the open interval. For $qd<s<(q+1)d$ use $s-qd$ in place of $s$ and shift the second word by $q$ lattice units. For aligned origins use the actual finite lattice. Reflection $(X,Y)\mapsto(n-1-Y,n-1-X)$ handles vertical lines. In the enclosing triangle the map $(x,y)\mapsto(x,x-y)$ turns a diagonal displacement into a horizontal one and preserves triples as sets. The \proofasset{rainbows/README.md}{patch checks} discard a pair only on a contradiction. Retaining an undecided pair enlarges the set of possible tuples.
+
+\begin{lemma}[Short counts on a line, computer-assisted]\label{lem:shortline}
+For $k$ distinct origins at a common step $d$ on a row, column or slope-one diagonal of span less than $d$ in each coordinate, one has
+\[
+\begin{array}{c|l}
+ m & \text{lower bound on }\sum S\\\hline
+ 9&k-2\ (k\ge4),\qquad k-1\ (k\ge5),\\
+ 10&\max\{k,2k-2,3k-6\},\\
+ 11&3k-1 .
+\end{array}
+\]
+At order ten the bound improves to $\max\{2k-1,3k-4\}$ if $d$ is odd, no two origins are $d/2$ apart, the line is diagonal, or $n\ge10d$.
+\end{lemma}
+\begin{proof}
+Use an arc from an earlier labeled word to a later one when the pair survives the patch exclusions. Every realized tuple must have all forward arcs, including loops in case a word repeats. Normalize one word and restore simultaneous palette permutations on the others.
+
+At order nine there are $66$ normalized zero words and $5\,154$ words of cost one. The \proofasset{rainbows/OUTER9.md}{zero-word graph} has $774$ surviving ordered pairs and $190$ triples with the first word normalized, and no quadruple. For three zero words test the $5\,154\cdot4\cdot6\cdot190=23\,502\,240$ insertions of a cost-one word. None survives. For two zero words the $71\,805\,528$ insertions leave $27\,261$ candidates in $636$ groups after restoring a common palette. The \proofasset{rainbows/MIXED9.md}{ordered insertion test} leaves $6\,457$ arcs within these groups. The two ends of every arc have disjoint outgoing neighborhoods. Thus at most two cost-one words can accompany two zeros. With three zeros the total is at least $2(k-3)$, with two it is at least $\max(k-2,2k-6)$, and with at most one it is at least $k-1$. These imply both claims.
+
+At order ten the \proofasset{construction/PAIR10.md}{two half-interval tests} split the patch at $s=d/2$, using the additional positive steps $d-2s$ or $2s-d$ on the respective sides. The only possible separation of two cost-one copies is $d/2$. At the midpoint the diagonal patch excludes a pair, as does a square of side twenty in half-step units. If $n\ge10d$ and $d$ is even, each residue class modulo $d/2$ contains at least twenty sites and the union uses at most eighteen consecutive positions per axis, so such a square exists.
+
+For the stronger estimate, the order-ten search gives $258$ normalized words of cost one and $4\,388$ of cost two. The common completion test leaves the following numbers of arcs with the first palette fixed,
+\[
+\begin{pmatrix}
+ 22\,652&347\,918\\347\,918&5\,946\,532
+\end{pmatrix}.
+\]
+Extend a tuple by intersecting all outgoing neighborhoods of its prefix. For one cost-one and three cost-two words place the cost-one word first or second, since $(x,y)\mapsto(8d+s-x+y,y)$ reverses an entire horizontal tuple of span $s$ in the enclosing triangle. For five cost-two words normalize the first. Recheck arcs at each extension, removing failed pairs and all simultaneous relabelings. The \proofasset{construction/LINE10.md}{tuple enumeration} rejects $81\,859$ mixed and $128\,857$ pure candidates. Of the total, $210\,666$ fail the first patch stage and the other $50$ fail the second. Thus if $a,b$ are the multiplicities of scores one and two, $a\le2$, $b\le4$, and $b\le2$ if $a>0$. The estimate $\sum S\ge3k-2a-b$ gives the claimed bounds together with $\sum S\ge2k-a$. The extra hypotheses give $a\le1$.
+
+At order eleven the same pair test excludes two words attaining the minimum two, giving $2+3(k-1)$.
+\end{proof}
+
+\paragraph{Further line inequalities used in the certificate.}
+Use $k$ origins as in Lemma~\ref{lem:shortline}, allowing a span up to $8d$ at order fourteen. For each row below the pair test fixes the earlier word, tries every palette and orientation of the later word under the indicated thresholds, and excludes simultaneous low scores by the patch search. A low score with nonnegative coefficients can be enumerated by the prefix test. For discounted long legs one also uses the \proofasset{rainbows/FRINGE.md}{boundary enumeration} to cover words beyond the ordinary count cutoff.
+\begin{center}\small
+\begin{tabular}{@{}clrrr@{}}
+\toprule
+$m$ & Score & Floor & Threshold $q$ & Cutoff $c$\\\midrule
+11&$2R-2N_9-N_8-N_7$&5&12&7\\
+11&$R-N_9$&3&6&4\\
+11&$R+$ positional marks&4&7&--\\
+12&$R$&6&10&9\\
+12&$R+N_3+N_4+N_5+N_6+N_9$&7&11&--\\
+12&third and fourth order-twelve strings&6&$7,9$&--\\
+13&$R$&11&16&14\\
+13&$R+N_2+N_4+N_{10}$&14&18&--\\
+14&$R+B$&22&24&--\\\bottomrule
+\end{tabular}
+\end{center}
+For the positional row mark bases $116,125,224$ at leg one, $124,133$ at leg two, $023,113,122$ at leg four, and all bases at the remaining legs. The \proofasset{rainbows/EXTENSIONS.md}{asymmetric pair tests}, \proofasset{rainbows/WEIGHTED13.md}{weighted order-thirteen test} and \proofasset{rainbows/WIDE.md}{wide spans} give at most one score below $q$. A score at most $c$, where specified, forces every other score to be at least $q+1$. The \proofasset{construction/SHORT12.md}{string tests} give the two corresponding thresholds. Thus if $b$ is the smallest individual floor capped at $q$, the sum is at least $(k-1)q+b$. With a cutoff replace $b$ by $\max\{b,\min(c+1,b+k-1)\}$, by splitting according to whether the smallest score is at most $c$. Any smaller cutoff remains valid.
+
+For $m=14$ consider also the unweighted count. The \proofasset{rainbows/WIDE.md}{pair enumeration through twenty} gives two rules. Two counts below twenty must both be nineteen and their separation must be $d$. Two counts below twenty-one must have separation in $\{d,4d\}$ or greater than $5d$. Let $\alpha$ be the maximum size of a subset satisfying the latter separation rule for every pair. It is found by choosing each possible first element and recurring on its compatible successors. Put
+\[
+ I=\{i:R_i^*\le20\},\quad e=\alpha-|I|,\quad
+ f=20-\sum_i(20-R_i^*)_+,\quad F=f+e ,
+\]
+where $R_i^*$ here denotes the count in copy $i$. There are at most two counts below twenty, since three distinct collinear points cannot all have mutual distance $d$. Thus $f\ge17$. Clipping each count at twenty and counting the indicators of the next level gives
+\begin{equation}\label{eq:clip14}
+ \sum_i R_i^*\ge20(k-1)+(k-\alpha)+F .
+\end{equation}
+Suppose every maximum subset has no isolated point, meaning that each member has a neighbor within $5d$. Then $F\ge18$. Indeed $e>0$ suffices, and if $e=0$ every member of $I$ lies in a pair at distance $d$ or $4d$. Each member of such a surviving pair has count at least eighteen. If two counts fall below twenty both are nineteen.
+
+\subsection{Using negative coefficients and closing the proof}
+\begin{lemma}[Additional marks]\label{lem:marking}
+Suppose a group at price $p$ has total score at least $H+f$, where $f$ is integral and $f\ge\ell$. For consecutive levels $t$ beginning at $\ell$, choose sets of triples with total rainbow count $M_t$ such that $M_t\ge1$ whenever $f\le t$. For $0\le\delta_t\le p$,
+\[
+ p\sum_i W_i+\sum_t\delta_t M_t
+ \ \ge\ p(H+\ell)+\sum_t\delta_t ,
+\]
+where $W_i$ are the individual scores.
+\end{lemma}
+\begin{proof}
+At levels below $f$ the total requested increase is at most $p(f-\ell)$. At each remaining level at least one selected triple is rainbow.
+\end{proof}
+
+For a single exceptional score $w<q$ take $H=(k-1)q$ and $f=\max\{\ell,w+(k-1)\ind_{w\le c}\}$, omitting the indicator if there is no cutoff. Use $f=q$ in the absence of an exception. The required sets hit every exceptional word at the corresponding level, in every orientation of every copy. With two counts of nineteen at order fourteen one may take the clipped floor eighteen and include those words already at level eighteen.
+
+For the stronger version of \eqref{eq:clip14}, take $f$ in Lemma~\ref{lem:marking} to be $F$ and $\ell=18$. Let $U_j'$ consist of count-$j$ words occurring in surviving pairs in $I$ at distance $d$ or $4d$, up to the two permutation actions. Their sizes for $j=18,19,20$ are $1,16,72$. Writing $\mathcal C_a$ for all words of count at most $a$, the required lists for levels $18,19,20$ are respectively
+\[
+ \mathcal C_{17}\cup U'_{18}\cup U'_{19},\qquad
+ \mathcal C_{18}\cup U'_{19},\qquad
+ \mathcal C_{19}\cup U'_{20}.
+\]
+If $e=0$ all words in $I$ belong to their corresponding $U'_j$. If all have count twenty then $F=20$ and $I$ is nonempty. If $e>0$ and $F\le t$, then $f\le t-1$ in \eqref{eq:clip14}, so a single deficit gives a word in $\mathcal C_{t-1}$, and two deficits give a pair of words in $U'_{19}$. This proves the required hitting property.
+
+Initialize a shared allowance $s_e=(-A_e)_+$ at each physical triple before installing any marks. For one level count all occurrences $a_e$ of its selected triples, including reflections. Use
+\[
+ \delta_t=\min\left\{p,\min_{e:a_e>0}\lfloor s_e/a_e\rfloor\right\}
+\]
+and subtract $a_e\delta_t$ from each allowance. If no cover is used set $\delta_t=0$ for a nonempty list. This never increases the sum of positive coefficients. The \proofasset{rainbows/BONUS.md}{cover computation} represents the words hit by a triple as a bit set and tests that the union covers the required list. The two copies of each inequality increase $J$ by $2\delta_t$.
+
+\begin{proof}[Conclusion of the three-color upper bound in Theorem~\ref{thm:square}]
+Use the \proofasset{square/side101.json.xz}{integer certificate for side 101}. A single record $(m,d,i,j,b,p,u,r)$ selects weight vector $u$ in lexicographic $(x,y,h)$ order with floor $r$ on the ordinary count. Verify the priced bound $b$ by the preceding rules. Add $2pb$ to $J$ and $p$ times the weights to their physical triples on both the given and reflected placements. A group record similarly uses its specified line score and total floor. Reflection reverses the two endpoints of a triple, so it is valid for every coloring. For each cap $(d,i,j,m,p)$ add $pU_m$ to $C$ and subtract $p$ at each of its physical triples, with no implicit reflection. Finally apply Lemma~\ref{lem:marking} with the shared allowances.
+
+There are $13\,530$ single records, $73$ weight vectors, $3\,659$ groups and $129$ caps. The \proofasset{square/verify.py}{array calculation} checks for overflow before accumulating the coefficients. The \proofasset{square/independent.py}{second calculation} generates triples from their base gaps and uses arbitrary-precision integers. Both use the same \proofasset{rainbows/bonus.py}{cover checker}. The exact totals are
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity&Value\\\midrule
+Additional marks included in $J$&$122\,049\,382\,147\,368$\\
+Lower score $J$&$78\,141\,262\,394\,018\,186$\\
+Cap cost $C$&$77\,990\,491\,922\,331\,648$\\
+Sum of $79\,074$ positive residual coefficients&$145\,851\,042\,255\,086$\\
+Upper score $V$&$78\,136\,342\,964\,586\,734$\\\midrule
+$J-V$&$4\,919\,429\,431\,452$\\\bottomrule
+\end{tabular}
+\end{center}
+This contradicts \eqref{eq:residual}. The comparisons use only properness on the square, with no restriction on the form of its coloring.
+\end{proof}
+\end{revision}
+
+\section{Centered intervals for four or more colors}\label{sec:lag}
+\begin{revision}
+\begin{theorem}[Positive semidefinite lag distributions]\label{thm:lag}
+For $k\ge4$ put $Q_0=k$, $Q_1=k^2(k-1)$,
+$Q_{i+1}=(k-1-i)Q_i^2$ for $1\le i\le k-3$, and $Q=Q_{k-2}$. Then
+\[
+ R_4(\Lconf)\le21\,651\,748,\qquad
+ R_5(\Lconf)\le3\,240\,085\,363\,691\,131\,768.
+\]
+For $k\ge6$ one has $R_k(\Lconf)\le\lfloor Q^2+1.11071\,Q^{3/2}\rfloor$.
+For $k\ge7$ the coefficient can be replaced by $1.110705$.
+\end{theorem}
+
+\subsection{A recurrence that retains the interval ends}
+Let $p$ be a symmetric probability mass function supported on $[-W,W]\cap\Z$ with nonnegative Fourier transform. Define
+\[
+ [f,g]_p=\sum_{i,j} f(i)g(j)p(i-j),\quad
+ q=p(0)<1,\quad U=\sum_t|t|p(t),\quad \mu=U/(1-q).
+\]
+For finitely supported real $f$, integrate $\widehat p(\theta)|\sum_jf(j)e^{ij\theta}|^2$ against $d\theta/(2\pi)$ to get $[f,f]_p\ge0$. Let $h>0$ have probability $2p(h)/(1-q)$. Abbreviate $[\ind_A,\ind_B]_p$ by $[A,B]$. If $A\subseteq J$, an interval of length at least $2W+1$, and $J^{(h)}$ deletes $h$ sites from each end, then
+\begin{align}
+ [A,A]&=q|A|+(1-q)\mathbb E_h|\{x:x,x+h\in A\}|,\label{eq:lagsame}\\
+ [J,J]&=|J|-U,\qquad
+ 2[A,J]=(1+q)|A|+(1-q)\mathbb E_h|A\cap J^{(h)}|.\label{eq:lagcross}
+\end{align}
+Indeed the tests $x+h\in J$ and $x-h\in J$ cover each site once and the middle twice. Expanding the quadratic form at $\ind_A-\alpha\ind_J$ yields
+\begin{equation}\label{eq:lagmult}
+ [A,A]-q|A|\ge
+ (\alpha(1+q)-q)|A|+\alpha(1-q)\mathbb E_h|A\cap J^{(h)}|-\alpha^2(|J|-U).
+\end{equation}
+
+Suppose that an $n$-square is properly $k$-colored. Take independent lags at stages $0,\ldots,k-2$, with parameters $W_i,q_i,U_i,\mu_i$ satisfying $n>2\sum_i W_i$. Write $s_i=\sum_{j<i}\mu_j$. At stage $i$ we work on every interval of $L\ge n-2\sum_{j\ge i}W_j$ diagonal indices. The domain $J$ of starts is this interval with the sum of the earlier lags removed from the right. Thus $\mathbb E|J|=L-s_i$, and at an application of \eqref{eq:lagcross} there are at least $2W_i+1$ sites.
+
+Let $Z_a$ be the diagonal color classes of the initial interval $I$. Summing the quadratic forms of $\ind_{Z_a}-\ind_I/k$ gives $\sum_a[Z_a,Z_a]\ge[I,I]/k$. For the first lag $d$, group the starts $x,x+d\in Z_a$ by $a$ and the color $b$ at $(x+d,x)$. These colors differ. For $u<v$ in one group, $(v+d,u)$ avoids $a$ by the diagonal pair $u,v+d$ and $b$ by $(u+d,u),(v+d,v)$. Translation preserves the configuration. The group therefore has a properly colored strict source with $k-2$ available colors. Averaging over the $k(k-1)$ ordered choices, including empty groups, \eqref{eq:lagsame} gives the lower bound on mean size
+\[
+ F_1(L)=\frac{(1-kq_0)L/(1-q_0)-\mu_0}{Q_1}.
+\]
+
+At stage $i\ge1$ there are $r=k-1-i$ available colors. Split the starts $x,x+h\in A$ according to the color of $(x+h,x)$ in the parent source. For $u<v$ in a child the cell $(v+h,u)$ avoids that color. Thus translation gives a child source with one fewer available color. Every test uses offsets between zero and the sum of the lags and requires both extremes. Restricting to a centered subinterval therefore commutes with forming all these sets. At the next stage the previous lower bound applies both at $L$ and at $L-2h$.
+
+Choose $\alpha_i>0$ with $\alpha_i(1+q_i)\ge q_i$. Both cardinality coefficients in \eqref{eq:lagmult} are nonnegative. For an affine bound $F_i$, averaging $F_i(L-2h)$ gives $F_i(L-2\mu_i)$. Substitution into \eqref{eq:lagmult} and division by $r(1-q_i)$ give
+\begin{equation}\label{eq:lag-affine}
+ F_{i+1}(L)=\frac{2\alpha_iF_i(L-U_i)-q_iF_i(L)-\alpha_i^2(L-s_i-U_i)}{r(1-q_i)} .
+\end{equation}
+After the last split a strict pair would require a color in the empty palette. Thus every final set has at most one element and a proper coloring requires $F_{k-1}(n)\le1$.
+
+\subsection{A finite positive polynomial and its moments}
+The \proofasset{intervals/lag.json}{integer table} gives nonnegative $a_0,\ldots,a_d$ for $d=265$, signed $y_0,\ldots,y_d$ and a positive denominator $s$. Put $T=\sum_j a_j$ and
+\[
+ b_h=s^2a_h-T(2-\ind_{h=0})\sum_{j=0}^{d-h}y_jy_{j+h}.
+\]
+Direct integer summation gives $b_0>\sum_{h>0}|b_h|$. Consequently
+\[
+ P(\theta)=\frac1T\sum_{j=0}^d a_j\cos(j\theta)
+ =\left|\frac1s\sum_j y_je^{ij\theta}\right|^2+
+       \frac1{Ts^2}\sum_h b_h\cos(h\theta)>0 .
+\]
+Choose $j$ with probability $a_j/T$, a uniform sign, and four independent uniform $X_i\in\{0,\ldots,m-1\}$, $m\ge2$. Use the law of $\pm jm+X_1+X_2-X_3-X_4$. Its transform is $P(m\theta)$ times the fourth power of the modulus of the uniform transform, and $W=(d+2)m-2$. Average the following conditional entries with weights $a_j/T$.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+$j$&Probability of zero&Mean absolute lag\\\midrule
+$0$&$(2m^2+1)/(3m^3)$&$(m^2-1)(7m^2+2)/(15m^3)$\\
+$1$&$(m^2-1)/(6m^3)$&$m+(m^2-1)(m^2-4)/(60m^3)$\\
+$\ge2$&$0$&$jm$\\\bottomrule
+\end{tabular}
+\end{center}
+For the calculation fix the positive sign by symmetry. The lag has the law of the sum of four uniforms minus $t=2(m-1)-jm$. Inclusion and exclusion gives the number of zero outcomes and the sum of the magnitudes of the negative outcomes respectively as
+\[
+ \sum_{i=0}^4(-1)^i\binom4i\binom{t-im+3}3,\qquad
+ \sum_{i=0}^4(-1)^i\binom4i\binom{t-im+4}5 .
+\]
+Take a binomial coefficient as zero if the top is too small. The second expression sums cumulative counts below $t$. Divide by $m^4$ and add twice the second quotient to $jm$ for the absolute mean.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lag} for four and five colors]
+Take $\alpha_i$ equal to the slope of $F_i$ and use the following successive values of $m$ starting with the diagonal.
+\begin{center}\small
+\begin{tabular}{@{}cl r@{}}
+\toprule
+$k$&Scales&$\lfloor10^6 n(F_{k-1}(n)-1)\rfloor$\\\midrule
+$4$&$279,\ 781,\ 5479$&$667\,711$\\
+$5$&$176720504,\ 621669479,\ 7652094837,\ 1325408132746$&$248\,921$\\\bottomrule
+\end{tabular}
+\end{center}
+Here $n$ is the corresponding integer in the theorem. For $F_i(L)=AL+C$ the two updated coefficients in \eqref{eq:lag-affine} are
+\[
+ A'=\frac{A(A-q_i)}{r(1-q_i)},\qquad
+ C'=\frac{(2A-q_i)C+A^2(s_i-U_i)}{r(1-q_i)} .
+\]
+The \proofasset{intervals/lags.py}{moment calculation} and \proofasset{intervals/compositions.py}{bounded-composition calculation} both give $n-1>2\sum_i W_i$, the required sign conditions, and $F_{k-1}(n-1)\le1<F_{k-1}(n)$. The last strict inequality contradicts properness.
+\end{proof}
+
+\begin{proof}[Proof for larger palettes]
+Write
+\[
+v=\frac{4a_0+a_1}{6T},\qquad
+ u=\frac{60\sum_j ja_j+28a_0+a_1}{60T}.
+\]
+The certificate gives
+\[
+u/10000<v<1,\qquad 1<u<40,\qquad d+2<10u,\qquad
+ 2\sqrt{uv}<1.11070462.
+\]
+The table implies $q\le v(1+m^{-2})/m$ and $U\le um$.
+
+Use $D_i=2^{k-2-i}(Q_i-1)$ and $S=\sum_{i=0}^{k-2}\sqrt{D_i}$.
+For $k\ge6$, $Q_{k-3}\ge 50\,388\,480\,000$ and $Q>10^{20}$ by
+the recurrence. The ratio $\sqrt{D_i/D_{i+1}}$ is at most $1/3$
+for $i=0$ and at most $1/\sqrt{Q_i}$ thereafter, because
+$Q_{i+1}\ge2Q_i^2$. In particular it is at most $1/7$ for $i\ge1$
+and at most $1/173$ for $i\ge2$. The cumulative sum through index 2
+divided by $\sqrt{D_2}$ is at most $1+(1+1/3)/7=25/21$.
+At every subsequent index it is at most $1.007$, since
+$1+(25/21)/173<1.007$. Applying the sharper last ratio yields
+\[
+S/\sqrt Q\le 1+1.007/\sqrt{Q_{k-3}}<1.0000045.
+\]
+For $k\ge7$ we have $Q_{k-3}>10^{20}$ and can use $1.000000001$.
+
+Let $n$ be the floor in the statement and take
+$m_i=\lceil\sqrt{vD_i n/u}\rceil$. Then $m_i>10^{17}$ and
+$m_i>2Q_i$ by $n\ge Q^2$ and $D_i\ge Q_i-1$. Also $k-1\le\sqrt Q$.
+We have
+\[
+2\sum_i W_i\le20(\sqrt{uvn}\,S+40\sqrt Q)<n.
+\]
+Take $\alpha_i=1/Q_i$ at all steps after the diagonal. This choice
+satisfies the required coefficient condition. Substitute
+$(L-s_i-E_i)/Q_i$ into \eqref{eq:lag-affine}, now with
+\[
+E_1=(k-1)nq_0/(1-q_0),\qquad
+ E_{i+1}=2E_i+(Q_i-1)nq_i/(1-q_i).
+\]
+Indeed the coefficient of the preceding error after multiplying
+by $Q_{i+1}$ is $-(2-Q_iq_i)/(1-q_i)\ge-2$. The lag shift is
+$U_i/(1-q_i)$. Writing $Q_{k-1}=Q^2$ for the final denominator, induction gives $F_{k-1}(n)\ge(n-s_{k-1}-E_{k-1})/Q^2$. A proper coloring therefore requires
+\[
+n-Q^2\le\sum_i\frac{U_i+D_i n q_i}{1-q_i}
+ \le(1+10^{-12})(2\sqrt{uvn}\,S+40\sqrt Q).
+\]
+For the last inequality use $um_i\le\sqrt{uvD_i n}+u$ and
+$vD_i n/m_i\le\sqrt{uvD_i n}$. Finally $\sqrt n/Q<1+10^{-9}$.
+Divide by $Q^{3/2}$ and use the bounds on $S/\sqrt Q$ and
+$2\sqrt{uv}$ above. Even after adding $1/Q^{3/2}$ for the floor,
+the right side is below $1.11071$ for $k\ge6$ and below
+$1.110705$ for $k\ge7$. This proves both assertions.
+\end{proof}
+\end{revision}
 
 \section{Conditional Ramsey consequences}\label{sec:conditional}
 \begin{revision}
-The preceding structured-source estimates apply only to their specified families. The numerical Ramsey bounds in this section require uniform estimates for all proper sources in a stated span range. We formulate these estimates as open assumptions and prove the resulting implications.
+This section studies a separate implication from uniform estimates for all proper sources in a stated span range. The three-color conclusions here are weaker than Theorem~\ref{thm:square}. The four-color implication would improve Theorem~\ref{thm:lag} if its source hypothesis were proved.
 \end{revision}
 Diagonal exclusion converts a span bound for properly two-colored sources into a three-color Ramsey bound. The following hypotheses remain open. The published comparison is $21\le R_3(\Lconf)\le493$~\cite{CCFGMS23,MSY25}.
 
@@ -1881,7 +2287,7 @@ Set $t=600$. The left side then exceeds the right side by
 a contradiction. Only spans up to $\ell-1=98\,775$ were used.
 \end{proof}
 
-Appendix~\ref{app:endpoint} proves $\mathrm{EP10}\Rightarrow\mathrm{H10}\Rightarrow\mathrm{S21}$, with all three assertions still open. Another approach counts rainbow corners in complete triangles. Appendix~\ref{app:rainbow-theory} gives its general counting lemma and explicit counterexamples to the proposed local premises $\F_{11}(5)$, $\F_{12}(7)$, and $\F_{13}(17)$. Here $\F_m(\rho)$ asserts that every proper three-coloring of the complete strict triangle on $m$ marks has at least $\rho$ rainbow corners.
+Appendix~\ref{app:endpoint} proves $\mathrm{H10}\Rightarrow\mathrm{S21}$ and disproves the proposed endpoint premise EP10. H10 and S21 remain open. Another approach counts rainbow corners in complete triangles. Appendix~\ref{app:rainbow-theory} gives its general counting lemma and explicit counterexamples to the proposed local premises $\F_{11}(5)$, $\F_{12}(7)$, and $\F_{13}(17)$. Here $\F_m(\rho)$ asserts that every proper three-coloring of the complete strict triangle on $m$ marks has at least $\rho$ rainbow corners.
 
 \section{Further questions}\label{sec:discussion}
 The optimal two-Golomb constants remain undetermined. Proposition~\ref{prop:small-class-deficit-dominance} shows that the first branch of \eqref{eq:cube-moments} can improve on the shared-difference branch only if some fiber has at least four marks of each color. No such example is established here. The four-cube example shows that the deficit $P_z$ reduces both branch values.
@@ -2276,10 +2682,10 @@ Whenever a proper three-coloring of $\Ttri_m$ exists, let
 \[
 r_m=\min_{c\text{ proper on }\Ttri_m}\mathcal R_m(c).
 \]
-The certificates give the upper bounds $r_{11}\le3$, $r_{12}\le6$, and $r_{13}\le14$. Establishing minima requires matching lower bounds, either by proof or by verifiable unsatisfiability certificates for smaller caps.
+The following examples give $r_{11}\le3$, $r_{12}\le6$, and $r_{13}\le14$. Together with the complete lists in Section~\ref{subsec:localchecks}, the minima are $r_{11}=3$, $r_{12}=6$, $r_{13}=11$, and $r_{14}=17$. The stronger order-thirteen count inside a square uses the additional sites of that square.
 
 \begin{revision}
-The next subsections give the complete counterexample certificates, followed by the rejected numerical weight argument and the SAT encoding. The counterexamples establish existence without claiming minimum rainbow counts or relying on unsatisfiability.
+The next subsections give the complete counterexample certificates, followed by the rejected numerical weight argument and the SAT encoding. The printed counterexamples can be checked directly, independently of the minimum-count searches.
 \end{revision}
 \FloatBarrier
 
@@ -2633,8 +3039,7 @@ length-dependent order bounds enter the interval count giving
 $R_3(\Lconf)\le493$. Here Theorem~\ref{thm:energy} counts collisions
 across two Golomb classes jointly and retains shared-difference and
 class-size information. This refines the count on each $F_d(A)$.
-A uniform estimate for the whole source is still needed to improve that
-unconditional Ramsey bound.
+Theorem~\ref{thm:square} obtains a smaller three-color bound by comparing rainbow counts directly on the square.
 \end{revision}
 
 \begin{revision}
@@ -2669,7 +3074,7 @@ The unrestricted energy maximum in Lemma~\ref{lem:small} is classical. Hegyv\'ar
 Appendix~\ref{sec:general} uses Theorem~1.1 of the full version arXiv:2504.07006v2~\cite{JLLOS25}, dated 14 July 2025. The transfer to our orientation preserves the exponent $1/600$. SAT certificates are checked independently of search, following the practice in~\cite{HKM16}.
 
 \section{Endpoint deletion}\label{app:endpoint}
-Endpoint deletion gives exact local counts. The bounds below require an anchor condition, so the general assertion EP10 remains open.
+We prove an exact deletion identity, a sharp estimate under an anchor condition and a counterexample to the unrestricted endpoint assertion EP10.
 
 \begin{lemma}[Exact endpoint deletion]\label{lem:deletion}
 Let $A\subset\Z$ be finite and nonempty with $\min A=0$, and put $B=A\setminus\{0\}$. Define a directed graph $J_0(A)$ on $B$ by placing an arc $x\to w$ when $x<w$ and $w-x\in B$. Write $e_0(A)$ for its number of arcs, $D_0(A)$ for the number of additions $x+y=w$ with $x,y,w\in B$ and $0<x<y$, and $P_0(A)$ for the number of $x>0$ with $x,2x\in B$. Then
@@ -2713,27 +3118,587 @@ Color the fibers $\delta_{ij}$ and $h_{ij}$ by $s$ for $i<j$, and the fibers $h_
 \end{proof}
 A two-mark source attains the zero bound. Restriction preserves the all-forcing property, but changing the minimum may invalidate the anchor condition in Lemma~\ref{lem:anchor}.
 
-\begin{assertion}[EP10]\label{open:ep}
-Every finite integer set $A$ with $|A|\ge2$ and properly two-colored $V(A)$ has an endpoint $a\in\{\min A,\max A\}$ such that
+\paragraph{The proposed assertion EP10.}\label{open:ep}
+The proposed assertion was that every finite integer set $A$ with $|A|\ge2$ and properly two-colored $V(A)$ has an endpoint $a\in\{\min A,\max A\}$ such that
 \begin{equation}\label{eq:ep10}
 T(A)-T(A\setminus\{a\})\le10(|A|-1).
 \end{equation}
-\end{assertion}
+Theorem~\ref{thm:endpoint-fail} below disproves this assertion.
 \begin{assertion}[H10]\label{open:h}
 Every finite integer set $A$ admitting a proper two-coloring of $V(A)$ satisfies $T(A)\le10M(A)$.
 \end{assertion}
 
 \begin{proposition}[Conditional endpoint reduction]\label{prop:peel}
-Assume EP10. Then H10 holds and every properly two-colored strict source has $M\le21L$. For S21, it suffices to assume EP10 only on sources of span at most $99\,994$.
+If a source admits successive endpoint deletions satisfying \eqref{eq:ep10} until one mark remains, then $T\le10M$ and $M\le21L$. In particular H10 implies S21 by Corollary~\ref{cor:span}.
 \end{proposition}
 \begin{proof}
-Each deletion preserves properness on the remaining cells. Iterate EP10 until one mark remains, using the translations and reflections of Lemma~\ref{lem:deletion}. The resulting sum telescopes:
+Each deletion preserves properness on the remaining cells. Sum \eqref{eq:ep10} over the specified sequence, using the translations and reflections of Lemma~\ref{lem:deletion}. The resulting sum telescopes:
 \[
 T(A)\le10\sum_{j=1}^{n-1}j=10M.
 \]
 Empty and singleton sources already have zero corners. Corollary~\ref{cor:span} gives $M\le21L$. Deletions never increase the span, proving the finite-range implication.
 \end{proof}
-EP10 and H10 remain open: iterating the restricted anchor estimate would require its hypothesis after every deletion.
+\begin{theorem}[No linear endpoint deletion bound]\label{thm:endpoint-fail}
+For every integer $r\ge1$ there is a properly two-colored all-forcing source with $|A|=6r^2+2$ and
+\[
+ T(A)-T(A\setminus\{a\})=2r^3\qquad(a=\min A,\max A).
+\]
+Thus EP10 is false, even if the constant ten is replaced by any fixed positive constant.
+\end{theorem}
+\begin{proof}
+Write $p_{ij}=5^j-5^i$ for $0\le i<j<m$. For a set $B$ consisting of zero and selected interval marks $p_{ij}$, any equality of two sums of two marks holds coefficientwise. Indeed a highest nonzero coefficient at index $q$ outweighs $4\sum_{i<q}5^i=5^q-1$. If a start cancels an end, all representations are among $0+p_{ik}$ and $p_{ij}+p_{jk}$ for $i<j<k$. Without cancellation, two distinct matchings of starts to ends require two distinct starts preceding two distinct ends. The equality then has the form $p_{ac}+p_{bd}=p_{ad}+p_{bc}$, $a<b<c<d$. In each nontrivial equality all four marks are distinct.
+
+For nonzero marks give a cell color zero if its two intervals are strictly nested with four distinct endpoints or touch end to start. Give it color one otherwise. For four increasing marks $a<b<c<d$ with $a+d=b+c$, the two input pairs are
+\[
+ ((b,a),(d,c)),\qquad ((c,a),(d,b)),
+\]
+both completing at $(d,a)$. For two chain representations with middle indices $j<\ell$ the order is $p_{ij}<p_{i\ell}<p_{\ell k}<p_{jk}$. The extremes touch, and each intermediate interval shares one endpoint with an extreme and crosses or is disjoint from the other. In the matching equality the extreme intervals $[b,c],[a,d]$ are strictly nested, and each intermediate interval shares a start or an end with each extreme. Hence every corner on nonzero marks has colors $(1,0,1)$.
+
+Now take $m=3r$ and three consecutive index blocks of size $r$. Include exactly the intervals joining different blocks. Give $(p_{ij},0)$ color one for consecutive blocks and zero for the two outer blocks. A chain contributing $0+p_{ik}=p_{ij}+p_{jk}$ must visit all three blocks. Each summand has anchor color one and their sum has anchor color zero. Both corners again have colors $(1,0,1)$. There are $3r^2+1$ marks and $r^3$ chains, so deleting zero loses $2r^3$ corners.
+
+Put $Q=5^m$ and $A=B\cup(Q^2-QB)$. The left differences are smaller than $Q$, the right differences are multiples of $Q$ smaller than $Q^2/5$, and cross differences exceed $Q^2/5$. Each cross difference determines its two marks uniquely by reduction modulo $Q$. Every corner is therefore internal to one copy. Transport the coloring by $(v,u)\mapsto(Q^2-Qu,Q^2-Qv)$ in the right copy and color cross cells arbitrarily. This realizes the two claimed losses simultaneously.
+\end{proof}
+At $r=31$ either deletion loses $59\,582$ corners, exceeding $10(6r^2+1)=57\,670$. A smaller counterexample drops the all-forcing condition. Use all intervals, color every anchor zero, and take the same two copies. Each corner through zero has a nonzero-mark input of color one and a completion of color zero. Thus $m=33$ gives $2(1+\binom{33}2)=1\,058$ marks and loss $2\binom{33}3=10\,912>10\,570$ at either end.
+
+For an arbitrary minimum $a$ the loss is $\sum_{b\in A\setminus\{a\}}(r_{b-a}-1)$. By Cauchy--Schwarz its square is at most $2(n-1)T(A)$. The same holds at the maximum. The all-interval set has $2\binom m3+4\binom m4$ corners, by the two types of equality. Thus the exponent $3/2$ for the loss is sharp among families with $T(A)=O(n^2)$. The global assertion H10 and the bounded-span assertion S21 remain open.
+
+\section{A span theorem for all-forcing sources}\label{app:forced-span}
+\begin{revision}
+\begin{theorem}\label{thm:force-color}
+Along every sequence of properly two-colored all-forcing strict sources with span $L$ tending to infinity and $n$ marks,
+\[
+ \limsup\frac{n}{L^{2/3}}<\frac{187}{125}=1.496.
+\]
+\end{theorem}
+The all-forcing condition in Lemma~\ref{lem:anchor} concerns the entire source. It permits an edge color depending only on length. We first give the incidence estimates and then use an equal-sum count that distinguishes the two colors of the outer edge.
+
+\subsection{Degree and translation estimates}
+Translate the marks into $[0,L]$. Write $f(d)$ for the common color of edges of length $d$. Whenever $x,x+d,x+h,x+d+h$ occur, the two possible input pairs have the same completion, so $f(d)=f(h)\ne f(d+h)$. This includes $d=h$. Hence a pattern occurring in two translates induces a monochromatic complete graph. In particular $F_d$ is such a clique and is Golomb, since a repeated difference in it would force an edge of the other color.
+
+Fix a color $C$, write $\bar C$ for its opposite, and let $m_C,D_C,b_C(x)$ count its edges, distinct lengths and degree at $x$, respectively. At each length $d$ of color $\bar C$,
+\[
+ \sum_{x\in F_d}(b_C(x)+b_C(x+d))\le4D_C.
+\]
+In fact the signed $C$-offsets available at the starts are pairwise disjoint by the translation property. There are at most $2D_C$ of them. Count the offsets at ends separately.
+
+Let $\Delta_e=b_C(x)+b_C(y)$ for $e=\{x,y\}$ and let $k_q$ count edges of color $C$ with sum $q$. A pair of different edges at the same sum has four distinct marks and yields two pairs of parallel inputs, both of color $\bar C$ if the outer edge has color $C$. Each pair of inputs determines the original pair of edges. Charging the four degrees to both input pairs gives
+\[
+ 2\sum_{e\text{ of color }C}\Delta_e(k_{q(e)}-1)
+ \le 4D_C(m_{\bar C}-D_{\bar C}),
+\]
+since a length with $r_d$ edges uses each edge $r_d-1$ times. By Cauchy--Schwarz on at most $2L-1$ sums,
+\[
+ \frac{(\sum_{e\text{ of color }C}\sqrt{\Delta_e})^2}{2L-1}
+ \le 2(n-1)m_C+2D_C(m_{\bar C}-D_{\bar C}).
+\]
+The numerator before squaring is at least $2^{-1/2}\sum_x b_C(x)^{3/2}\ge2m_C^{3/2}/\sqrt n$. Multiply the resulting inequality by $m_C$ and add over colors. With $Q=m_R^2+m_B^2$ this gives
+\[
+ \frac{2Q^2}{n(2L-1)}\le (2n-2+L)Q,\qquad
+ n(n-1)^2\le4(2L-1)(L+2n-2),
+\]
+using $D_R+D_B\le L$ and $2Q\ge\binom n2^2$. Thus $n=O(L^{2/3})$. For $b_R(x)=(n-1)(1+u_x)/2$ we retain the individual degrees by using
+\[
+ (1+z)^{3/2}=1+\tfrac32 z+
+ z^2\frac{\sqrt{1+z}+1/2}{(\sqrt{1+z}+1)^2}
+ \ge1+\tfrac32 z+0.328z^2\qquad(-1\le z\le1).
+\]
+The fraction decreases to $2\sqrt2-5/2$. This yields the degree inequality below on dividing by the leading powers of $n,L$.
+
+\subsection{Mixed incidences and reflection}
+Extend $f$ arbitrarily to all lengths $1,\ldots,L$. Let $\alpha$ be the red fraction, $s=\alpha(1-\alpha)$ and $d=|1-2\alpha|$. For red $i$ and blue $j$ let $N_{ij}$ count pairs of edges of these lengths meeting at a mark. Each choice of their signs occurs at most once by translation, hence $0\le N_{ij}\le4$. In this subsection normalized counts are divided by $L^2$ and equalities and inequalities between their limits suppress $o(1)$ terms. Set
+\[
+ P_{ij}=\ind_{i+j\le L},\qquad Q_{ij}=\ind_{f(|i-j|)=f(\max(i,j))},
+ \qquad K=1+2P+Q.
+\]
+The two indicator totals are equal, with normalized value $p_0$. Map a mixed pair of summands to its sum and the summand of opposite color to the sum. Subtraction inverts the map. Put $J=s+3p_0$, $m=L^{-2}\sum N_{ij}$ and $S=L^{-2}\sum N_{ij}(4-N_{ij})$.
+
+An entry has two potential opposite-sign incidences if $P=1$. For equal signs it has two slots if $Q=1$, and otherwise one. In the latter case the two consecutive gaps have the same color opposite to their sum. If the two orders occur starting at $x<y$, write the triangles as $(x,x+i,x+i+j)$ and $(y,y+j,y+i+j)$, temporarily using $i,j$ for the gaps. The two lengths $i$ and $i+j$ would both complete at $\{x,y+i+j\}$, a contradiction. Equal starts give a parallelogram. These account for at most $\sum_d\binom{|F_d|}{2}=O(n^2\sqrt L)=o(L^2)$ cases since each $F_d$ is Golomb. Equal gaps give $O(L)$ further exceptions. This proves the slot count $K$ up to negligible exceptions.
+
+Let $A_1,A_2$ count mixed gap pairs missing respectively one and two orders, $M'=A_1+A_2$, and $B$ count missing triangles with the same-color gaps described above, all normalized. Each absent triangle loses two incidences, so $J-m=2(A_1+2A_2+B)$. For a mixed pair occurring in both orders, its triangles are reflections in some $z\mapsto\sigma-z$. Except for negligible overlaps they use three disjoint nested pairs of sum $\sigma$. The endpoints in increasing order, up to translation, are
+\[
+ 0,\ x,\ x+a,\ x+b,\ x+a+b,\ 2x+a+b,\qquad 0<a<b,\quad x>0.
+\]
+Indeed, among $k_\sigma$ pairs of a given sum the left endpoints of pairs of each color form a monochromatic clique of the other color, whence $k_\sigma=O(\sqrt L)$. A triangle containing an entire pair costs $O(k_\sigma^2)$ choices, summing to $O(n^2\sqrt L)$. A fixed point of the reflection gives at most $n$ choices of $\sigma$ and $O(L)$ choices each. Both totals are $o(L^2)$.
+
+Edges between nested pairs have the opposite color to the outer pair. The two outer pairs must have different colors or the triangle would be monochromatic. Thus $x,x+a,x+b,x+a+b$ have one color and $a,b$ the other. We obtain a group
+\[
+ (x,a),\quad(x,b),\quad(x+a,b),\quad(x+b,a).
+\]
+Each mixed gap pair determines its two triangles uniquely and recovers the group, so these groups partition the pairs with both orders. Write each as $(i,u)$ with $i$ of the color of the sum. At least two per group have $2i+u\le L$, and $i+2u\le L$ corresponds under the subtraction bijection to $PQ=1$. Let $E$ count both tests on all mixed gap pairs, normalized. Then
+\[
+ L^{-2}\sum PQ\le E-(p_0-M')/2,\qquad E\le9/52.
+\]
+For the second inequality put $H=L/3$ and let $b$ be the smaller color count through $H$. Pairs within this interval contribute at most $2b(H-b)$. For the larger length $t>H$ the two counts are bounded by $\min((L-t)/2,H-b)$ and $\min((L-2t)_+,H-b)$. Integration gives
+\[
+ L^2 E\le2b(H-b)+\tfrac52\int_0^H\min(z,H-b)\,dz+O(L)
+ =\tfrac9{52}L^2-\tfrac{13}4(b-4H/13)^2+O(L).
+\]
+
+At each entry charge the loss $K(4-K)-N(4-N)$ by the following upper bounds, added over its slots.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Slots&None missing&One missing&Two missing\\\midrule
+Direct pair from $P$&0&$-1$&0\\
+Pair by subtraction from $Q$&0&1&4\\
+Single slot&0&3&--\\\bottomrule
+\end{tabular}
+\end{center}
+Substitution for $K=1,2,3,4$ verifies the entrywise inequality for every possible pair of missing counts. A missing order charged at the direct and subtraction entries therefore costs at most zero if one order is missing, and both cost at most four together. A missing same-color triangle costs at most six. Since $K(4-K)=3+Q-4PQ$,
+\[
+ \begin{aligned}
+ S&\ge3s+3p_0-4E-2M'-4A_2-6B\\
+  &=2s+3m-2(J-2M')-4E+2A_2 .
+ \end{aligned}
+\]
+
+\subsection{Bounding the weighted mixed pairs}
+Put $c(z)=\max(-1,\min(1,3z-3/2))$ and $w(i,u)=c(i/(L-u))$. For fixed $u$ in each group of four the two first arguments sum to at most $L-u$, so their weights sum to at most zero by $c(1-z)=-c(z)$ and monotonicity. All remaining weights are at most one. Thus $m\le J-2M'\le J-2L^{-2}\sum w(i,u)$ in the limit.
+
+Write $O(i,j)$ for the indicator of opposite colors. The expression $O(i,u)+O(u,i+u)-O(i,i+u)$ is twice the indicator selecting the required ordering. Expanding the weighted sum gives the following symmetric kernel, displayed for $0<a\le b<1$,
+\[
+ \begin{aligned}
+ K_0(a,b)={}&3+\ind_{a+b\le1}
+ -c\left(\frac a{1-b}\right)-c\left(\frac b{1-a}\right)\\
+ &-c\left(\frac{b-a}{1-a}\right)+c\left(\frac a{1-b+a}\right).
+ \end{aligned}
+\]
+For $a+b>1$ the first two clipped terms are both one. Give the majority color sign $+1$ and let $g$ be the resulting step function on intervals of length $1/L$. The normalized upper bound is $\tfrac14\iint K_0(1-g(a)g(b))+o(1)$ by Riemann approximation. The kernel has integral $5/2$, since the unclipped count $1+3\ind_{a+b\le1}$ has this integral and each original weight integrates to zero by antisymmetry, using $(a,b-a)$ for the subtraction terms. For $\beta=7/25$,
+\[
+ J-2M'+\beta d^2\le \tfrac58-\tfrac14\iint(K_0-4\beta)g(a)g(b)\,da\,db .
+\]
+
+Here are details of the \proofasset{diagonal/kernel_bins.py}{finite rational bound}. At a fixed interior coordinate $y$ the variations of the indicator and the four clipped terms are bounded by $1,2,1-c(y),3+c(y),2$, summing to nine. This follows by monotonicity on either side of $y$. Use midpoint samples with the indicator halved on the jump. In each variable the integrated error costs at most half the mesh times the variation, by considering the two halves of each interval. Write $N_0=256$, $n_0=7N_0$ and $D=10^{10}$. In each midpoint matrix $K_r$ round the clipped terms down to multiples of $1/D$ before applying signs. The integer sum
+\[
+ B_0=Dn_0^2\iint|K_{n_0}-K_{N_0}|=276\,545\,900\,992\,720
+\]
+bounds the additional error from passing to the coarser grid. The supplied nonnegative $D_i$ sum to $2\,385\,586$. The matrix
+\[
+ D(K_{N_0}-4\beta\mathbf1)+4N_0(D/10^6)\operatorname{diag}(D_i)
+\]
+has $256$ positive pivots in the following test, where $\mathbf1$ denotes the all-ones matrix. For pivot $p$, remaining column $z$ and trailing block $A$ of order $r$, continue with $A-\lfloor zz^{\mathsf T}/p\rfloor-rI$. The exact Schur complement exceeds this by a positive semidefinite matrix, since the entrywise rounding errors have quadratic form at most $(\sum|v_i|)^2\le r\sum v_i^2$. Induction proves positive definiteness. Averaging $g$ on the coarse intervals gives a vector bounded by one in absolute value. Substitution yields
+\[
+ J-2M'+\beta d^2\le
+ \tfrac58+\frac{\sum D_i}{10^6N_0}
+ +\tfrac14\left(\frac9{n_0}+\frac4D+\frac{B_0}{Dn_0^2}\right)<0.63773 .
+\]
+This proves the two estimates needed in the final argument.
+
+\subsection{Parameters and available incidences}
+
+We now prove Theorem~\ref{thm:force-color}. Let $r=n-1$, $M=nr/2$ and
+$t=nr^2/L^2$. Suppose the theorem fails. By the
+span bound there is a subsequence along which $t$
+converges to a finite limit at least $T=(187/125)^3$.
+We pass to further subsequences for the bounded normalized counts
+below and use the same symbols for the limits.
+
+Extend the difference coloring to unused lengths up to $L$ arbitrarily.
+Initially let red occupy the smaller fraction of lengths.
+Write $\alpha$ for the red fraction, $d=1-2\alpha\ge0$ and
+$s=\alpha(1-\alpha)$. Denote the red and blue degrees of $x$
+by $r(1+u_x)/2$ and $r(1-u_x)/2$. Put
+$u=\mathbb E_x u_x$, $v=\mathbb E_x u_x^2$.
+Here $u$ can be negative. The
+degree inequality
+\[
+t(1+1.5u+0.328v)^2\le16\alpha(1-u)
+\]
+applies in either naming of the colors when the expression in
+parentheses is nonnegative, by its proof using vertex degrees.
+Apply it first to the color with more edges. It gives $|u|<1/2$,
+since $T(1+3/4)^2>8$. Hence the expression in parentheses is
+positive for both colors. Returning to red, we get $u<1/4$ since
+$T(1+3/8)^2>6$. Also $T/16\le24\alpha$, so $0\le d<0.99$.
+
+Let $N$ be the mixed incidence matrix
+with red lengths indexing rows and blue lengths indexing columns.
+Write
+\[
+m=L^{-2}\sum_{ij} N_{ij}=t(1-v)/4,\qquad
+ S=L^{-2}\sum_{ij}N_{ij}(4-N_{ij}),\qquad
+ W=4m-m^2/s.
+\]
+Use the clipped weight bound and the
+charge for two missing slots.
+Together these give
+\begin{equation}
+C=0.63773-0.28d^2,\qquad
+ 0\le m\le\min(4s,C),\qquad
+ S\ge\max(0,2s+3m-2(C+9/26)). \label{eq:charge1}
+\end{equation}
+Indeed the clipped weight bound applies to $J-2M'$ in the
+reflection estimate above, where $M'$ is the normalized number of
+mixed gap pairs missing at least one order.
+
+Use a uniformly random row and column and put $X=N_{ij}/4$.
+For the row and column averages $R,B$ of $X$ define
+\[
+U=16s\,\mathbb E R(1-R),\qquad V=16s\,\mathbb E B(1-B).
+\]
+By Jensen's inequality $U,V\ge S$. Expanding
+$\mathbb E(X-R-B+\mathbb E X)^2\ge0$ by orthogonality of the centered row and column means gives
+\begin{equation}
+U+V\ge W+S. \label{eq:charge2}
+\end{equation}
+
+For a length $i$ put $a_i$ equal to the fraction of lengths of
+the opposite color. Let $S_i$ be its row or column sum in $N$.
+Use the slack $\delta_i=4a_i-S_i/L$, with $0\le\delta_i\le4a_i$.
+An edge $e=\{x,y\}$ of that length has $\delta_e=\delta_i$.
+Write $\chi_e=1$ for red and $-1$ for blue, $z_e=(u_x+u_y)/2$
+and $w_e=1+\chi_e z_e$. Then $r(2-w_e)$ is the sum of its
+endpoints' opposite degrees. If $\mathbb E$ denotes uniform
+averaging over edges and $I_c$ indicates color $c$, we have
+\begin{equation}
+\mathbb E[I_R(2-w_e)\delta_e]=2(1-\alpha)U/t,\qquad
+ \mathbb E[I_B(2-w_e)\delta_e]=2\alpha V/t. \label{eq:charge3}
+\end{equation}
+In fact summing $r(2-w_e)$ over the edges of length $i$ gives
+$S_i$. Summing $S_i\delta_i$ over red lengths and dividing by
+$L^2$ gives $(1-\alpha)U$ by the definition of a row average.
+The other sum gives $\alpha V$.
+
+\subsection{Two colors in the equal-sum bound}
+
+For this part we may interchange the colors, using signed
+$d=1-2\alpha$ and negating $u$ when we do so.
+For each unordered pair $e,e'$ of distinct edges with the same sum
+of endpoints, let $e$ be the outer edge. Sum the charges
+\[
+Z_\eta=\sum_{e,e'}(1+\eta I_R(e))
+             \big(2+\chi_e(z_e+z_{e'})\big),\qquad \eta\ge0.
+\]
+The two pairs of parallel inputs for $e,e'$ both have the opposite
+color to $e$. In the
+parallel-input count above
+multiply the contribution of every blue input by $1+\eta$.
+For $r_i$ edges of length $i$ this gives
+\[
+2r Z_\eta\le \sum_i (1+\eta I_B(i))(r_i-1) S_i.
+\]
+Replace $r_i-1$ by $r_i$, then use $S_i=L(4a_i-\delta_i)$.
+The red edge fraction is $(1+u)/2$, giving
+\begin{equation}
+\frac{rZ_\eta}{LM}\le
+ 1+du+\eta\alpha(1-u)
+ -\tfrac12\mathbb E[(1+\eta I_B)\delta_e]. \label{eq:charge4}
+\end{equation}
+
+For each color $c$, choose functions $p_c(w),g_c(w)$ on $[0,2]$
+satisfying
+\begin{equation}
+\begin{aligned}
+ p_R(x)^2+g_R(x)^2 &\le2(1+\eta)x,\\
+ p_B(y)^2+g_B(y)^2 &\le2y,\\
+ p_R(x)p_B(y)-g_R(x)g_B(y)
+ &\le\min\{(1+\eta)(2+x-y),\,2-x+y\}.
+\end{aligned} \label{eq:charge5}
+\end{equation}
+The vector $(p_c(w_e),\chi_e g_c(w_e))$ has dot product with
+the vector of $e'$ at most the pair's charge. For equal colors
+use Cauchy-Schwarz followed by the arithmetic-geometric mean
+inequality. For unlike colors the two expressions in the minimum
+correspond to the two possible colors of the outer edge.
+Let $p_e=p_c(w_e)$ and let $W_q$ sum $p_e$ over edges of sum $q$.
+Expanding the squared norm separately at each sum and retaining
+the first coordinate yields
+\[
+Z_\eta+O(M)\ge \tfrac12\sum_q W_q^2 .
+\]
+
+\subsection{A trigonometric polynomial}
+
+Here we strengthen the Fourier estimate.
+For each listed frequency $j$ in the \proofasset{diagonal/color_charge.py}{rational checker}
+let $a_j$ be the listed amplitude divided by $10^5$ and $b_j$ the
+listed support coefficient. The checker verifies
+\[
+\begin{gathered}
+ \sum a_j=16,\quad \tfrac12\sum a_j^2\le V_0=48.41,\\
+ \sum b_j\cos(j\theta)\ge 2342150 \quad (|\theta|\le\pi/2),
+ \qquad
+ \frac{2342150^2}{\sum b_j^2/a_j}\ge \xi=2.3418.
+\end{gathered}
+\]
+To check the polynomial, express $\cos(j\theta)$ as the Chebyshev
+polynomial $T_j(\cos\theta)$ using $T_{j+1}=2xT_j-T_{j-1}$.
+Subtract the target and convert to degree-24 Bernstein coefficients
+on $[0,1]$, using $\binom{i}{k}/\binom{24}{k}$ as coefficient $i$
+for $x^k$. Repeated midpoint subdivision averages successive
+coefficients. On each of 17 terminal intervals all coefficients
+are nonnegative, so the polynomial is nonnegative there.
+
+With $\theta_x=\pi(x/L-1/2)$ and $z_j=\mathbb E_x\exp(\mathrm i j\theta_x)$,
+Cauchy-Schwarz gives $\sum a_j|z_j|^2\ge\xi$.
+Use
+\[
+D(q)=\sum_j a_j\cos(j\pi(q/L-1)-2\arg z_j)
+\]
+with phase zero when $z_j=0$. Its average over edge sums is at
+least $\xi-o(1)$, and $D(q)\le16$. On the $2L$ possible sum
+indices $0,\ldots,2L-1$ it has mean zero and second moment at most
+$V_0$ for $L>24$. Choose nonnegative $A,B$ and an upper bound
+$p_*$ for all $p_e$. Compare $W_q$ with
+$M(A+BD(q)/V_0)/(2L)$ by summing squared differences. Since
+$\mathbb E[p_eD]\ge p_*\mathbb E D-16\mathbb E(p_*-p_e)$, we get
+\[
+\begin{gathered}
+ \frac{2L}{M^2}\sum_q W_q^2 \ge k\mathbb E p_e-c_0-o(1),\\
+ k=2A+32B/V_0,\quad c_0=A^2+B^2/V_0+2B(16-\xi)p_*/V_0.
+\end{gathered}
+\]
+Combining with \eqref{eq:charge4} and $r=o(L)$ yields in the limit
+\begin{equation}
+t(k\mathbb E p_e-c_0)+4\mathbb E[(1+\eta I_B)\delta_e]
+ \le 8(1+du+\eta\alpha(1-u)). \label{eq:charge6}
+\end{equation}
+
+\subsection{Charging the two slacks separately}
+
+Use any of the four tables in the checker. Interpolate $p_c,g_c$
+linearly on the 33 knots $w=2i/32$ for $0\le i\le32$.
+Testing \eqref{eq:charge5} at the knots suffices by convexity and bilinear
+interpolation against each of the two affine bounds.
+Use the largest $p_c$ at the knots for $p_*$. Put
+\[
+Q_c(w)=a_c+b_c(w-1)-c_2(w-1)^2,\qquad c_2\ge0,
+\]
+with the table's common quadratic coefficient.
+For the red and blue colors, respectively, use
+$(a_i,\lambda_c)=(1-\alpha,1)$ and $(\alpha,1+\eta)$.
+Choose $\sigma_R,\sigma_B\ge0$ such that at every knot
+\begin{equation}
+T k\left(p_c(w)-Q_c(w)-c_2/32^2\right)
+ \ge16\max(0,\sigma_c(2-w)-\lambda_c a_i). \label{eq:charge7}
+\end{equation}
+Interpolation loses at most $c_2/32^2$ on the quadratic.
+The right side is convex. With $t\ge T$ and
+$0\le\delta_e\le4a_i$, we obtain
+\[
+tk p_e+4\lambda_c\delta_e
+ \ge tkQ_c(w_e)+4(\sigma_c/a_i)(2-w_e)\delta_e .
+\]
+
+For $z=w_e-1$ the moments are
+$\mathbb E z=v$, $\mathbb E(\chi_e z)=u$ and
+$\mathbb E z^2\le(v+u^2)/2$ by averaging over distinct marks.
+Substitute in \eqref{eq:charge6} and use \eqref{eq:charge3} and \eqref{eq:charge2}. Write
+$\sigma_-,\sigma_+$ for the smaller and larger of the two weights,
+so $\sigma_R U+\sigma_B V\ge\sigma_- W+\sigma_+ S$.
+It follows that
+\begin{equation}
+t(j_0+j_1v-j_2u^2+j_3u)
+ +\frac8t(\sigma_- W+\sigma_+ S)
+ \le 8(1+du+\eta\alpha(1-u)), \label{eq:charge8}
+\end{equation}
+where
+\[
+\begin{gathered}
+ j_0=k(a_R+a_B)/2-c_0,\quad j_1=k(b_R+b_B-c_2)/2,\\
+ j_2=kc_2/2,\quad j_3=k(a_R-a_B+b_R-b_B)/2.
+\end{gathered}
+\]
+
+\subsection{Last rational check}
+
+Start with $0\le d\le0.99$ and $-1/2\le u\le1/4$.
+For each interval $[d_0,d_1]$ allow each table either in this
+orientation or with both signs reversed. Use the smallest possible
+$a_i$ for each color in \eqref{eq:charge7}. The checker verifies the left side
+is nonnegative, then takes the largest allowed $\sigma_c$ over
+the constraints $w<2$. At $w=2$ the right side is zero.
+Bound the right side of \eqref{eq:charge8} by its maximum over the two endpoints
+of the signed interval for $d$.
+
+Set $s_0=(1-d_1^2)/4$, $C_0=0.63773-0.28d_0^2$.
+In \eqref{eq:charge8} substitute $v=1-4m/t$, use $0\le m\le\min(C_0,1-d_0^2)$
+and use the lower estimates
+\[
+W_0=4m-m^2/s_0,\qquad S_0=\max(0,2s_0+3m-2(C_0+9/26)).
+\]
+On each of the two parts separated by the break of $S_0$ the
+resulting left side is concave in $m$. Check the endpoints and
+the break if present. For each, set $H=\sigma_- W_0+\sigma_+ S_0$.
+The lower estimate has the form
+\[
+t(j_0+j_1-j_2u^2+j_3u)-4j_1m+8H/t.
+\]
+The checker requires the coefficient of $t$ to be at least
+$\max_m 8H/T^2$ over the tested points, including $m=0$.
+This makes the estimate increasing for $t\ge T$ at those points.
+It then verifies that at $T$ the estimate strictly exceeds the
+right side of \eqref{eq:charge8}.
+
+Both the derivative test and the strict inequality are concave
+tests in $u$, so one table in one orientation valid at both ends
+of a $u$ interval covers the entire interval. Bisecting the $u$
+interval as necessary covers the required range for each of
+99 terminal $d$ intervals, contradicting \eqref{eq:charge8}. All arithmetic in
+these checks is rational.
+\hfill$\square$
+\end{revision}
+
+\section{Complete sumsets and separated factors}\label{app:products}
+\begin{revision}
+\begin{theorem}[Size lists, computer-assisted]\label{thm:sumlists}
+Let $A=t+B_1+\cdots+B_k$ with $2\le b_1\le\cdots\le b_k$, $b_i=|B_i|$. Some choice of integer factors of these sizes admits a proper binary strict source exactly for the following lists. Coincident sums are allowed.
+\begin{center}\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+$k$&Admissible sizes\\\midrule
+$1,2$&All\\
+$3$&$(2,2,b)$ for all $b\ge2$, $(2,3,b)$ for $3\le b\le6$, $(2,4,4)$, $(3,3,3)$\\
+$4$&$(2,2,2,2)$, $(2,2,2,3)$\\
+$\ge5$&None\\\bottomrule
+\end{tabular}
+\end{center}
+In particular a proper source excludes all five-dimensional cubes with positive generators, including those with coincident subset sums. It also excludes every translate of the sums of three distinct elements of a seven-element set. Six elements are possible.
+\end{theorem}
+\begin{proof}
+Represent each factor by its positive successive gaps. A tuple of choices has a vector $P_i$ with a prefix of ones in each block. The physical value is $P_i\cdot\theta$ for the positive gap vector $\theta$. In the restricted three-sum problem, add three distinct prefix vectors from the same block. Order the distinct vectors lexicographically. For each pair of labels introduce a symmetric Boolean cell color $c_{ij}$. On a coincident pair use an arbitrary dummy color.
+
+For each vector difference $u=P_i-P_j$, $i>j$, use its known positive sign when coordinatewise nonnegative and otherwise three exclusive signs for $u\cdot\theta$. A zero sign forces $c_{ia}=c_{ja}$ at every other label $a$. Compare two occurrences $(i,j),(k,l)$ of $u$ with $i<k$, putting $v=P_k-P_i=P_l-P_j$. When both differences evaluate nonzero, the four relative marks are $0,u,v,u+v$ after evaluation. Require nonconstant colors $c_{ij},c_{kl},z$ with $z=c_{kj}$ for equal signs and $z=c_{il}$ otherwise. This joins the extreme marks in each case. For signed vectors with $v-u$ nonzero and coordinatewise nonnegative one may add $(u\cdot\theta<0)\lor(v\cdot\theta>0)$. Every actual coloring satisfies all these clauses. Thus inconsistency excludes the entire parameter range even if the sign clauses admit extraneous sign assignments.
+
+The \proofasset{products/verify.py}{symbolic verifier} generates sixteen refutations, checking each added clause by unit propagation under its negation and requiring a final conflict. The three minimal forbidden triples of sizes are $(2,3,7),(2,4,5),(3,3,4)$, with $36\,132,32\,064,24\,156$ clauses respectively. The seven-element test uses its $35$ prefix sums and $12\,460$ clauses. The six powers $5^0,\ldots,5^5$ give the positive restricted example.
+
+For four factors the critical case is
+\[
+ \{0,a\}+\{0,b\}+\{0,c\}+\{0,d,d+e\}.
+\]
+Reflect to make $d\le e$. Four sign tests exclude a binary gap equal to a ternary step, exactly two equal binary gaps, three distinct binary gaps with one equal to $d+e$, and three distinct binary gaps outside $\{d,e,d+e\}$. In this order the \proofasset{products/README.md}{case table} uses $4\,340,3\,255,4\,425,9\,232$ clauses, restricting each subsequent test to the cases left by earlier tests. Thus $a=b=c=h$. A further sign test excludes $h<d+e$. For $h=d+e$ the marks are $ih$ for $0\le i\le4$ and $ih+d$ for $0\le i\le3$. If $d=e$ they contain a six-term progression. Otherwise $2d<h$ and the order and pair-sum equalities agree with $(h,d,e)=(3,1,2)$.
+
+For $h>d+e$ the four layers are disjoint and ordered. The ordered progression test excludes $d=e$. For $d<e$ the offset sums are $0,d,2d,d+e,2d+e,2(d+e)$. Different layer sums can collide only at a difference $h$ in this list. The only possibilities above $d+e$ are $2e,2d+e,d+2e,2(d+e)$. Each is excluded by the ordered vector test substituting that expression for $h$. In all other cases the order and equalities agree with $(9,1,3)$. Both positive examples are checked on every physical corner.
+
+Selecting two different gaps from the third factor now excludes $(2,2,3,3)$, since both would have to equal the first binary gap. For $(2,2,2,4)$ the three binary gaps coincide, leaving a four-term progression plus four marks, excluded by the $1\,544$-clause test. For five binary factors combine any two and select three marks in their sum. The remaining three gaps coincide. Varying the combined pair forces all five gaps equal, giving a forbidden six-term progression. Larger lists contain an excluded list by restriction.
+
+For one or two factors take disjoint blocks of powers of five and color by the number of changed blocks. A repeated difference changes just one block and completes at a pair changing both, by coefficient uniqueness. For $(2,3,6),(2,4,4),(3,3,3),(2,2,2,2)$ successive blocks give verified colorings on $846,672,486,200$ corners respectively. For $(2,2,b)$ take layers $\{0,1,5,6\}+25\cdot5^i$, $0\le i<b$. The offsets are Golomb and two internal displacements differ by at most twelve, so every corner lies in at most two layers. On any two layers in order use the successive lower-triangular rows
+\[
+ \text{\ttfamily 1},\ \text{\ttfamily 10},\ \text{\ttfamily 000},\ \text{\ttfamily 1010},\
+ \text{\ttfamily 00001},\ \text{\ttfamily 010010},\ \text{\ttfamily 1110000}.
+\]
+The two within-layer restrictions agree. All $24$ corners pass and their incidence pattern is the same for every displacement at least $25$. The other positive lists follow by restriction.
+\end{proof}
+
+\begin{theorem}[Separated sums, computer-assisted]\label{thm:sumgap}
+Let $A=B+C$ with both sizes at least two and $(B+B-B-B)\cap(C+C-C-C)=\{0\}$. If $V(A)$ is properly two-colored, then
+\[
+ 12E(A)\le115n^2-180n,\qquad 3M(A)<16L(A).
+\]
+\end{theorem}
+\begin{proof}
+Separation gives unique representations, $E(A)=E(B)E(C)$ and $P(A)=P(B)P(C)$ for $P(D)=|D-D|$. A pair in either factor places a translate of the other in a difference fiber. Thus each splits into two Golomb classes. A multiplicity cap $k$ on positive differences gives $E(D)\le(k+1)s^2-ks$ for $s=|D|$. If both factors have a repeated difference, neither can have three starts at a difference, since the contained sum of sizes $(2,2,2,3)$ would force the two differences equal, violating separation. If one factor $G$ is Golomb of size $g$, $k$ starts in the other factor $D$ give a sum of sizes $(2,k,g)$. The caps are four for $g=4$, three for $g\in\{5,6\}$ and two for $g\ge7$. These estimates and $E(D)\le6s^2-5s$ for $g=2$ give $E(A)\le9n^2-15n$ in all cases except $g=3$.
+
+\paragraph{Three partitions.}
+When $g=3$, each of the three pairs of $G$ gives a bit on $D$ by the color of its translate. For a difference $h$ in $D$ let $r\le6$ count its starts. In bit $j$ count internal transitions $00,11$ together as $p_j$, and $01,10$ separately as $x_j,y_j$. Each internal type occurs at most once. Put
+\[
+ c_j=\binom{x_j}2+\binom{y_j}2,\quad U_h=\sum_jp_j,\quad
+ C_h=\sum_j(c_j-\ind_{p_j=2}).
+\]
+Let $Z_h$ be the number of pairs of starts whose transitions are identical and crossing in every bit, minus the number opposite and internal in every bit. Swapping the two directions of $u,u+h,u+k,u+h+k$ exchanges these two events in one bit or in all three simultaneously. Hence $\sum C_h=\sum Z_h=0$.
+
+The local inequality is
+\[
+ 12\binom r2\le33r-7U_h+6(C_h-Z_h).
+\]
+Indeed $Z_h\le\min_jc_j$. Try $p_j=0,1,2$ and $0\le x_j\le r-p_j$ with $y_j=r-p_j-x_j$. The estimate suffices for $r\le4$ except $r=2,U_h=6$ where $Z_h=-1$, and for $r=5,6$ when $U_h<6$. For $U_h=6$ put $b_j=\max(x_j,y_j)$. The \proofasset{products/COUPLING.md}{four transition refutations} apply the vector test to the starts plus $\{0,h\}+G$, allowing coincidences within a layer. They exclude the following cases. At $r=5$ all $b_j\le2$ preclude a match. At $r=6$ all $b_j\le2$ are impossible, all $b_j\le3$ with two at most two preclude a match, and two matches are always impossible. Here a match is the positive event in $Z_h$. Thus $C_h-Z_h\ge0$ for $r=5$ and at least four for $r=6$, by summing $c_j\in\{1,3\}$ or $c_j\in\{2,3,6\}$ respectively. Each partition has at least $s(s-2)/4$ internal pairs. Summing the inequality gives $T(D)\le(15/8)\binom s2+7s/16$ and $E(D)\le23s^2/4-3s$. Multiply by $E(G)=15$.
+
+\paragraph{Packing differences.}
+Since $2L+1\ge P(A)$, for two factors with repetitions use $P(D)\ge1+s(s-1)/2\ge7s^2/16$ on each. For $g\ge4$ use $P(G)\ge13g^2/16$ and $P(D)\ge1+s(s-1)/4\ge15s^2/64$. Both products exceed $3n^2/16$, sufficient for $n\ge6$. At $n=4$ use $L\ge3$. For $g=2,3$ put $K=g(g-1)+1$ and $h=L(G)$. If either Golomb part of $D$ has at least $(s+1)/2$ marks, then $P(D)\ge(s^2+3)/4$ suffices. Otherwise $s=2m$ with equal parts. There are at least $\binom m2+1$ positive differences, since the diameter cannot occur in both parts. A counterexample requires
+\[
+ K\left(\binom m2+1\right)+(K-1)/2\le L\le3\binom{2gm}2/16 .
+\]
+This gives $m\ge4$ for $g=2$ and $5\le m\le19$ for $g=3$.
+
+For a Golomb part of span $d$, sum the $N=km-\binom{k+1}2$ distinct distances of index gap at most $k\le m/2$. Telescoping at each gap and assigning the smallest available integers to the largest end coefficients gives
+\[
+ \binom{k+1}2 d\ge\binom{N+1}2+\sum_{j=1}^{k-1}\binom{k-j+1}2(4j-1).
+\]
+For $g=2,m\ge11$ set $s_0=2L+1$. If $h\le2s_0/9$, take $\theta=3\pi/s_0$. The sum of exponentials on $\{0,\pm h\}$ lies in $[0,3]$ and on a Golomb difference set is a squared modulus minus $m-1$. The three translates are disjoint. Counting missing terms with real part at least $-1$ gives
+\[
+ 3m^2-6m+6-s_0\le-1/\sin(3\pi/(2s_0))<-s_0/5,
+\]
+contradicting $s_0\le3m^2-3m/4+1$. Otherwise each residue modulo $h$ in $[-L,L]$ has at most five sites, enough for only one disjoint triple of translates. Thus $h\ge P(D)\ge m(m-1)+3$, leaving $L-h\le m^2/2+5m/8-3$, below the preceding lower bound at $k=3$.
+
+For the remaining ranges enumerate $(m,L,G)$ with $G=\{0,h\}$ or $\{0,a,h\}$, $0<a<h/2$ by reflection. The \proofasset{products/PACKING.md}{finite packing check} uses a Golomb difference set plus one further signed pair. Its $K$ translates leave $2\ell=2L+1-K(m^2-m+3)$ holes. Writing $T,P$ for the sums of powers of a unit complex number on $[-L,L]$ and $G-G$, the squared-modulus bound gives
+\[
+ |2T-(m^2-2m+2)P|\le(m^2+4)|P|+4\ell .
+\]
+Testing rational unit points with outward error bounds leaves $35$ of $1\,925$ and $69$ of $4\,486\,999$ parameter choices. Place zero in the first part and fill both parts in increasing order, requiring diameter $L-h$, the span estimate on every suffix, distinct internal distances and disjoint sets $\{|u+v|:v\in G-G\}$ of size $K$ for each new positive distance $u$ of $D$. These sets must also avoid zero and the positive distances of $G$ by injectivity. The two recursions make $319\,864$ and $1\,252\,531$ calls, with no surviving placement.
+\end{proof}
+\end{revision}
+
+\section{Boundary constraints and extensions}\label{app:square-more}
+\begin{revision}
+\subsection{A joint upper bound for overlapping triangles}
+In barycentric coordinates $x+y+z=3k$ take the three children obtained by making one coordinate positive. Each has order $3k+1$. In a proper coloring write $D=\sum_{j=1}^3(U_{3k+1}-R_j^*)$ for their total loss relative to the separate rainbow caps. Let $r_5(N)$ be the largest size of a subset of $[N]$ containing no five-term progression. If $c$ colors occur at the three extremes, then
+\[
+ D\ge k-1-(3-c)r_5(k-1)-\ind_{2\mid k}.
+\]
+To prove this, fix a coordinate at $3(k-i)$, $1\le i<k$. Deleting either endpoint of this line gives a child line of length $3i$. If both child lines attain their equal-pair minima, they are balanced and the deleted endpoints have the same color. Each failure costs at least one unit of $D$, on distinct child lines.
+
+Sample the points with coordinates divisible by three and divide by three. For each multiset $\{0,i,k-i\}$ the boundary equalities form a six-cycle or a triangle at the midpoint, by exchanging zero with a second coordinate. A nonconstant group costs at least two. Let $G$ contain the indices of the constant groups. Thus $D\ge k-1-|G|$. Group $G$ by boundary color into symmetric sets $H_\gamma$. A color on an extreme is excluded by the triple based at $(i,0,0)$ with that extreme on the first axis. An interior point with two coordinates in $H_\gamma$ must avoid $\gamma$, by the triple with the remaining coordinate reduced to zero in its base. A progression $a,a+d,\ldots,a+4d$ in $H_\gamma$ with $2a+4d\ne k$ can be reflected to make $2a+4d<k$. The points
+\[
+ (a+id,a+jd,k-2a-(i+j)d),\qquad i,j\ge0,\quad i+j\le4
+\]
+then give a binary $T_6$, impossible by the $2^{15}$-word test. Removing the possible midpoint proves the inequality. At $k=34,\ldots,38$ the \proofasset{boundary/joint.py}{finite strengthening} uses one bit per group and forces every interior point with two selected indices into a binary domain. The extremes already use at least two colors. Forbid both constant assignments on every triple in that domain and require seven groups by a prefix counter. The five unit-propagation refutations give at most six groups and hence losses $22,22,24,24,26$ respectively.
+
+\subsection{The last corner of a square}
+\begin{proposition}\label{prop:lastcorner}
+Every proper three-coloring of the $413$ cells with $y-x<14$ in a square of side $21$ extends to a proper coloring of the whole square. More generally, the last seven diagonals at the upper corner can always be filled.
+\end{proposition}
+\begin{proof}
+Suppose the missing diagonals have lengths $m,m-1,\ldots,1$, and put $h=n-m$. Endpoints of a corner have the same value of $y-x$, and its bend has a smaller value. For the next diagonal let $z_i$ color $(i,h+i)$. The complete test is
+\[
+ z_i=z_j=E_{ji}\text{ is forbidden for }0\le i<j<m,\qquad E_{ji}=F(j,h+i).
+\]
+For seven positions choose a least frequent edge label $c$. At least fourteen edges avoid $c$, giving a triangle by Mantel's bound of twelve. If a $c$-edge remains among the other four vertices, color the triangle $c$. Give that edge and the opposite pair the two other colors, ordered so the opposite pair avoids its label. Otherwise give the other four vertices color $c$. Color a pair in the triangle with one of the remaining colors avoiding its edge label and use the last color at the third vertex. Add dummy vertices and restrict for fewer positions. Iterate, noting that the seven omitted diagonals have $28$ cells.
+\end{proof}
+
+For exact counts set $f(\varnothing)=1$ and sum $f(E')$ over admissible $z$, where $E'_{ji}=z_j$ for $j=i+1$ and $E'_{ji}=E_{j,i+1}$ otherwise. Only the middle letters affect $E'$. Given them, the two endpoint domains $L,R$ give $|L||R|-\ind_{E_{m-1,0}\in L\cap R}$ choices. This counts each filling once. Generate the strict tables in row order, excluding at $(x,y)$ every common color of $(x,j),(x-y+j,j)$ for $j<y$. The \proofasset{construction/CORNERS.md}{integer recurrence} gives at least $2\,259\,063\,792$ fillings at $m=7$. At $m=8$ exactly $1\,920$ of the $15\,337\,148\,616$ proper strict tables fail. The least positive count is $52\,665\,812\,136$. These are counts over the local tables.
+
+\paragraph{A smaller prescribed domain.}
+In coordinates $u=x,v=20-y$ fix the $321$ sites with $u,v\ge3$ and $u+v\ge8$. Process layers $u+v=k$ from $22$ down to $8$. Two endpoints $(i,k-i),(j,k-j)$ for $i<j$ use the bend $(j,k-i)$ on an earlier layer. Retain the earlier nonprescribed sites of sum greater than $k$ and with both coordinates at most $k$. For fixed $u<3$ there are at most $u$ such $v$, and symmetrically for $v<3$. Hence at most six colors need storage, giving $729$ possible states per layer. Try each word on the new sites, check all endpoint pairs and add the preceding multiplicity to the induced state. No later bend uses a discarded site. The order-eight recurrence now completes the last corner. Thus a positive count is equivalent to extendibility, with no restriction on the core other than properness. The \proofasset{construction/TRANSFER.md}{transfer calculation} on specified families counts at least $385\,996\,544\,863\,253\,951\,328\,576$ labeled proper $20$-squares and $115\,975\,931\,714\,551\,797\,368\,112$ proper $20$ by $21$ rectangles.
+
+\subsection{Restrictions on a possible square of side twenty-one}
+\paragraph{Row and column permutations.}
+If seven rows are palette permutations $\pi_x$ of a common word $w$, set $Y_c=\{y:w_y=c\}$ and $X_{ca}=\{x:\pi_x(c)=a\}$. Properness on those rows is exactly $\Delta X_{ca}\cap\Delta Y_c=\varnothing$ for every $c,a$. Indeed the later row must repeat a letter at the given distance and the earlier row must have the same image of that letter. Enumerate partitions into the three $Y_c$ up to renaming. Each nonempty class must admit three row positions avoiding its differences by pigeonhole. Two of the seven permutations coincide, so their gap avoids every $\Delta Y_c$. Enumerating the six permutations per selected position under these tests and propagating two fixed equal colors to the third site leaves $6\,454\,792$ assignments. The two \proofasset{construction/PALETTE.md}{complete branching checks} find no extension. Reflection gives the same bound of six for columns. Thus at least four orbits on each axis are necessary. For smaller patches the \proofasset{construction/ORBITS.md}{orbit enumeration} represents each row by a word index and one of the six permutations, trying all letters of the representative words in each column. The same extension test forces at least three orbits on each axis and at least four on one axis of every contiguous thirteen-square in a proper eighteen-square.
+
+For the centered matrix $B_{ij}=F_{ij}-F_{i0}-F_{0j}+F_{00}$ over $\mathbb F_3$, rank at most one means $F_{ij}=c+a_i+b_j+x_iy_j$ by factoring $B$ as an outer product. Normalize the four initial entries to zero and the constant by a palette translation. This gives nine choices of row symbol and nine of column symbol. Extend the two lists one entry at a time, testing all closed triples, then try the surviving matrices at every possible position in the surrounding square with the remaining sites free. The \proofasset{construction/HANDOFF.md}{rank enumeration and witnesses} give maximum side fifteen for the rank restriction alone and maximum side twelve for such a contiguous patch in a proper square of side eighteen. Every contiguous thirteen-square of a larger square lies in some eighteen-square.
+
+\paragraph{A finite distance obstruction.}
+For the \proofasset{construction/support.txt}{specified one-defect coloring}, let $Z$ be the $179$ cells agreeing with $P(x,y)=x+y\bmod3$. Prescribe exact agreement set $Z$ and put $g=F-P$. Outside $Z$ the choices are $1,2$. For $3\mid d$ the phases coincide, giving a binary nonconstancy constraint on unmarked triples. For $3\nmid d$ the phases differ, so a monochromatic triple requires one mark, say at position $k$ in directed order. The forbidden choices are $g_{k+d}=2,g_{k-d}=1$ with subscripts modulo three. These are order constraints, constant on strongly connected components.
+
+The six marks $(2+3i,0)$ for $0\le i<6$ force a binary $T_6$ on their fifteen completion cells, which are all unmarked with the same phase. A defect is necessary there. Dropping each of its twenty constraints in turn, contracting the $349$ directed inequalities to $174$ components and branching on their two possible values gives \proofasset{construction/SUPPORT.md}{$184\,354\,652\,160$ minimizers}. All have the sole defect $(8,6),(11,6),(11,9)$. Counting both choices at each component identifies $388$ common sites $U$.
+
+Leave undecided sites at their common colors and branch on the first site of a currently violated triple that changes, fixing earlier candidates at their initial colors. A change creating $q$ violations with disjoint completing pairs requires at least $q+1$ edits including itself. The pairs are disjoint because two positions in a directed triple determine the third. Reject a branch if its remaining budget is exceeded, also using any collection of violated triples with disjoint editable sites. The \proofasset{construction/DISTANCE21.md}{exhaustive check} visits $21\,915\,428$ nodes. Exactly two repairs of the $2\,254$ triples on $U$ attain the minimum distance $33$. Both forbid all three colors at $(8,14),(11,15),(17,9)$. A proper full square must therefore differ on at least $34$ sites of $U$. This leaves existence at side $21$ open.
+
+\subsection{Further finite restrictions on side twenty-one}
+The following checks use the same prefix, patch and extension arguments. Each restriction concerns a hypothetical proper coloring of the entire square unless a smaller domain is specified.
+
+\paragraph{Frames and periodic words.}
+For a translated $T_m$ write its barycentric coordinates as $(a,b,c)$ with sum $m-2$. Its width-two frame consists of the six lines obtained by setting one coordinate to $-1$ or $-2$ and keeping the others nonnegative. Suppose each line has period three. A line forbids its color on every core site of the same coordinate residues modulo three. Indeed for a site with first coordinate $a$ and a line $a'=-h$ subtract $a+h$ from the first coordinate and add it to either other coordinate. These two sites on the line are in the prescribed residue class whenever that class meets the line. Thus all lines meeting a core residue class that contains a triple prescribe the same color there, since two bans would force that triple monochromatic.
+
+Identify these variables, introduce colors by first use and reject monochromatic frame triples, empty core domains and forced monochromatic core triples. At each $8\le m\le14$ the \proofasset{construction/PERIODIC.md}{six-line test} leaves just the common rule $\pi(x+y\bmod3)$ up to palette. At $m\ge15$ the six equal sites $(-2,3t,m-3t)$, $0\le t\le5$, force a binary $T_6$ on their pair completions. This proves the order cap fourteen. Prescribing the surviving pattern at each possible origin and branching on the remaining cells excludes orders thirteen and fourteen in side twenty-one. The \proofasset{construction/FRAMES.md}{width-two test} fixes $81$ sites at order thirteen. The \proofasset{construction/PUNCTURED.md}{one-exception test} repeats the extension for each possible exceptional site and color and still excludes both orders. A separate \proofasset{construction/STRIPS.md}{two-strip test} fixes just the six length-nine periodic words next to the lower left three-by-three corner. The enclosing twelve-square forces the same phase rule, and neither orientation of a $20$ by $21$ rectangle admits it.
+
+Even when the specified domain is a band, the cheapest next step need not minimize the final defect count. For the \proofasset{construction/DEFECT.md}{given band $y-x\le4$} with one defect, charge $\ind_{z_i=z_j=E_{ji}}$ for each pair in the next diagonal. Prefix enumeration leaves two cheapest words of cost one. They have $17$ and $39$ continuations costing at most one more, all costing one, and none allows a zero-cost third step. Both admit four-defect fillings. Every other first step already costs at least two and a listed filling has three defects. Thus the unrestricted optimum is three and the greedy optimum is four.
+
+\paragraph{Residue classes.}
+Each class $(x,y)\bmod3$ is a proper seven-square. For a specified rare color, enumerate the $28$ lower sites with at most three occurrences and then the upper diagonals. The $7\,920$ lower words all have exactly three occurrences, and $436$ extend. Taking the union of their allowed colors separately at each upper site preserves every possible completion. The \proofasset{construction/SPARSE.md}{joint test} assigns these domains to triples of residue squares, restoring the rare color independently. It excludes all $81$ triples whose index sums are not all congruent modulo three. Thus at most three squares can attain three occurrences of any color, and at least six have every color at least four times. For the marked sets from $Z$, the \proofasset{construction/MASKS.md}{independent-color test} excludes four constant marked sets. The class $(2,0)$ is excluded by the binary triangle above. In each of the other $\binom84=70$ choices equate all marked sites in each set to its own representative, fix the first representative by palette symmetry and impose properness on all $2\,870$ physical triples. The refutations cover arbitrary colors of the other representatives.
+
+\paragraph{The projection modulo twenty-six.}
+For $r=x+3y\bmod26$, a set of fibers constant in one color must avoid the residue support of each physical triple. Inserting residues in increasing order while rejecting complete supports gives $1,26,312,1990,6047,6179,1094$ sets in sizes zero through six and none larger. For disjoint selections prescribe the colors, forbid them at every completion of a same-color pair and branch on the remaining domains. The \proofasset{construction/RIGID.md}{fiber test} excludes six constant fibers in two colors and seven in three. Thus at least twenty fibers must split.
+
+For an arbitrary word on the residues partition the residues into its three color classes. Each original monochromatic triple needs a changed or deleted cell. Group triples by starting residue and step, checking disjointness within each group. Let $w(S)$ be the largest such group on support $S$. For a nonempty color class $A$ with least element $i$ use the disjoint-support packing
+\[
+ P(A)=\max\left(P(A\setminus\{i\}),\ \max_{i\in S\subseteq A}\{w(S)+P(A\setminus S)\}\right),\quad P(\varnothing)=0 .
+\]
+The first case omits $i$ and the second selects its unique group. Summing the three lower bounds and applying the \proofasset{construction/FIBERS.md}{additional disjoint-triple tests} leaves $81$ partitions at budget $45$ and $595\,686$ at budget $55$. Branch on a site of a missed triple for deletion, or on the site and its new color for repair, retesting every new conflict. The minimum deletion count is $45$, attained by four words up to palette. No full repair costs at most $55$. Antidiagonal reflection gives the same conclusions for $3x+y$ modulo $26$.
+
+\paragraph{Further local scores.}
+For $T_{13}$ take $D_7=\{2,3,6,7,8,10,11\}$ or $D_8=\{3,4,6,7,8,9,10,11\}$.
+The \proofasset{construction/SHORT13.md}{position-dependent table} gives sharp bounds on $R+\lambda\sum_{h\in D_i}N_h$ with additional nonnegative charges depending on the sorted base. For instance, at $\lambda=2$ on $D_7$ add three on $055$, two on $115$ and one on $127,235,135,017,035,001$. The minimum is eighteen. Each target $q$ in the table satisfies $q\le17+\lambda$. Hence only the $4\,189\,908$ classes with $R\le16$ and words with no marked-leg rainbow and $R<q$ need testing. The latter are enumerated by forbidding rainbow triples on $D_i$ in the side-deletion recursion. Evaluating the costs on the two lists verifies both the lower bounds and their attainment.
+\end{revision}
 
 \clearpage
 \phantomsection\addcontentsline{toc}{section}{References}
