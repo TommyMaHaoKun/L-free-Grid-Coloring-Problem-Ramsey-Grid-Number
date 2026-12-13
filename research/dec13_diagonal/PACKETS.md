@@ -171,3 +171,83 @@ original estimate, and including $s=0$ by inspection, gives
 $$
  G\ge H_0+h\max(0,2F-2s-9/13)-\tfrac72(F-m).
 $$
+
+## Separating the missing triangles
+
+There is a stronger estimate when $m<J$. Write $A$ for the
+number of missing orders of mixed gap pairs, divided by $L^2$.
+Count two when neither order occurs. Write $B$ for the number
+of pairs in $T$ with neither order present, divided by $L^2$.
+Then, between limits,
+$$
+ J-m=2(A+B).
+$$
+Indeed $2T/L^2=s-p_0+o(1)$ since the only opposite-color pairs
+not accounted for by $P$ or $T$ under subtraction have two
+equal summands. Each missing triangle loses two incidences.
+The exceptions in which a pair in $T$ contributes two triangles
+are negligible by the two-order argument.
+
+We claim the strengthened bound
+$$
+ S:=\lim L^{-2}\sum_{ij}N_{ij}(4-N_{ij})
+ \ \ge\ 2s+3m-2J-\frac9{13}+A .
+ \tag{4}
+$$
+Pass to subsequences as needed so the bounded normalized counts
+converge. First $D/L^2\ge p_0-A$, since each pair omitted from
+$D$ lacks at least one order. The shorter-sums count gives
+$$
+ L^{-2}\sum_{ij}P_{ij}Q_{ij}
+ \le \frac9{52}-\frac{p_0}2+\frac A2+o(1).
+$$
+
+Each missing incidence decreases $K(4-K)$ by at most $4-K$ on
+average over the missing incidences at its entry. This follows from
+$$
+ N(4-N)\ge N(4-K)=K(4-K)-(K-N)(4-K).
+$$
+Here is how the missing triangles contribute to $K-N$.
+
+* For one missing order of a mixed pair with summands $i,u$ and
+  sum of the color of $i$, the incidence at $i,u$ has $P=1$,
+  hence $K\ge3$. The other incidence at $i+u,u$ has $Q=1$,
+  hence $K\ge2$. Together these cost at most $1+2=3$.
+* For a missing triangle from $T$ each incidence costs at most
+  three, since $K\ge1$.
+
+This accounts for all slots of $K$ up to negligible exceptions.
+In fact $2P$ counts the two orders with the specified opposite
+lengths as consecutive gaps. For the equal-sign incidences the
+lengths are the sum and a summand. When $Q=1$, the summands have
+opposite colors and both orders contribute a slot each. When
+$Q=0$ they have the same color, contributing one slot in total
+at this entry apart from equal gaps and two-order exceptions.
+
+Using $K(4-K)=3+Q-4PQ$ now gives
+$$
+ S\ge 3s+3p_0-\frac9{13}-2A-3A-6B
+   = 2s+3m-2J-\frac9{13}+A.
+$$
+By the same row and matrix variance estimates as above,
+$$
+ G\ge l(4m-m^2/s)
+      +h\left(2s+3m-2J-\frac9{13}+A\right)
+ \qquad (s>0).
+ \tag{5}
+$$
+
+One may always take $A\ge0$. To exploit the
+[clipped weight estimate](KERNEL_BINS.md), observe that its total
+weight divided by $L^2$ is at most $A+o(1)$. The proof there
+bounds $J$ minus twice this normalized weight from above. Thus
+it also gives
+$$
+ m+2B=J-2A\le 0.63773-0.28d^2
+$$
+and hence $A\ge (J-0.63773+0.28d^2)/2$. More generally, a bound
+$m+\lambda J\le c-\beta d^2$ obtained by that same weight argument
+also gives
+$$
+ A\ge \frac{(1+\lambda)J-c+\beta d^2}{2}.
+$$
