@@ -1,6 +1,8 @@
 <!-- Repository language policy: English only. -->
 # Directed L-grid Ramsey numbers
 
+**[Read the paper (PDF, 67 pages)](manuscript/directed-L-grid.pdf)**
+
 A mathematical repository for collaborative research on forward L-grid Ramsey numbers. The complete proof, construction, and finite certificates of the current paper are at [manuscript/main.tex](manuscript/main.tex), references are saved separately in [references.bib](manuscript/references.bib).
 
 Start with [Index of Propositions and Proofs](docs/RESULTS_INDEX.md), [Open issues and failure routes](docs/OPEN_PROBLEMS.md) and [collaboration agreement](docs/CONTRIBUTING.md).
