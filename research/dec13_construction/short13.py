@@ -63,6 +63,15 @@ EXTRA = {
         (0, 0, 3): 1, (0, 1, 2): 2, (1, 1, 1): 1, (0, 1, 1): 1,
         (0, 0, 1): 2, (0, 0, 0): 1,
     },
+    (4056, 1, 18): {
+        (1, 2, 7): 1, (2, 3, 5): 1, (0, 2, 7): 1, (1, 1, 7): 1,
+        (1, 3, 5): 2, (1, 4, 4): 1, (2, 3, 4): 2, (1, 3, 3): 1,
+        (1, 1, 4): 1, (1, 2, 3): 1, (0, 1, 2): 1, (1, 1, 1): 1,
+    },
+    (4056, 2, 18): {
+        (1, 2, 7): 1, (2, 3, 5): 1, (0, 2, 7): 1, (1, 3, 5): 2,
+        (1, 4, 4): 1, (2, 3, 4): 1, (1, 2, 3): 1,
+    },
 }
 TRIPLES = [(x, y, h) for x in range(11) for y in range(x + 1)
            for h in range(1, 12 - x)]
@@ -108,8 +117,10 @@ def replay():
                         help="ordinary maximum-side enumerator")
     source.add_argument("--archive", type=Path,
                         help="compact sorted JSON.xz for ordinary cost at most 16")
-    parser.add_argument("--filtered7", type=Path, required=True,
+    parser.add_argument("--filtered7", type=Path,
                         help="maximum-side enumerator with forbidden steps 3532")
+    parser.add_argument("--filtered8", type=Path,
+                        help="maximum-side enumerator with forbidden steps 4056")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / "dec13_rainbows"))
@@ -122,7 +133,8 @@ def replay():
     edges = np.array([(idx(x, y), idx(x + h, y), idx(x + h, y + h))
                       for x, y, h in TRIPLES]).T
     assert edges.shape == (3, 286) and len(set(KEYS)) == 67
-    specs = list(EXTRA)
+    filters = {3532: args.filtered7, 4056: args.filtered8}
+    specs = [s for s in EXTRA if s[2] <= 17 or filters[s[0]]]
     weights = []
     for s in specs:
         extra = marks(s)
@@ -178,8 +190,12 @@ def replay():
         assert tally == expected
         print("filtered", mask, sorted(tally.items()), flush=True)
 
-    filtered(args.filtered7, 3532, {
-        14: 40, 15: 1660, 16: 29660, 17: 140672, 18: 312173, 19: 489929})
+    if args.filtered7:
+        filtered(args.filtered7, 3532, {
+            14: 40, 15: 1660, 16: 29660, 17: 140672, 18: 312173, 19: 489929})
+    if args.filtered8:
+        filtered(args.filtered8, 4056, {
+            12: 8, 13: 37, 14: 136, 15: 5971, 16: 102785, 17: 539957})
     assert np.all(hits > 0)
     print("PASS sharp inequalities", specs)
 

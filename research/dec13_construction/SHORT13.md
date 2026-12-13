@@ -39,6 +39,8 @@ a coloring.
 | $D_7$ | 3 | 20 | 58 | 97 |
 | $D_7$ | 0 | 17 | 139 | 229 |
 | $D_8$ | 0 | 17 | 135 | 184 |
+| $D_8$ | 1 | 18 | 55 | 67 |
+| $D_8$ | 2 | 18 | 39 | 45 |
 
 For instance, the second row uses eight bases. Increase the weights
 at $(0,5,5)$ by three and at $(1,1,5)$ by two. Add one at each of
@@ -53,10 +55,9 @@ bound automatically. This leaves two short enumerations.
 
 1. Check all 4,189,908 classes with $R\le16$ from the
    [complete ordinary search](../dec13_catalog/FORWARD.md).
-2. For $A_i=0$, only $R<q$ requires testing. The first check
-   covers the entire $D_8$ row because $q=17$. For $D_7$, use the
+2. For $A_i=0$, only $R<q$ requires testing. Use the
    [maximum-side recurrence](../dec13_catalog/WEIGHTS.md)
-   with the steps of $D_7$ forbidden for rainbow triples. The
+   with the steps of $D_i$ forbidden for rainbow triples. The
    recurrence charges 33 on these steps, above every budget here.
 
 Each class is taken up to color and barycentric coordinate permutations.
@@ -76,6 +77,12 @@ no classes in the respective searches.
 | | 17 | 140,672 |
 | | 18 | 312,173 |
 | | 19 | 489,929 |
+| $A_8=0$ | 12 | 8 |
+| | 13 | 37 |
+| | 14 | 136 |
+| | 15 | 5,971 |
+| | 16 | 102,785 |
+| | 17 | 539,957 |
 
 The checker recomputes all 286 triples for every class. It verifies
 properness, the stated counts, all relevant lower bounds and a case
@@ -90,7 +97,11 @@ The filtered words are streamed.
 
     g++ -O3 -std=c++17 -DPRUNE_SURVIVING_SIDES ../dec13_catalog/maximum.cpp -o maximum
     g++ -O3 -std=c++17 -DPRUNE_SURVIVING_SIDES -DFORBIDDEN_STEPS=3532 ../dec13_catalog/maximum.cpp -o filtered7
-    python -B short13.py --maximum ./maximum --filtered7 ./filtered7
+    g++ -O3 -std=c++17 -DPRUNE_SURVIVING_SIDES -DFORBIDDEN_STEPS=4056 ../dec13_catalog/maximum.cpp -o filtered8
+    python -B short13.py --maximum ./maximum --filtered7 ./filtered7 --filtered8 ./filtered8
+
+The ordinary catalog alone verifies all rows with $q=17$. Each
+optional filter argument enables the remaining rows for its set.
 
 A previously generated ordinary catalog may be supplied in place of
 `--maximum ./maximum` using `--archive path/to/t13_16.json.xz`.
